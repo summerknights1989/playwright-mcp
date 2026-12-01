@@ -1,0 +1,341 @@
+      // ---------- Build 50 clean-sheet roster: new silhouettes and animation systems, stable slots.
+      // Legacy keys below remain only as compact behavior handles; every visible creature is newly drawn.
+      // Dimensions, HP, spawn pools, tier bands, attacker caps, and per-hit costs stay at their Build 49 values.
+      const TIER2_HP = 180;
+      const TIER3_HP = 240;
+      const TIER4_WARDEN_HP = 360;
+      const TIER4_HUNTER_HP = 300;
+      const CEIL_Y = 37;
+      const SPECIES = {
+        robot: { kind: 'walker', tier: 1, hp: TIER1_HP, w: 34, h: 39, name: 'RIVET HOUND', design: 'rivet', glow: '#7ff0e0', scale: 1.3 },
+        slime: { kind: 'slime', tier: 1, hp: TIER1_HP, w: 26, h: 18, name: 'MORROW SLUG', design: 'morrow', glow: '#a86aff', organic: true },
+        sentry: { kind: 'sentry', tier: 1, hp: TIER1_HP, w: 34, h: 21, name: 'KESTREL EYE', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1.3 },
+        ceiling: { kind: 'ceiling', tier: 2, hp: TIER2_HP, w: 24, h: 16, name: 'CHOIR DRIP', design: 'choir', glow: '#b698de', organic: true, ceiling: true },
+        infected: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 34, h: 39, name: 'GRIEF HUSK', design: 'grief', glow: '#b698de', organic: true, infected: true, scale: 1.3 },
+        infectedSentry: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 21, name: 'SUTURE KITE', design: 'suture', glow: '#b698de', organic: true, air: true, infected: true, scale: 1.3 },
+        bigslime: { kind: 'slime', tier: 3, hp: TIER3_HP, w: 40, h: 29, name: 'BROODWELL', design: 'brood', glow: '#c27bff', organic: true, big: true },
+        warden: { kind: 'walker', tier: 3, hp: TIER3_HP, w: 34, h: 39, name: 'LOCKJAW BULWARK', design: 'lockjaw', glow: '#f4b66f', armored: true, scale: 1.3 },
+        hunter: { kind: 'slime', tier: 3, hp: TIER3_HP, w: 29, h: 21, name: 'FEVER POUNCER', design: 'fever', glow: '#ff8ad6', organic: true, hunter: true },
+        wardenPrime: { kind: 'walker', tier: 4, hp: TIER4_WARDEN_HP, w: 34, h: 39, name: 'CINDER REGENT', design: 'regent', glow: '#ffc25b', armored: true, scale: 1.3 },
+        alphaHunter: { kind: 'slime', tier: 4, hp: TIER4_HUNTER_HP, w: 29, h: 21, name: 'SPINE SOVEREIGN', design: 'sovereign', glow: '#ff8ad6', organic: true, hunter: true, doubleLeap: true },
+        foreman: { kind: 'boss', tier: 5, hp: 900, w: 56, h: 64, name: 'SPINDLE MARSHAL', design: 'marshal', glow: '#ffb45a', boss: 'foreman', scale: 2.1, title: 'THE LANCE KNOWS YOUR NAME.' },
+        tarmother: { kind: 'boss', tier: 5, hp: 1000, w: 72, h: 44, name: 'MOTHER OF SILT', design: 'mother', glow: '#c27bff', organic: true, boss: 'tarmother', big: true, title: 'EVERY SHADOW IS HERS.' },
+        amalgam: { kind: 'boss', tier: 5, hp: 1200, w: 60, h: 62, name: 'CHIASM ENGINE', design: 'chiasm', glow: '#7ff0e0', boss: 'amalgam', scale: 2, title: 'THE AXES DO NOT AGREE.' },
+        nullCantor: { kind: 'boss', tier: 5, hp: 780, w: 48, h: 58, name: 'NULL CANTOR*', design: 'cantor', glow: '#c4a0ff', boss: 'nullCantor', testOnly: true, provisional: true, title: 'PROVISIONAL TEST PATTERN.' }
+      };
+      const BOSS_BY_DECK = ['foreman', 'tarmother', 'amalgam'];
+      const SPECIES_KEYS = Object.keys(SPECIES);
+      // The room's 20-100% maps linearly into its difficulty class. Basics and Moderates cap at two
+      // simultaneous attackers; Hard, Specials, and Bosses may field three.
+      const TIER_CLASS = { robot: 0, slime: 0, sentry: 0, ceiling: 1, infected: 1, infectedSentry: 1,
+        bigslime: 2, warden: 2, hunter: 2, wardenPrime: 3, alphaHunter: 3, foreman: 4, tarmother: 4, amalgam: 4 };
+      const TIER_BANDS = [[.2, .45], [.4, .65], [.6, .8], [.85, 1]];
+      const BOSS_LEVEL = { foreman: .85, tarmother: .95, amalgam: 1 };
+      function bandedDifficulty(species, roomDiff) {
+        const cls = TIER_CLASS[species] ?? 0;
+        if (cls === 4) return BOSS_LEVEL[species] || 1;
+        const [lo, hi] = TIER_BANDS[cls];
+        return lo + (hi - lo) * clamp((roomDiff - .2) / .8, 0, 1);
+      }
+      const attackerCap = e => (TIER_CLASS[e.species] ?? 0) <= 1 ? 2 : 3;
+      const actorH = e => e.species ? SPECIES[e.species].h : e.tier === 1 ? 30 : 16;
+      // Blue introduces Basics, then Ceiling Slimes. Orange adds the Moderate and Hard roster; Purple
+      // leans on the tougher classes and upgrades one enemy to a Tier 4 Special on each floor.
+      function speciesPool(deck, floor) {
+        if (deck === 0) return floor === 0 ? ['robot', 'robot', 'slime', 'slime', 'sentry'] : ['robot', 'slime', 'slime', 'sentry', 'ceiling'];
+        if (deck === 1) return ['robot', 'slime', 'sentry', 'ceiling', 'infected', 'infectedSentry', 'bigslime'].concat(floor >= 1 ? ['warden', 'hunter'] : []);
+        return ['robot', 'slime', 'sentry', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
+      }
+      function enemyDef(species, x, sy, room, diff, roomStart, gateX) {
+        const sp = SPECIES[species];
+        return { kind: sp.kind, species, tier: sp.tier, x, sy, room, speed: 18 + Math.floor(sy % 7), hp: sp.hp, maxHp: sp.hp, min: x - 45, max: x + 45,
+          lo: roomStart + 30, hi: gateX - 34, diff };
+      }
+      function placeEnemies(rand, list, room, diff, boss, roomStart, gateX, deck = 0, floor = 0) {
+        const between = (a, b) => Math.floor(a + rand() * (b - a + 1));
+        const norm = Math.max(0, Math.min(1, (diff - .2) / .8));
+        const count = Math.max(5, Math.min(8, Math.round(4.6 + norm * 2.6 + (rand() - .5) * .6))) + (boss ? 1 : 0);
+        const safe = room === 0 ? 660 : roomStart + 300;
+        const span = gateX - 34 - 20 - safe;
+        // The very first room of a run is robots only: a gentle start before the slimes and sentries.
+        const pool = deck === 0 && floor === 0 && room === 0 ? ['robot'] : speciesPool(deck, floor);
+        const out = [];
+        let ceilings = 0;
+        for (let k = 0; k < count; k++) {
+          const segA = safe + span * k / count;
+          const segB = safe + span * (k + 1) / count;
+          let species = pool[between(0, pool.length - 1)];
+          if (species === 'ceiling' && ceilings >= 1) species = 'slime';
+          if (species === 'ceiling') ceilings++;
+          const sp = SPECIES[species];
+          let ex = Math.round(segA + (segB - segA) * (.25 + rand() * .5));
+          let sy = FLOOR;
+          if (sp.air) sy = between(60, 130);
+          else if (sp.ceiling) sy = CEIL_Y;
+          else {
+            const ledges = list.filter(s => s.w >= 90 && s.x + s.w / 2 >= segA && s.x + s.w / 2 <= segB);
+            if (ledges.length && rand() < .6) {
+              const ledge = ledges[between(0, ledges.length - 1)];
+              ex = Math.round(ledge.x + ledge.w / 2);
+              sy = ledge.y;
+            }
+          }
+          out.push(enemyDef(species, ex, sy, room, diff, roomStart, gateX));
+        }
+        return out;
+      }
+      // Purple: about one special per floor, never in the floor's first room.
+      function addSpecial(rand, enemies) {
+        const ground = enemies.filter(e => e.room > 0 && (e.kind === 'walker' || e.kind === 'slime'));
+        const candidates = ground.length ? ground : enemies.filter(e => e.room > 0);
+        if (!candidates.length) return;
+        const pick = candidates[Math.floor(rand() * candidates.length)];
+        const species = pick.kind === 'slime' || (pick.kind !== 'walker' && rand() < .5) ? 'alphaHunter' : 'wardenPrime';
+        const sp = SPECIES[species];
+        Object.assign(pick, { species, kind: sp.kind, tier: sp.tier, hp: sp.hp, maxHp: sp.hp, sy: pick.kind === 'walker' || pick.kind === 'slime' ? pick.sy : FLOOR });
+      }
+      function generateFloor(seed, deck = 0, floor = 0) {
+        const layoutRand = seededRandom(hashSeed(seed, deck, floor, 'layout'));
+        const spawnRand = seededRandom(hashSeed(seed, deck, floor, 'spawns'));
+        const decorRand = seededRandom(hashSeed(seed, deck, floor, 'decor'));
+        const bossFloor = floor === FLOORS_PER_DECK - 1;
+        // Shuffle bag: five different room types per floor. The deck's final room is the arena
+        // (the boss itself arrives in a later stage).
+        const bag = ROOM_TYPE_KEYS.slice();
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(layoutRand() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+        const platforms = [];
+        const enemies = [];
+        const rooms = [];
+        for (let room = 0; room < FLOOR_ROOMS; room++) {
+          const boss = bossFloor && room === FLOOR_ROOMS - 1;
+          const typeKey = boss ? 'reactor' : bag[room % bag.length];
+          const type = ROOM_TYPES[typeKey];
+          const roomStart = room * ROOM_W;
+          const gateX = GATE_XS[room];
+          const end = gateX - 70;
+          const startX = roomStart + (room === 0 ? 230 : 90);
+          const list = type.island ? buildIsland(layoutRand, startX, end) : buildChain(layoutRand, type, startX, end);
+          platforms.push(...list);
+          const diff = roomDifficulty(deck, floor, room);
+          rooms.push({ type: typeKey, name: boss ? 'ARENA' : type.name, diff, boss });
+          if (boss) {
+            // The arena: two escorts and the deck's boss on the far floor.
+            enemies.push(...placeEnemies(spawnRand, list, room, diff, false, roomStart, gateX, deck, floor).slice(0, 2));
+            enemies.push(enemyDef(BOSS_BY_DECK[deck] || 'foreman', gateX - 260, FLOOR, room, diff, roomStart, gateX));
+          } else enemies.push(...placeEnemies(spawnRand, list, room, diff, boss, roomStart, gateX, deck, floor));
+        }
+        if (deck === 2) addSpecial(spawnRand, enemies);
+        return { seed, deck, floor, platforms, enemies, rooms, layout: buildDecorLayout(decorRand) };
+      }
+      function generateLevel(seed) {
+        return generateFloor(seed, 0, 0);
+      }
+      const seedParam = urlParams.get('seed');
+      // Airlocks sit in from the world edges so the D-pad (left) and FIRE/DASH (right) never cover them.
+      const SPAWN_X = 150;
+      const EXIT_X = WORLD_W - 130;
+      const GATE_XS = Array.from({ length: FLOOR_ROOMS }, (_, r) => (r < FLOOR_ROOMS - 1 ? (r + 1) * ROOM_W - 20 : EXIT_X - 72));
+
+      const ui = {
+        overlay: document.getElementById('overlay'),
+        menu: document.getElementById('menuPanel'),
+        pause: document.getElementById('pausePanel'),
+        end: document.getElementById('endPanel'),
+        hud: document.getElementById('hud'),
+        health: document.getElementById('health'),
+        objective: document.getElementById('objective'),
+        sector: document.getElementById('sector'),
+        credits: document.getElementById('credits'),
+        weaponLabel: document.getElementById('weaponLabel'),
+        weapon: document.getElementById('weaponName'),
+        powerMeter: document.getElementById('powerMeter'),
+        heatMeter: document.getElementById('heatMeter'),
+        heatFill: document.getElementById('heatFill'),
+        heatText: document.getElementById('heatText'),
+        fireStick: document.querySelector('.fire-stick'),
+        dpad: document.querySelector('.dpad-cross'),
+        swap: document.getElementById('weaponButton'),
+        snapGraphic: document.getElementById('snapGraphic'),
+        swapNumber: document.getElementById('swapNumber'),
+        swapCaption: document.getElementById('swapCaption'),
+        pauseSkillLabel: document.getElementById('pauseSkillLabel'),
+        pauseSnapGuide: document.getElementById('pauseSnapGuide'),
+        fullscreen: document.getElementById('fullscreenButton'),
+        pauseFullscreenNotice: document.getElementById('pauseFullscreenNotice'),
+        bootLayer: document.getElementById('bootLayer'),
+        bootPanel: document.getElementById('bootPanel'),
+        bootSteps: document.getElementById('bootSteps'),
+        bootTitle: document.getElementById('bootTitle'),
+        bootStatus: document.getElementById('bootStatus'),
+        bootActions: document.getElementById('bootActions'),
+        bootGo: document.getElementById('bootGo'),
+        bootGoLabel: document.getElementById('bootGoLabel'),
+        bootAlt: document.getElementById('bootAlt'),
+        bootFallback: document.getElementById('bootFallback'),
+        bootCompact: document.getElementById('bootCompact'),
+        touch: document.getElementById('touchControls'),
+        toast: document.getElementById('toast'),
+        toastTitle: document.getElementById('toastTitle'),
+        toastSub: document.getElementById('toastSub'),
+        roomTag: document.getElementById('roomTag'),
+        endTitle: document.getElementById('endTitle'),
+        endText: document.getElementById('endText'),
+        endCode: document.getElementById('endCode'),
+        endStats: document.getElementById('endStats'),
+        mute: document.getElementById('muteButton'),
+        music: document.getElementById('musicButton'),
+        titleMenu: document.getElementById('titleMenu'),
+        titleStart: document.getElementById('titleStart'),
+        titleSettings: document.getElementById('titleSettings'),
+        titleExit: document.getElementById('titleExit'),
+        settings: document.getElementById('settingsPanel'),
+        setSound: document.getElementById('setSound'),
+        setMusic: document.getElementById('setMusic'),
+        setFullscreen: document.getElementById('setFullscreen'),
+        exitPanel: document.getElementById('exitPanel'),
+        musicSlider: document.getElementById('musicSlider'),
+        sfxSlider: document.getElementById('sfxSlider'),
+        musicValue: document.getElementById('musicValue'),
+        sfxValue: document.getElementById('sfxValue'),
+        fullscreenToggle: document.getElementById('fullscreenToggle'),
+        settingsDone: document.getElementById('settingsDone'),
+        tapStart: document.getElementById('tapStart'),
+        tapStartLabel: document.getElementById('tapStartLabel'),
+        hpCanvas: document.getElementById('hpCanvas'),
+        slotPanel: document.getElementById('slotPanel'),
+        slotTitle: document.getElementById('slotTitle'),
+        slotSub: document.getElementById('slotSub'),
+        slotCards: document.getElementById('slotCards'),
+        slotDiscard: document.getElementById('slotDiscard'),
+        slotRoll: document.getElementById('slotRoll'),
+        spinPrompt: document.getElementById('spinPrompt'),
+        slotCoins: document.getElementById('slotCoins'),
+        slotReels: document.getElementById('slotReels'),
+        powerValue: document.getElementById('powerValue'),
+        pauseButton: document.getElementById('pauseButton')
+      };
+
+      const keys = new Set();
+      const touchPointers = new Map();
+      let dpadPointer = null;
+      const dpadHeld = { left: false, right: false, jump: false, down: false };
+      const touchAim = { pointer: null, x: 0, y: 0, rx: 0, ry: 0, ox: 0, oy: 0, radius: 60 };
+      const AIM_DEADZONE = .22;
+      let mouseAim = null;
+      let padAim = null;
+      let snapSweep = 0;
+      let heatKick = 0;
+      let heatShown = -1;
+      let snapGesture = null;
+      let mouseFire = false;
+      let previousJump = false;
+      let padPrevious = { jump: false, lb: false, rb: false, pause: false };
+      let game;
+      // The run: seed, deck (0 blue, 1 orange, 2 purple), floor within the deck, totals across floors.
+      let run = { seed: 0, deck: 0, floor: 0, kills: 0, time: 0 };
+      let lift = null;
+      let mode = 'menu';
+      let camera = 0;
+      let visualTime = 0;
+      let cssW = 0;
+      let cssH = 0;
+      let dpr = 1;
+      let lastFrame = 0;
+      let accumulator = 0;
+      let toastTimeout;
+      let roomTimeout;
+      let audio;
+      let muted = false;
+      let compactAllowed = false;
+      // Boot: 'gate' (rotate/fullscreen prompts) -> 'studio' (Mellowick splash) -> 'done' (AUREL title).
+      // ?boot=0 skips straight to the title for testing.
+      const boot = { phase: urlParams.get('boot') === '0' || catalogMode ? 'done' : 'gate', stage: undefined, t: 0, studioT: 0, pending: false, sting: false };
+      const bootBlocking = () => !!boot.stage;
+
+      document.body.classList.toggle('touch-device', navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches);
+      const portraitMedia = matchMedia('(orientation: portrait)');
+
+      const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+      const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      const touchPortrait = () => document.body.classList.contains('touch-device') && portraitMedia.matches;
+      const standaloneMode = () => matchMedia('(display-mode: standalone)').matches ||
+        matchMedia('(display-mode: fullscreen)').matches || !!navigator.standalone;
+      const needsFullscreenGate = () => document.body.classList.contains('touch-device') && !standaloneMode();
+      const fullscreenSupported = () => !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false;
+
+      function deckLabel(deck, floor, room) {
+        return `${DECKS[deck].name} DECK ${String(floor * FLOOR_ROOMS + room + 1).padStart(2, '0')}`;
+      }
+
+      function initEnemy(e, i = 0) {
+        const A = aggression(e.species ? bandedDifficulty(e.species, e.diff ?? .45) : (e.diff ?? .45));
+        const sp = e.species ? SPECIES[e.species] : null;
+        const y = !sp ? (e.tier === 1 ? (e.sy ?? FLOOR) - 30 : e.kind === 'drone' ? 169 : FLOOR - 16)
+          : sp.air ? e.sy : sp.ceiling ? CEIL_Y : (e.sy ?? FLOOR) - sp.h;
+        return { ...e, A, y, baseY: y, hanging: !!sp?.ceiling,
+          dir: i % 2 ? 1 : -1, alive: true, intent: null, lastIntent: null, streak: 0,
+          windup: 0, windupMax: 1, chargeTime: 0, chargeDir: 1, attackTimer: A.interval * (.5 + Math.random() * .4),
+          vy: 0, grounded: !sp?.air && !sp?.ceiling, surface: null, dropTime: 0, jumpCd: .8 + Math.random() * 1.2, jumpVx: 0, seekX: null, flingTime: 0,
+          squash: 0, recover: 0, volley: 0, volleyT: 0, floorT: 0, stun: 0 };
+      }
+      // A slime that bursts out of something mid-fight joins the room awake.
+      function spawnSpecies(species, x, feetY, room, diff, extra = {}) {
+        const def = enemyDef(species, x, feetY, room, diff, room * ROOM_W, GATE_XS[room]);
+        const e = { ...initEnemy(def, game.enemies.length), awareness: 2, calmT: 2, ...extra };
+        if (extra.hp !== undefined && extra.maxHp === undefined) e.maxHp = extra.hp;
+        game.enemies.push(e);
+        return e;
+      }
+      function makeGame(variant = 'floor', carry = null) {
+        const floor = variant === 'floor';
+        const stitch = variant === 'stitch';
+        const spawnX = stitch ? 170 : floor ? SPAWN_X - 8 : 1092;
+        const level = floor ? generateFloor(run.seed, run.deck, run.floor) : null;
+        const made = {
+          variant, worldWidth: stitch ? LAB_W : WORLD_W, seed: level ? level.seed : 0, layout: level ? level.layout : SHIP_LAYOUT,
+          lootRand: level ? seededRandom(hashSeed(run.seed, run.deck, run.floor, 'loot')) : Math.random,
+          ground: stitch ? stitchGround : ground,
+          platforms: level ? level.platforms : stitch ? [stitchPlatform] : platforms,
+          surfaces: level ? ground.concat(level.platforms) : stitch ? stitchGround.concat(stitchPlatform) : surfaces,
+          player: {
+            x: spawnX, y: FLOOR - 26, w: 16, h: 26, vx: 0, vy: 0,
+            face: 1, grounded: true, coyote: .1, jumpBuffer: 0,
+            fireCd: 0, muzzle: 0, invuln: 0, launchTime: 0, hp: 5, maxHp: 5,
+            animPhase: 0, animMove: 0, landing: 0, turn: 0, aim: 0, recoil: 0, aimX: 1, aimY: 0, dropTime: 0,
+            weapon: floor ? 'red' : stitch ? 'pulse' : 'blaster', power: 1, skillCd: 0, dash: null, downHeld: false,
+            heat: 0, overheatTime: 0, overheated: false, charge: 0, heatAim: null, arcOn: false, arc: null, stun: 0,
+            hairX: 0, hairY: 0, hairVX: 0, hairVY: 0, capeX: 0, capeY: 0, capeVX: 0, capeVY: 0, motionFace: 1,
+            safeX: spawnX, safeY: FLOOR - 26
+          },
+          gate: { x: 1614, w: 20, hp: 3, open: stitch || floor, seen: false, hintCd: 0 },
+          floor: floor ? {
+            rooms: GATE_XS.map((x, i) => ({ ...level.rooms[i], gate: { x, w: 20, open: false }, cleared: false, lit: i === 0 ? 1 : 0, litT: i === 0 ? 1 : -1 })),
+            active: 0, drops: [], skillFx: null, usedSkill: false, hintCd: 0, attackCooldown: 0,
+            intro: { t: 0, closed: false }, outro: null, exitOpen: 0
+          } : null,
+          circuit: stitch ? {
+            nodes: [{ x: 268, y: 181, charged: false }, { x: 493, y: 181, charged: false }],
+            rail: { x: 268, y: 181, w: 225 }, timer: 0,
+            door: { x: 640, w: 22, open: false },
+            exitGate: { x: 760, w: 18, open: false },
+            beacon: { x: 610, y: 99, taken: false }, snaps: 0, hintCd: 0
+          } : null,
+          upgrade: { x: 265, y: 131, taken: stitch || floor },
+          heals: stitch || floor ? [] : [{ x: 794, y: 139, taken: false }, { x: 1900, y: 178, taken: false }],
+          enemies: (floor ? level.enemies : stitch ? [{ kind: 'walker', x: 565, min: 475, max: 610, speed: 16, hp: 4, shot: 2.5 }] : enemyDefs)
+            .map(initEnemy),
+          bullets: [], particles: [], defeated: 0, elapsed: 0, shake: 0,
+          lastRoom: -1
+        };
+        // A new floor keeps the run's HP, power, and gun.
+        if (carry) Object.assign(made.player, { hp: carry.hp, maxHp: carry.maxHp, power: carry.power, weapon: carry.weapon });
+        if (floor) made.floor.slot = null;
+        if (floor) made.floor.orbs = [];
+        if (floor) made.floor.puddles = [];
+        if (floor) made.floor.corpses = [];
+        if (floor) made.floor.beams = [];
+        return made;
+      }

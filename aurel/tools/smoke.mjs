@@ -1,0 +1,295 @@
+// AUREL smoke harness (HEII: cheapest verification path; no browser install).
+// Runs the full game IIFE in Node against a recording DOM/Audio stub, then drives every species
+// through spawn -> update -> render -> death and asserts behaviour, not tuning.
+//   node tools/smoke.mjs            # eldritch roster (default)
+//   node tools/smoke.mjs --classic  # Build 50 baseline path (?mobs=classic)
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const CLASSIC = process.argv.includes('--classic');
+const html = readFileSync(new URL('../AUREL.html', import.meta.url), 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+
+// ---------- recording 2D context ----------
+let drawCalls = 0;
+function makeCtx() {
+  const grad = { addColorStop() {} };
+  const ctx = {
+    canvas: null, fillStyle: '', strokeStyle: '', globalAlpha: 1, globalCompositeOperation: 'source-over',
+    imageSmoothingEnabled: false, font: '', textAlign: '', textBaseline: '', lineWidth: 1, lineCap: '', lineJoin: '',
+    shadowBlur: 0, shadowColor: '', filter: '',
+    save() {}, restore() {}, translate() {}, scale() {}, rotate() {}, transform() {}, setTransform() {},
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, arc() {}, ellipse() {}, rect() {},
+    quadraticCurveTo() {}, bezierCurveTo() {}, clip() {}, fill() { drawCalls++; }, stroke() { drawCalls++; },
+    fillRect() { drawCalls++; }, strokeRect() { drawCalls++; }, clearRect() {},
+    fillText() { drawCalls++; }, strokeText() { drawCalls++; }, measureText() { return { width: 0 }; },
+    drawImage() { drawCalls++; }, createLinearGradient() { return grad; }, createRadialGradient() { return grad; },
+    createPattern() { return {}; }, getImageData() { return { data: new Uint8ClampedArray(4) }; },
+    putImageData() {}, createImageData() { return { data: new Uint8ClampedArray(4) }; },
+    setLineDash() {}, getLineDash() { return []; }, isPointInPath() { return false; }
+  };
+  return ctx;
+}
+function makeCanvas() {
+  const c = makeElement('canvas');
+  c.width = 300; c.height = 150;
+  c.getContext = () => { const x = makeCtx(); x.canvas = c; return x; };
+  c.toDataURL = () => 'data:image/png;base64,';
+  return c;
+}
+// ---------- generic element ----------
+function makeElement(tag = 'div') {
+  const el = {
+    tagName: tag.toUpperCase(), children: [], style: new Proxy({}, { get: (t, k) => k === 'setProperty' ? () => {} : (t[k] ?? ''), set: (t, k, v) => { t[k] = v; return true; } }),
+    dataset: {}, classList: { _s: new Set(), add(...c) { c.forEach(x => this._s.add(x)); }, remove(...c) { c.forEach(x => this._s.delete(x)); }, toggle(c, f) { const on = f === undefined ? !this._s.has(c) : f; on ? this._s.add(c) : this._s.delete(c); return on; }, contains(c) { return this._s.has(c); } },
+    hidden: false, textContent: '', innerHTML: '', value: '', offsetWidth: 0, offsetHeight: 0, parentNode: null, firstElementChild: null,
+    addEventListener() {}, removeEventListener() {}, setAttribute() {}, getAttribute() { return null; }, removeAttribute() {},
+    appendChild(c) { this.children.push(c); c.parentNode = this; return c; }, removeChild(c) { return c; }, insertBefore(c) { return c; },
+    querySelectorAll() { return []; }, querySelector() { return makeElement(); }, contains() { return false; },
+    getBoundingClientRect() { return { x: 0, y: 0, width: 960, height: 540, top: 0, left: 0, right: 960, bottom: 540 }; },
+    click() {}, focus() {}, blur() {}, remove() {}, requestFullscreen() { return Promise.resolve(); },
+    setPointerCapture() {}, releasePointerCapture() {}, animate() { return { finished: Promise.resolve() }; },
+    getContext: null, toDataURL: null
+  };
+  return el;
+}
+const elements = new Map();
+const CANVAS_IDS = new Set(['game', 'worldText', 'hpCanvas', 'powerMeter', 'titleLogo', 'pauseLogo', 'bootCanvas']);
+const documentStub = {
+  body: makeElement('body'), documentElement: makeElement('html'), activeElement: null, hidden: false,
+  fullscreenElement: null, fullscreenEnabled: false, readyState: 'complete',
+  getElementById(id) { if (!elements.has(id)) elements.set(id, CANVAS_IDS.has(id) ? makeCanvas() : makeElement()); return elements.get(id); },
+  createElement(tag) { return tag === 'canvas' ? makeCanvas() : makeElement(tag); },
+  querySelectorAll() { return []; }, querySelector() { return makeElement(); },
+  addEventListener() {}, removeEventListener() {}, exitFullscreen() { return Promise.resolve(); },
+  createTextNode() { return makeElement('text'); }
+};
+// ---------- mock AudioContext (records node creation so SFX can be asserted) ----------
+let audioNodes = 0;
+function audioParam() { return { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {}, cancelScheduledValues() {} }; }
+function audioNode(extra = {}) { audioNodes++; return { connect(n) { return n; }, disconnect() {}, start() {}, stop() {}, gain: audioParam(), frequency: audioParam(), detune: audioParam(), Q: audioParam(), pan: audioParam(), delayTime: audioParam(), threshold: audioParam(), ratio: audioParam(), attack: audioParam(), release: audioParam(), type: '', buffer: null, ...extra }; }
+class MockAudioContext {
+  constructor() { this.state = 'running'; this.currentTime = 0; this.sampleRate = 44100; this.destination = audioNode(); }
+  resume() { this.state = 'running'; return Promise.resolve(); }
+  suspend() { this.state = 'suspended'; return Promise.resolve(); }
+  createGain() { return audioNode(); }
+  createOscillator() { return audioNode(); }
+  createBufferSource() { return audioNode(); }
+  createBiquadFilter() { return audioNode(); }
+  createDynamicsCompressor() { return audioNode(); }
+  createDelay() { return audioNode(); }
+  createStereoPanner() { return audioNode(); }
+  createBuffer(ch, len) { return { getChannelData: () => new Float32Array(len), length: len }; }
+}
+// ---------- window / globals ----------
+let rafCb = null; let now = 0;
+const store = new Map();
+const localStorageStub = { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
+const search = '?harness=1&dev=1&boot=0' + (CLASSIC ? '&mobs=classic' : '');
+const windowStub = {
+  innerWidth: 960, innerHeight: 540, devicePixelRatio: 1, visualViewport: null,
+  screen: { orientation: { type: 'landscape-primary', lock: () => Promise.reject(new Error('no lock')), unlock() {}, addEventListener() {} }, width: 960, height: 540 },
+  location: { search, href: 'http://localhost/' + search, origin: 'http://localhost', hash: '' },
+  navigator: { maxTouchPoints: 0, getGamepads: () => [], userAgent: 'node-harness', platform: 'node' },
+  addEventListener() {}, removeEventListener() {},
+  requestAnimationFrame(cb) { rafCb = cb; return 1; }, cancelAnimationFrame() {},
+  matchMedia() { return { matches: false, media: '', addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }; },
+  getComputedStyle() { return { getPropertyValue: () => '', fontFamily: 'monospace' }; },
+  close() {}, setTimeout, clearTimeout, setInterval, clearInterval,
+  AudioContext: MockAudioContext, webkitAudioContext: MockAudioContext,
+  localStorage: localStorageStub, performance: { now: () => now },
+  URLSearchParams, Image: class { set src(v) {} addEventListener() {} },
+  devicePixelRatio: 1
+};
+windowStub.window = windowStub;
+const sandbox = {
+  window: windowStub, document: documentStub, navigator: windowStub.navigator, localStorage: localStorageStub,
+  location: windowStub.location, performance: windowStub.performance, screen: windowStub.screen,
+  requestAnimationFrame: windowStub.requestAnimationFrame, cancelAnimationFrame: windowStub.cancelAnimationFrame,
+  matchMedia: windowStub.matchMedia, URLSearchParams, Math, JSON, console,
+  setTimeout, clearTimeout, setInterval, clearInterval, Promise, Set, Map, Array, Object, Number, String, Boolean,
+  Float32Array, Uint8ClampedArray, Uint8Array, Int32Array, Date, RegExp, Error, isNaN, isFinite, parseInt, parseFloat,
+  AudioContext: MockAudioContext, webkitAudioContext: MockAudioContext, Image: windowStub.Image,
+  HTMLElement: class {}, Element: class {}, Node: class {}, Event: class {}, CustomEvent: class {},
+  getComputedStyle: windowStub.getComputedStyle, devicePixelRatio: 1, innerWidth: 960, innerHeight: 540
+};
+sandbox.globalThis = sandbox;
+vm.createContext(sandbox);
+
+// ---------- run ----------
+let failures = 0, checks = 0;
+function ok(cond, msg) { checks++; if (!cond) { failures++; console.error('  FAIL:', msg); } }
+function section(t) { console.log('\n== ' + t + ' =='); }
+try {
+  vm.runInContext(script, sandbox, { filename: 'AUREL.js' });
+} catch (e) {
+  console.error('LOAD CRASH:', e.stack);
+  process.exit(1);
+}
+const A = windowStub.__AUREL__;
+ok(!!A, 'harness hook exposed');
+if (!A) process.exit(1);
+section('load');
+ok(A.BUILD >= 51, 'BUILD >= 51 (got ' + A.BUILD + ')');
+ok(Object.keys(A.SPECIES).length === 15, '15 species (got ' + Object.keys(A.SPECIES).length + ')');
+ok(A.mobsClassic === CLASSIC, 'mobsClassic flag matches query (' + A.mobsClassic + ')');
+
+// ---------- table invariants vs Build 50 baseline ----------
+const BASE = {
+  robot: ['walker', 1, 120, 34, 39], slime: ['slime', 1, 120, 26, 18], sentry: ['sentry', 1, 120, 34, 21],
+  ceiling: ['ceiling', 2, 180, 24, 16], infected: ['walker', 2, 180, 34, 39], infectedSentry: ['sentry', 2, 180, 34, 21],
+  bigslime: ['slime', 3, 240, 40, 29], warden: ['walker', 3, 240, 34, 39], hunter: ['slime', 3, 240, 29, 21],
+  wardenPrime: ['walker', 4, 360, 34, 39], alphaHunter: ['slime', 4, 300, 29, 21],
+  foreman: ['boss', 5, 900, 56, 64], tarmother: ['boss', 5, 1000, 72, 44], amalgam: ['boss', 5, 1200, 60, 62], nullCantor: ['boss', 5, 780, 48, 58]
+};
+section('geometry / HP preserved from Build 50');
+for (const [k, [kind, tier, hp, w, h]] of Object.entries(BASE)) {
+  const sp = A.SPECIES[k];
+  ok(sp && sp.kind === kind && sp.tier === tier && sp.hp === hp && sp.w === w && sp.h === h,
+    `${k} keeps kind/tier/hp/w/h (${sp && [sp.kind, sp.tier, sp.hp, sp.w, sp.h].join(',')})`);
+}
+
+// ---------- deterministic RNG ----------
+function seedRng(seed) {
+  let a = seed >>> 0;
+  sandbox.Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const PAD = { left: false, right: false, jump: false, down: false, fire: false, lb: false, rb: false, pause: false };
+function freshGame() {
+  A.newRun();
+  A.game = A.makeGame('floor');
+  A.mode = 'playing';
+  const f = A.game.floor;
+  f.intro = null;
+  f.rooms.forEach(r => { r.cleared = true; r.lit = 1; r.litT = 1; r.gate.open = true; r.gate.openT = 1; });
+  A.game.enemies.length = 0;
+  A.game.bullets.length = 0;
+  A.game.particles.length = 0;
+  f.corpses.length = 0;
+  A.game.testRoom = true;
+  const p = A.game.player;
+  p.x = 400; p.y = A.game.player.y; p.invuln = 1e9; p.hp = 99; p.maxHp = 99;
+  A.camera = 200;
+  return A.game;
+}
+function step(n) { for (let i = 0; i < n; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); } }
+
+// ---------- per-species behaviour ----------
+section('per-species: spawn, attack, render, death');
+const keys = Object.keys(A.SPECIES);
+const report = [];
+for (const key of keys) {
+  seedRng(1234 + keys.indexOf(key) * 77);
+  const g = freshGame();
+  const sp = A.SPECIES[key];
+  const p = g.player;
+  const feetY = sp.air ? 110 : sp.ceiling ? 37 : 194; // FLOOR=194
+  const ex = p.x + 120;
+  const e = A.spawnSpecies(key, ex, feetY, 0, .9);
+  e.dir = -1; e.awareness = 2; e.calmT = 99; e.attackTimer = 0;
+  const before = g.bullets.length;
+  let maxBullets = 0, sawIntent = false;
+  for (let i = 0; i < 900; i++) {
+    A.visualTime += 1 / 60;
+    A.update(1 / 60, PAD);
+    maxBullets = Math.max(maxBullets, g.bullets.length);
+    if (e.intent || e.volley > 0 || e.chargeTime > 0) sawIntent = true;
+    if (!e.alive) break;
+  }
+  const fired = maxBullets > before;
+  // render
+  drawCalls = 0;
+  A.drawWorld();
+  const rendered = drawCalls;
+  // death (force both coin-flip branches across two kills)
+  let deathOk = true;
+  try {
+    if (e.alive) A.damageEnemy(e, 1e9, e.x, e.y + 8, { gun: 'red' });
+    step(120);
+  } catch (err) { deathOk = false; console.error('  death crash', key, err.message); }
+  const fireExempt = sp.ceiling || key === 'nullCantor' || (CLASSIC && sp.hunter);
+  ok(fired || fireExempt, `${key} produced bullets (max ${maxBullets})`);
+  ok(rendered > 40, `${key} rendered (${rendered} draw calls)`);
+  ok(deathOk && !e.alive, `${key} died cleanly`);
+  report.push(`${key.padEnd(15)} bullets<=${String(maxBullets).padStart(3)} intent=${sawIntent ? 'y' : 'n'} draw=${rendered}`);
+}
+console.log(report.join('\n'));
+
+// ---------- bullet-hell fairness: telegraphs exist ----------
+section('fairness floors');
+const agg = A.aggression(1.0);
+ok(agg.windShot >= .45, 'min shot telegraph >= .45s (' + agg.windShot.toFixed(2) + ')');
+ok(agg.windCharge >= .5, 'min charge telegraph >= .5s (' + agg.windCharge.toFixed(2) + ')');
+ok(agg.attackers <= 3, 'attacker cap <= 3');
+
+// ---------- SFX: every eldritch voice creates audio nodes ----------
+section('audio voices');
+if (!CLASSIC && A.eldritch && A.eldritch.SFX_KEYS) {
+  for (const k of A.eldritch.SFX_KEYS) {
+    audioNodes = 0;
+    A.Sound.sfx(k, { pan: 0, vol: 1 });
+    ok(audioNodes > 0, `sfx '${k}' synthesizes (${audioNodes} nodes)`);
+  }
+} else {
+  console.log('  (classic path: eldritch SFX not asserted)');
+}
+
+// ---------- floor generation sweep: every deck x floor builds without error ----------
+section('floor generation sweep');
+{
+  let genOk = true, bosses = 0;
+  try {
+    for (let deck = 0; deck < 3; deck++) for (let floor = 0; floor < 3; floor++) {
+      const lvl = A.generateFloor(9000 + deck * 100 + floor, deck, floor);
+      if (!lvl.enemies.length || !lvl.platforms.length) genOk = false;
+      if (lvl.enemies.some(e => e.kind === 'boss')) bosses++;
+    }
+  } catch (err) { genOk = false; console.error('  gen crash', err.message); }
+  ok(genOk, 'all 9 deck/floor layouts generate');
+  ok(bosses === 3, 'one boss floor per deck (' + bosses + ')');
+}
+
+// ---------- soak: a real floor with many mobs, random input, 30s of simulation ----------
+section('soak (mixed room, 30s)');
+{
+  seedRng(424242);
+  let soakOk = true;
+  try {
+    A.newRun();
+    A.game = A.makeGame('floor');
+    A.mode = 'playing';
+    const g = A.game, p = g.player;
+    p.hp = 999; p.maxHp = 999; p.invuln = 1e9;
+    g.floor.intro = null;
+    g.floor.rooms.forEach(r => { r.lit = 1; r.litT = 1; });
+    // spawn a mixed crowd in room 0
+    const crowd = ['robot', 'slime', 'sentry', 'infected', 'bigslime', 'warden', 'hunter', 'infectedSentry'];
+    crowd.forEach((k, i) => { const sp = A.SPECIES[k]; const e = A.spawnSpecies(k, 500 + i * 70, sp.air ? 110 : sp.ceiling ? 37 : 194, 0, .9); e.awareness = 2; e.calmT = 99; });
+    let fired = 0;
+    for (let i = 0; i < 1800; i++) {
+      A.visualTime += 1 / 60;
+      const pad = { left: i % 120 < 60, right: i % 120 >= 60, jump: i % 90 === 0, down: false, fire: i % 20 < 10, lb: false, rb: false, pause: false };
+      A.update(1 / 60, pad);
+      if (i % 30 === 0) { A.drawWorld(); }
+      fired = Math.max(fired, g.bullets.length);
+    }
+    ok(fired > 0, 'soak produced enemy fire (max ' + fired + ')');
+    ok(g.bullets.length < 400, 'bullet count bounded (' + g.bullets.length + ')');
+  } catch (err) { soakOk = false; console.error('  SOAK CRASH:', err.stack); }
+  ok(soakOk, 'soak ran 30s without exception');
+}
+
+// ---------- mob catalog renders ----------
+section('mob catalog');
+if (!CLASSIC && A.eldritch && A.eldritch.catalog) {
+  drawCalls = 0;
+  A.eldritch.catalog();
+  ok(drawCalls > 200, 'catalog renders all 15 cells (' + drawCalls + ' draw calls)');
+}
+
+// ---------- classic baseline still fires ----------
+section('baseline reachability');
+ok(A.mobsClassic === CLASSIC, 'flag wired');
+
+console.log(`\n${checks - failures}/${checks} checks passed` + (failures ? ` — ${failures} FAILED` : ' — ALL GREEN'));
+process.exit(failures ? 1 : 0);

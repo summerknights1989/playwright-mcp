@@ -1,0 +1,521 @@
+      // ---------- Build 51 ELDRITCH render: HD procedural pixel bodies for all fifteen.
+      // Native pixel scale inside the unchanged hitbox; 3-4 tone shading clusters, void-black gaps,
+      // rim light, species glow. All primitives route through lookColor so hit-flash + deck remap apply.
+      const eldSeed = e => ((e.x * 13.7 + e.y * 7.3) | 0);
+      function eldPose(e, cam) {
+        const p = enemyArtPose(e, cam), seed = eldSeed(e);
+        p.seed = seed;
+        p.breath = Math.sin(p.t * 2.2 + seed);
+        p.twitch = Math.sin(p.t * 13 + seed * 1.7) > .9 ? 1 : 0;
+        p.phase = e.phase || 0;
+        p.d = eldOf(e);
+        return p;
+      }
+      function eldScenery(p, cam) {
+        const { e, sp, x, t } = p, d = p.d, floorY = e.surface?.y ?? FLOOR;
+        g.save();
+        if (sp.ceiling && e.hanging) {
+          g.globalAlpha = .5; rect(x - 16, CEIL_Y - 3, 32, 2, '#0a0714');
+          for (let i = 0; i < 6; i++) rect(x - 13 + i * 5, CEIL_Y - 6, 1, 4, i % 2 ? d.body[1] : d.body[0]);
+          for (const dx of [-9, 9]) pixelLine(x + dx, CEIL_Y - 1, x + dx + Math.sin(t * 1.3 + dx) * 2, e.y + 2, d.body[0], 1);
+        } else {
+          const shadowY = e.grounded ? floorY - 1 : FLOOR - 1;
+          const spread = sp.kind === 'boss' ? sp.w * .7 : sp.w * .6;
+          g.globalAlpha = .42; pixelEllipse(x, shadowY, Math.round(spread), sp.kind === 'boss' ? 4 : 2, '#05030a', 1);
+          g.globalAlpha = .22;
+          for (let i = -2; i <= 2; i++) { const ox = i * Math.round(spread * .3), w = Math.sin(t * 2 + i * 1.8 + e.x * .02); rect(x + ox + w * 2, shadowY - 2 - (i % 2), 2 + (i === 0 ? 2 : 0), 1, i % 2 ? d.body[1] : d.glow); }
+        }
+        g.restore();
+      }
+      function eldGlow(p, cam) {
+        const { e, sp, x, cy } = p, d = p.d;
+        const r = sp.kind === 'boss' ? sp.w * .7 : sp.w * .55;
+        const a = (e.intent ? .2 : .1) + p.wind * .16 + (e.phaseFlash > 0 ? .2 : 0);
+        g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
+        g.globalAlpha = Math.min(.6, a); g.drawImage(lightSprite(d.glow), x - r, cy - r, r * 2, r * 2);
+        g.restore(); g.imageSmoothingEnabled = false;
+      }
+      function tentacle(x0, y0, len, ang, seg, phase, amp, tones, tip) {
+        let px = x0, py = y0;
+        for (let i = 1; i <= seg; i++) {
+          const k = i / seg, sway = Math.sin(phase + k * 3) * amp * k;
+          const nx = x0 + Math.cos(ang) * len * k + Math.cos(ang + Math.PI / 2) * sway;
+          const ny = y0 + Math.sin(ang) * len * k + Math.sin(ang + Math.PI / 2) * sway;
+          pixelLine(px, py, nx, ny, tones[i % tones.length], Math.max(1, Math.round((1 - k) * 3)));
+          px = nx; py = ny;
+        }
+        if (tip) rect(px - 1, py - 1, 2, 2, tip);
+      }
+      function eldEye(x, y, r, iris, blink, look) {
+        const ry = Math.max(1, Math.round(r * (1 - blink)));
+        pixelEllipse(x, y, r, ry, '#05030a', 1);
+        if (blink < .65) {
+          rect(x - r + 1, y - ry + 1, Math.max(1, r * 2 - 2), Math.max(1, ry * 2 - 2), iris);
+          rect(x - 1 + (look || 0), y - 1, 2, 2, '#05030a');
+          rect(x + (look || 0), y - 1, 1, 1, '#ffffff');
+        }
+      }
+      function glyphRing(cx, cy, r, n, rot, col, alpha) {
+        g.save(); g.globalAlpha = alpha;
+        for (let i = 0; i < n; i++) {
+          const a = rot + i * Math.PI * 2 / n, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .6;
+          rect(x - 1, y - 1, 2, 2, i % 3 ? col : '#ffffff');
+          if (i % 4 === 0) rect(x, y - 2, 1, 4, col);
+        }
+        g.restore();
+      }
+      const blinkOf = (e, t, seed) => (Math.sin(t * .7 + seed) > .97 ? .8 : 0);
+
+      // 1 — PALE AUGUR: hunched bone shrine on four legs, vertical eye-slit, antler sensors, candle lure.
+      function drawPaleAugur(e, cam, p) {
+        const { feet, t, wind, breath, seed } = p, d = p.d, b = d.body;
+        const crouch = e.intent === 'gnash' ? wind * 3 : e.chargeTime > 0 ? 4 : 0;
+        artFrame(p, feet, () => {
+          const cy = -crouch + breath * .5;
+          for (const [lx, ph] of [[-13, 0], [-6, 1], [7, 0], [14, 1]]) {
+            const s = e.grounded ? Math.max(0, Math.sin(t * 10 + seed + ph * Math.PI)) * 2 : 0;
+            rect(lx, -6 + cy + s, 3, 6 - s, b[0]); rect(lx, -5 + cy + s, 2, 4, b[1]); rect(lx - 1, cy, 4, 1, b[0]);
+          }
+          fillPoly([[-16, -14 + cy], [-12, -24 + cy], [0, -27 + cy], [12, -24 + cy], [16, -13 + cy], [10, -8 + cy], [-10, -8 + cy]], b[0]);
+          fillPoly([[-14, -15 + cy], [-10, -23 + cy], [0, -25 + cy], [10, -22 + cy], [13, -14 + cy], [8, -11 + cy], [-9, -11 + cy]], b[2]);
+          fillPoly([[-9, -22 + cy], [0, -24 + cy], [8, -21 + cy], [4, -18 + cy], [-6, -18 + cy]], b[3]);
+          for (let i = 0; i < 4; i++) rect(-8 + i * 4, -16 + cy, 2, 4, b[0]);
+          fillPoly([[4, -24 + cy], [7, -32 + cy], [14, -31 + cy], [17, -25 + cy], [13, -20 + cy], [6, -20 + cy]], b[0]);
+          fillPoly([[6, -24 + cy], [8, -30 + cy], [13, -29 + cy], [15, -25 + cy], [12, -21 + cy], [7, -21 + cy]], b[2]);
+          const open = (e.intent === 'fan' || e.intent === 'burst') ? wind : 0;
+          rect(10, -26 + cy, 2, 3 + Math.round(open * 5), d.eye); rect(10, -26 + cy, 1, 2, '#ffffff');
+          for (const ax of [8, 12]) { pixelLine(ax, -31 + cy, ax + 2, -36 + cy + Math.sin(t * 3 + seed), b[1], 1); rect(ax + 2, -37 + cy, 1, 2, d.glow); }
+          rect(-10, -26 + cy, 2, 4, b[1]); rect(-10, -29 + cy, 2, 2, d.glow); rect(-10, -30 + cy, 1, 1, '#ffffff');
+          if (e.openT > 0) rect(-3, -20 + cy, 6, 2, d.glow);
+        });
+      }
+      // 2 — GRAVE MILK: translucent pale sac, a drowned face pressing the membrane from inside.
+      function drawGraveMilk(e, cam, p) {
+        const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
+        const squish = clamp(e.squash || 0, 0, 1) + (e.intent === 'pounce' ? wind * .3 : 0);
+        const air = !e.grounded;
+        const w = Math.round(sp.w * (1 + squish * .45) * (air ? .92 : 1)) / 2;
+        const h = Math.round(sp.h * (1 - squish * .35) * (air ? 1.1 : 1));
+        artFrame(p, feet, () => {
+          const wob = Math.sin(t * 3 + seed) * 1.5;
+          pixelEllipse(0, -h / 2, w, h / 2, b[0], 1);
+          pixelEllipse(0, -h / 2 - 1, w - 1, h / 2 - 1, b[2], 1);
+          pixelEllipse(-w * .3, -h * .62, w * .4, h * .28, b[3], 1);
+          // drowned face inside
+          const fy = -h * .5 + wob * .4, fx = Math.sin(t * .8 + seed) * 2;
+          rect(fx - 4, fy - 2, 2, 3, b[0]); rect(fx + 2, fy - 2, 2, 3, b[0]);
+          rect(fx - 2, fy + 3, 4, 2, b[0]);
+          rect(fx - 4, fy - 2, 1, 1, d.eye); rect(fx + 2, fy - 2, 1, 1, d.eye);
+          // membrane veins + drip
+          pixelLine(-w * .5, -h * .3, w * .3, -h * .5, b[1], 1);
+          if (e.intent === 'spit') { rect(-2, -h - 2, 4, 3, d.glow); rect(-1, -h - 3, 2, 1, '#ffffff'); }
+          rect(-w * .6, -1, w * 1.2, 1, b[0]);
+        });
+      }
+      // 3 — WICK SENTINEL: floating ribcage lantern around a burning wick-eye, trailing tendrils.
+      function drawWickSentinel(e, cam, p) {
+        const { feet, t, wind, breath, seed, sp } = p, d = p.d, b = d.body;
+        const H = sp.h;
+        artFrame(p, feet, () => {
+          const cy = -H / 2 + breath;
+          for (const dx of [-6, 0, 6]) tentacle(dx, cy + H * .3, 10 + Math.sin(t * 2 + dx) * 2, Math.PI / 2, 4, t * 2 + dx + seed, 3, [b[0], b[1]], d.glow);
+          // ribcage
+          fillPoly([[-12, cy - 6], [-8, cy - 10], [8, cy - 10], [12, cy - 6], [10, cy + 6], [-10, cy + 6]], b[0]);
+          for (let i = -2; i <= 2; i++) { rect(i * 4 - 1, cy - 9, 2, 16, b[2]); rect(i * 4 - 1, cy - 9, 1, 16, b[3]); }
+          rect(-12, cy - 2, 24, 2, b[1]);
+          // burning wick-eye
+          const fl = Math.floor(t * 18 + seed) % 3;
+          pixelEllipse(0, cy, 5, 6, '#05030a', 1);
+          rect(-2, cy - 3 - fl, 4, 6 + fl, d.glow); rect(-1, cy - 4 - fl, 2, 3, '#ffffff');
+          eldEye(0, cy + 1, 3, d.eye, blinkOf(e, t, seed), 0);
+          if (e.intent === 'volley') { rect(-1, cy - 8, 2, 3, d.glow); glyphRing(0, cy, 13 + wind * 3, 6, t * 2, d.glow, .3 + wind * .4); }
+        });
+      }
+      // 4 — CHOIR OF ONE: ceiling-rooted throat, a ring of lips/teeth around a dark gullet.
+      function drawChoirOfOne(e, cam, p) {
+        const { x, t, wind, seed, sp } = p, d = p.d, b = d.body;
+        const H = sp.h;
+        if (e.hanging) {
+          g.save(); g.translate(x, Math.round(e.y));
+          const pulse = 1 + Math.sin(t * 2.5 + seed) * .08 + (e.intent === 'hymn' ? wind * .2 : 0);
+          for (const dx of [-10, -5, 5, 10]) tentacle(dx, 2, 8 + Math.sin(t * 1.5 + dx) * 2, Math.PI / 2, 3, t * 1.8 + dx + seed, 2, [b[0], b[1]], d.glow);
+          pixelEllipse(0, H * .5, 11 * pulse, H * .5, b[0], 1);
+          pixelEllipse(0, H * .5, 9 * pulse, H * .42, b[2], 1);
+          // gullet
+          pixelEllipse(0, H * .55, 5 * pulse, 5, '#05030a', 1);
+          // teeth ring
+          for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + t * .3; rect(Math.cos(a) * 6 - 1, H * .55 + Math.sin(a) * 5 - 1, 2, 2, b[3]); }
+          rect(-1, H * .55, 2, 2, d.glow);
+          g.restore();
+        } else {
+          artFrame(p, p.feet, () => {
+            pixelEllipse(0, -H / 2, 11, H / 2, b[0], 1);
+            pixelEllipse(0, -H / 2 - 1, 9, H / 2 - 1, b[2], 1);
+            pixelEllipse(0, -H * .4, 5, 4, '#05030a', 1);
+            for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; rect(Math.cos(a) * 6 - 1, -H * .4 + Math.sin(a) * 4 - 1, 2, 2, b[3]); }
+            eldEye(-4, -H * .7, 2, d.eye, 0, 0); eldEye(4, -H * .7, 2, d.eye, 0, 0);
+          });
+        }
+      }
+      // 5 — HUSK CANTOR: a suit filled with wrong flesh, head split into a bell-mouth, ribs outside.
+      function drawHuskCantor(e, cam, p) {
+        const { feet, t, wind, breath, seed } = p, d = p.d, b = d.body;
+        const step = e.grounded ? Math.sin(t * 8 + seed) : 0;
+        const crouch = e.chargeTime > 0 ? 3 : 0;
+        artFrame(p, feet, () => {
+          const cy = -crouch + breath * .4;
+          // legs
+          rect(-8, -10 + cy + Math.max(0, step) * 2, 5, 10, b[0]); rect(3, -10 + cy + Math.max(0, -step) * 2, 5, 10, b[0]);
+          rect(-7, -9 + cy, 3, 8, b[1]); rect(4, -9 + cy, 3, 8, b[1]);
+          // suit torso with external ribs
+          fillPoly([[-11, -26 + cy], [-9, -33 + cy], [9, -33 + cy], [11, -26 + cy], [9, -10 + cy], [-9, -10 + cy]], b[0]);
+          fillPoly([[-9, -25 + cy], [-7, -31 + cy], [7, -31 + cy], [9, -25 + cy], [7, -12 + cy], [-7, -12 + cy]], b[1]);
+          for (let i = 0; i < 4; i++) { rect(-9, -28 + i * 4 + cy, 18, 1, b[2]); rect(-9, -28 + i * 4 + cy, 4, 1, b[3]); }
+          // wrong flesh bulge
+          pixelEllipse(4, -20 + cy + Math.sin(t * 3 + seed), 4, 5, d.ichor, 1);
+          // bell-mouth head
+          const open = (e.intent === 'toll' || e.intent === 'fan') ? wind : 0;
+          fillPoly([[-7, -33 + cy], [-5, -40 + cy], [5, -40 + cy], [7, -33 + cy]], b[0]);
+          fillPoly([[-5, -34 + cy], [-3, -39 + cy], [3, -39 + cy], [5, -34 + cy]], b[2]);
+          rect(-4, -37 + cy, 8, 2 + Math.round(open * 4), '#05030a');
+          rect(-3, -36 + cy, 6, 1 + Math.round(open * 3), d.glow);
+          eldEye(0, -39 + cy, 2, d.eye, blinkOf(e, t, seed), 0);
+        });
+      }
+      // 6 — SUTURE SERAPH: four asymmetric membrane wings, a halo of needles, a weeping core.
+      function drawSutureSeraph(e, cam, p) {
+        const { feet, t, wind, breath, seed, sp } = p, d = p.d, b = d.body;
+        const H = sp.h, beat = Math.sin(t * 6 + seed);
+        artFrame(p, feet, () => {
+          const cy = -H / 2 + breath;
+          // wings (asymmetric)
+          for (const [side, len, ph] of [[-1, 14, 0], [1, 12, 1.5], [-1, 9, 3], [1, 15, 4.5]]) {
+            const wy = cy + Math.sin(t * 6 + ph + seed) * 3;
+            fillPoly([[0, cy], [side * len, wy - 5], [side * (len + 3), wy], [side * len, wy + 4]], b[0]);
+            fillPoly([[0, cy], [side * (len - 2), wy - 3], [side * (len), wy], [side * (len - 2), wy + 2]], b[2]);
+            pixelLine(0, cy, side * len, wy, b[1], 1);
+          }
+          // core
+          pixelEllipse(0, cy, 6, 7, b[0], 1); pixelEllipse(0, cy, 4, 5, b[1], 1);
+          eldEye(0, cy, 3, d.eye, blinkOf(e, t, seed), 0);
+          // stitches
+          for (let i = -2; i <= 2; i++) rect(i * 2, cy + 5, 1, 2, b[3]);
+          // weeping
+          if (Math.sin(t * 2 + seed) > .3) rect(0, cy + 7, 1, 3, d.ichor);
+          // needle halo
+          const rot = t * 1.5 + (e.intent === 'halo' ? wind * 2 : 0);
+          for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4; const rx = Math.cos(a) * 11, ry = Math.sin(a) * 8; pixelLine(rx * .7, cy + ry * .7, rx, cy + ry, b[3], 1); }
+          if (e.intent === 'halo') glyphRing(0, cy, 14, 8, rot, d.glow, .3 + wind * .4);
+        });
+      }
+      // 7 — BROOD CHANCEL: a vast translucent brood-sac; unborn silhouettes press the membrane.
+      function drawBroodChancel(e, cam, p) {
+        const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
+        const squish = clamp(e.squash || 0, 0, 1) + (e.intent === 'contraction' ? wind * .4 : 0);
+        const w = sp.w / 2 * (1 + squish * .3), h = sp.h * (1 - squish * .3);
+        artFrame(p, feet, () => {
+          const wob = Math.sin(t * 2 + seed) * 1.5;
+          pixelEllipse(0, -h / 2, w, h / 2, b[0], 1);
+          pixelEllipse(0, -h / 2 - 1, w - 2, h / 2 - 2, b[2], 1);
+          pixelEllipse(-w * .3, -h * .65, w * .4, h * .25, b[3], 1);
+          // unborn silhouettes
+          for (let i = 0; i < 3; i++) {
+            const sx = Math.sin(t * .6 + i * 2 + seed) * w * .5, sy = -h * (.35 + i * .15) + wob;
+            pixelEllipse(sx, sy, 4, 5, b[1], 1); rect(sx - 1, sy - 1, 2, 2, b[0]); rect(sx - 1, sy - 1, 1, 1, d.eye);
+          }
+          // many small eyes on the membrane
+          for (const [ex, ey] of [[-w * .6, -h * .5], [w * .5, -h * .6], [w * .2, -h * .2]]) eldEye(ex, ey, 2, d.eye, blinkOf(e, t, seed + ex), 0);
+          if (e.intent === 'spit') rect(-2, -h - 2, 4, 3, d.glow);
+          if (e.intent === 'contraction') glyphRing(0, -h / 2, w + 4, 10, t * 2, d.glow, .3 + wind * .4);
+          rect(-w * .7, -1, w * 1.4, 1, b[0]);
+        });
+      }
+      // 8 — JAW BULWARK: a walking wall of fused jawbones; the front plate is interlocked teeth.
+      function drawJawBulwark(e, cam, p) {
+        const { feet, t, wind, breath, seed, face } = p, d = p.d, b = d.body;
+        const crouch = e.intent === 'gnash' ? wind * 3 : e.chargeTime > 0 ? 4 : 0;
+        const gnash = (e.intent === 'burst' || e.intent === 'gnash') ? Math.abs(Math.sin(t * 16)) * wind * 2 : 0;
+        artFrame(p, feet, () => {
+          const cy = -crouch + breath * .3;
+          rect(-10, -6 + cy, 6, 6, b[0]); rect(4, -6 + cy, 6, 6, b[0]);
+          rect(-9, -5 + cy, 4, 4, b[1]); rect(5, -5 + cy, 4, 4, b[1]);
+          // wall body
+          fillPoly([[-14, -8 + cy], [-13, -34 + cy], [13, -34 + cy], [14, -8 + cy]], b[0]);
+          fillPoly([[-11, -10 + cy], [-10, -32 + cy], [10, -32 + cy], [11, -10 + cy]], b[2]);
+          for (let i = 0; i < 5; i++) rect(-10, -30 + i * 5 + cy, 20, 1, b[1]);
+          // fused jaw seams
+          for (let i = 0; i < 4; i++) { rect(-8 + i * 5, -28 + cy, 1, 16, b[0]); rect(-7 + i * 5, -26 + cy, 2, 2, b[3]); }
+          // front teeth plate (faces player)
+          const tx = 11;
+          for (let i = 0; i < 6; i++) { rect(tx, -30 + i * 4 + cy + (i % 2 ? gnash : -gnash), 4, 3, b[3]); rect(tx + 3, -30 + i * 4 + cy, 1, 3, b[0]); }
+          rect(tx - 1, -32 + cy, 2, 24, d.glow);
+          // small eyes above
+          eldEye(-4, -33 + cy, 2, d.eye, blinkOf(e, t, seed), 0); eldEye(3, -33 + cy, 2, d.eye, blinkOf(e, t, seed + 1), 0);
+        });
+      }
+      // 9 — FEVER APOSTLE: a lean many-jointed leaper, a halo of spines, eyes along the spine.
+      function drawFeverApostle(e, cam, p) {
+        const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
+        const crouch = e.intent === 'pounce' ? wind * 4 : 0;
+        const air = !e.grounded, stretch = air ? 3 : 0;
+        artFrame(p, feet, () => {
+          const cy = -crouch + stretch;
+          // spines halo
+          for (let i = 0; i < 7; i++) { const a = -Math.PI * .8 + i * Math.PI * .6 / 6; const len = 8 + (e.intent === 'pounce' ? wind * 4 : 0); pixelLine(Math.cos(a) * 4, -10 + cy + Math.sin(a) * 4, Math.cos(a) * (4 + len), -10 + cy + Math.sin(a) * (4 + len), b[3], 1); }
+          // lean body
+          fillPoly([[-9, -4 + cy], [-7, -16 + cy - stretch], [0, -20 + cy - stretch], [7, -16 + cy - stretch], [9, -4 + cy]], b[0]);
+          fillPoly([[-7, -5 + cy], [-5, -15 + cy - stretch], [0, -18 + cy - stretch], [5, -15 + cy - stretch], [7, -5 + cy]], b[2]);
+          // joints
+          rect(-8, -3 + cy, 4, 3, b[1]); rect(4, -3 + cy, 4, 3, b[1]);
+          // eyes along spine
+          for (let i = 0; i < 3; i++) eldEye(-3 + i * 3, -14 + cy - stretch + i, 1.5, d.eye, blinkOf(e, t, seed + i), 0);
+          // maw
+          rect(-2, -8 + cy, 4, 2 + (e.intent === 'pounce' ? Math.round(wind * 2) : 0), '#05030a'); rect(-1, -8 + cy, 2, 1, d.glow);
+        });
+      }
+      // 10 — PYRE HIEROPHANT: a crowned furnace-shrine, ember-thorn crown, molten veins.
+      function drawPyreHierophant(e, cam, p) {
+        const { feet, t, wind, breath, seed } = p, d = p.d, b = d.body;
+        const crouch = e.chargeTime > 0 ? 4 : e.intent === 'gnash' ? wind * 3 : 0;
+        const fl = Math.floor(t * 14 + seed) % 3;
+        artFrame(p, feet, () => {
+          const cy = -crouch + breath * .4;
+          rect(-9, -8 + cy, 5, 8, b[0]); rect(4, -8 + cy, 5, 8, b[0]);
+          fillPoly([[-12, -8 + cy], [-10, -30 + cy], [10, -30 + cy], [12, -8 + cy]], b[0]);
+          fillPoly([[-10, -10 + cy], [-8, -28 + cy], [8, -28 + cy], [10, -10 + cy]], b[2]);
+          // molten veins
+          for (let i = 0; i < 3; i++) { pixelLine(-6 + i * 5, -26 + cy, -4 + i * 5, -12 + cy, d.ichor, 1); rect(-5 + i * 5, -18 + cy + fl, 2, 2, d.glow); }
+          // furnace maw
+          rect(-5, -20 + cy, 10, 6, '#05030a'); rect(-4, -19 + cy + fl, 8, 4, d.glow); rect(-2, -18 + cy, 4, 2, '#ffffff');
+          // ember-thorn crown
+          const glow = e.intent ? wind : 0;
+          for (let i = -2; i <= 2; i++) { const hh = 6 + (i === 0 ? 3 : 0) + Math.round(glow * 3); rect(i * 4 - 1, -30 - hh + cy, 2, hh, b[1]); rect(i * 4 - 1, -31 - hh + cy + fl, 2, 2, d.glow); }
+          eldEye(-4, -25 + cy, 2, d.eye, blinkOf(e, t, seed), 0); eldEye(4, -25 + cy, 2, d.eye, blinkOf(e, t, seed + 1), 0);
+        });
+      }
+      // 11 — SPINE THRONE: a royal leaper seated on a throne of spines, many eyes.
+      function drawSpineThrone(e, cam, p) {
+        const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
+        const crouch = e.intent === 'pounce' ? wind * 4 : 0, air = !e.grounded, stretch = air ? 3 : 0;
+        artFrame(p, feet, () => {
+          const cy = -crouch + stretch;
+          // throne spines (tall back)
+          for (let i = 0; i < 9; i++) { const a = -Math.PI * .85 + i * Math.PI * .7 / 8; const len = 11 + (i % 2 ? 3 : 0) + (e.intent === 'pounce' ? wind * 3 : 0); pixelLine(Math.cos(a) * 5, -10 + cy + Math.sin(a) * 5, Math.cos(a) * (5 + len), -10 + cy + Math.sin(a) * (5 + len), i % 2 ? b[3] : b[2], 1); }
+          fillPoly([[-9, -4 + cy], [-8, -17 + cy - stretch], [0, -21 + cy - stretch], [8, -17 + cy - stretch], [9, -4 + cy]], b[0]);
+          fillPoly([[-7, -5 + cy], [-6, -16 + cy - stretch], [0, -19 + cy - stretch], [6, -16 + cy - stretch], [7, -5 + cy]], b[2]);
+          // crown eyes
+          for (let i = 0; i < 4; i++) eldEye(-4 + i * 2.6, -16 + cy - stretch, 1.5, d.eye, blinkOf(e, t, seed + i), 0);
+          rect(-2, -8 + cy, 4, 2, '#05030a'); rect(-1, -8 + cy, 2, 1, d.glow);
+          rect(-8, -3 + cy, 4, 3, b[1]); rect(4, -3 + cy, 4, 3, b[1]);
+        });
+      }
+      // 12 — OSSUARY LANCE: a towering bone cathedral, one burning eye, floating vertebrae arms.
+      function drawOssuaryLance(e, cam, p) {
+        const { feet, t, wind, breath, seed, phase } = p, d = p.d, b = d.body, sp = p.sp;
+        artFrame(p, feet, () => {
+          const cy = breath * .6, hard = phase * .5;
+          // floating vertebrae arms
+          for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
+            const a = t * 1.2 + i * .5 + seed, ox = side * (20 + i * 3), oy = -34 + Math.sin(a) * 6 + i * 4;
+            rect(ox - 3, oy + cy, 6, 4, b[0]); rect(ox - 2, oy + 1 + cy, 4, 2, b[2]); rect(ox - 1, oy + 1 + cy, 1, 1, d.glow);
+          }
+          // cathedral body
+          fillPoly([[-16, cy], [-14, -50 + cy], [-6, -60 + cy], [6, -60 + cy], [14, -50 + cy], [16, cy]], b[0]);
+          fillPoly([[-13, -2 + cy], [-11, -48 + cy], [-5, -57 + cy], [5, -57 + cy], [11, -48 + cy], [13, -2 + cy]], b[2]);
+          // buttress ribs
+          for (let i = 0; i < 5; i++) { rect(-12, -10 - i * 9 + cy, 24, 2, b[1]); rect(-12, -10 - i * 9 + cy, 6, 2, b[3]); }
+          // lance spire
+          fillPoly([[-3, -60 + cy], [0, -70 + cy - hard * 3], [3, -60 + cy]], b[3]); rect(-1, -68 + cy, 2, 4, d.glow);
+          // the burning eye
+          const fl = Math.floor(t * 12 + seed) % 3;
+          pixelEllipse(0, -40 + cy, 7, 8, '#05030a', 1);
+          rect(-3, -44 + cy - fl, 6, 8 + fl, d.glow); rect(-1, -42 + cy, 2, 4, '#ffffff');
+          eldEye(0, -38 + cy, 4, d.eye, blinkOf(e, t, seed), 0);
+          if (e.intent) glyphRing(0, -40 + cy, 18 + wind * 4, 10, t * 1.5, d.glow, .25 + wind * .35);
+          if (phase >= 1) for (let i = 0; i < 3; i++) rect(-10 + i * 8, -52 + cy, 2, 2, d.ichor);
+        });
+      }
+      // 13 — MOTHER BELOW: a vast low silt mass, many arms, a crown of drowned heads.
+      function drawMotherBelow(e, cam, p) {
+        const { feet, t, wind, breath, seed, phase } = p, d = p.d, b = d.body, sp = p.sp;
+        const squish = clamp(e.squash || 0, 0, 1);
+        artFrame(p, feet, () => {
+          const cy = breath * .8, w = sp.w / 2 * (1 + squish * .15), h = sp.h * (1 - squish * .2);
+          // arms
+          for (let i = 0; i < 6; i++) { const side = i % 2 ? 1 : -1; tentacle(side * (w * .5 + i * 2), -h * .4 + cy, 14 + i * 2, side > 0 ? -.3 : Math.PI + .3, 5, t * 1.5 + i + seed, 4, [b[0], b[1], b[2]], d.glow); }
+          // mass
+          pixelEllipse(0, -h / 2 + cy, w, h / 2, b[0], 1);
+          pixelEllipse(0, -h / 2 - 1 + cy, w - 2, h / 2 - 2, b[1], 1);
+          pixelEllipse(-w * .3, -h * .6 + cy, w * .4, h * .25, b[2], 1);
+          // silt veins
+          for (let i = 0; i < 4; i++) pixelLine(-w * .6 + i * w * .3, -h * .3 + cy, -w * .4 + i * w * .3, -h * .6 + cy, b[3], 1);
+          // crown of drowned heads
+          for (let i = -2; i <= 2; i++) {
+            const hx = i * 9, hy = -h - 2 + Math.sin(t * 1.2 + i + seed) * 2 + cy;
+            pixelEllipse(hx, hy, 4, 5, b[2], 1); rect(hx - 2, hy - 1, 1, 2, '#05030a'); rect(hx + 1, hy - 1, 1, 2, '#05030a');
+            rect(hx - 1, hy + 2, 2, 1, d.eye);
+          }
+          // central maw
+          const open = e.intent ? wind : 0;
+          pixelEllipse(0, -h * .4 + cy, 8, 6 + open * 3, '#05030a', 1); rect(-3, -h * .4 + cy, 6, 2 + Math.round(open * 3), d.glow);
+          if (phase >= 1) glyphRing(0, -h / 2 + cy, w + 3, 12, t, d.glow, .2 + wind * .3);
+        });
+      }
+      // 14 — THE CHIASM: machine-altar fused with a tar-heart; two rings turn at wrong angles.
+      function drawTheChiasm(e, cam, p) {
+        const { feet, t, wind, breath, seed, phase } = p, d = p.d, b = d.body, sp = p.sp;
+        const machine = Math.floor((e.phaseT || 0) / 10) % 2 === 0;
+        artFrame(p, feet, () => {
+          const cy = breath * .6;
+          // altar body
+          fillPoly([[-16, cy], [-14, -44 + cy], [0, -54 + cy], [14, -44 + cy], [16, cy]], b[0]);
+          fillPoly([[-12, -2 + cy], [-10, -42 + cy], [0, -50 + cy], [10, -42 + cy], [12, -2 + cy]], machine ? b[2] : b[1]);
+          for (let i = 0; i < 4; i++) rect(-10, -10 - i * 9 + cy, 20, 2, b[0]);
+          // the cross that does not meet
+          rect(-2, -46 + cy, 4, 20, b[3]); rect(-12, -38 + cy, 10, 4, b[3]); rect(4, -34 + cy, 10, 4, b[3]);
+          // tar-heart
+          const pulse = 1 + Math.sin(t * 3 + seed) * .12;
+          pixelEllipse(0, -26 + cy, 6 * pulse, 7 * pulse, '#05030a', 1);
+          pixelEllipse(0, -26 + cy, 4 * pulse, 5 * pulse, machine ? d.glow : d.ichor, 1);
+          rect(-1, -27 + cy, 2, 2, '#ffffff');
+          // two counter-rotating rings at wrong angles
+          const rot = t * 1.4;
+          g.save(); g.globalAlpha = .8;
+          for (let i = 0; i < 12; i++) { const a = rot + i * Math.PI / 6; rect(Math.cos(a) * 18 - 1, -26 + cy + Math.sin(a) * 7 - 1, 2, 2, b[3]); }
+          for (let i = 0; i < 12; i++) { const a = -rot * 1.3 + i * Math.PI / 6; rect(Math.cos(a) * 15 - 1, -26 + cy + Math.sin(a) * 12 - 1, 2, 2, machine ? d.glow : d.ichor); }
+          g.restore();
+          if (e.intent) glyphRing(0, -26 + cy, 22 + wind * 4, 12, t * 2, d.glow, .25 + wind * .35);
+        });
+      }
+      // 15 — THE UNCHOIR: a floating absence shaped like a throat, orbited by glyphs.
+      function drawTheUnchoir(e, cam, p) {
+        const { feet, t, wind, breath, seed } = p, d = p.d, b = d.body, sp = p.sp;
+        artFrame(p, feet, () => {
+          const cy = -sp.h / 2 + breath * 1.2;
+          // orbiting glyphs
+          for (let i = 0; i < 10; i++) { const a = t * 1.1 + i * Math.PI / 5; const rx = Math.cos(a) * 18, ry = Math.sin(a) * 14; rect(rx - 1, cy + ry - 1, 2, 2, i % 3 ? b[3] : d.glow); if (i % 2 === 0) pixelLine(rx * .6, cy + ry * .6, rx, cy + ry, b[2], 1); }
+          // the absence: a void throat with a bright rim
+          pixelEllipse(0, cy, 12, 16, b[0], 1);
+          pixelEllipse(0, cy, 10, 14, '#05030a', 1);
+          for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + t * .4; rect(Math.cos(a) * 10 - 1, cy + Math.sin(a) * 14 - 1, 2, 2, b[3]); }
+          // inner throat rings
+          pixelEllipse(0, cy + 2, 6, 8, b[1], 1); pixelEllipse(0, cy + 3, 4, 5, '#0c0716', 1);
+          rect(-1, cy + 4, 2, 3, d.glow); rect(-1, cy + 4, 1, 1, '#ffffff');
+          if (e.intent) glyphRing(0, cy, 22 + wind * 5, 14, t * 2, d.glow, .3 + wind * .4);
+        });
+      }
+
+      const ELD_DRAW = {
+        robot: drawPaleAugur, slime: drawGraveMilk, sentry: drawWickSentinel, ceiling: drawChoirOfOne,
+        infected: drawHuskCantor, infectedSentry: drawSutureSeraph, bigslime: drawBroodChancel, warden: drawJawBulwark,
+        hunter: drawFeverApostle, wardenPrime: drawPyreHierophant, alphaHunter: drawSpineThrone,
+        foreman: drawOssuaryLance, tarmother: drawMotherBelow, amalgam: drawTheChiasm, nullCantor: drawTheUnchoir
+      };
+
+      // ---------- telegraphs: every pattern shows its intent before it fires ----------
+      function eldTelegraph(e, cam, p) {
+        const d = p.d, sp = p.sp, glow = d.glow;
+        const k = e.intent ? clamp(1 - e.windup / Math.max(.001, e.windupMax || 1), 0, 1) : 0;
+        const it = e.intent;
+        if ((it === 'fan' || it === 'burst' || it === 'cross' || it === 'volley') && e.aimLock) {
+          const n = it === 'cross' ? 5 : it === 'fan' && (e.species === 'wardenPrime' || e.kind === 'boss') ? 5 : it === 'volley' ? 3 : 3;
+          drawAimFan(e.aimLock, cam, n, it === 'cross' ? .22 : .12, glow, .5 + k * .3, 132);
+        }
+        if ((it === 'toll' || it === 'pyre' || it === 'spit') && e.lob) { drawLobArc(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow, e.lobs ? .2 : 0); drawLobTarget(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow); }
+        if (it === 'spit' && e.lobs) for (const lob of e.lobs) drawLobArc(e.x, e.y + 4, lob, cam, glow, 0);
+        if (it === 'crossbells' && e.lobs) for (const s of e.lobs) { drawLobArc(s.sx, s.sy, s.lob, cam, glow, 0); drawLobTarget(s.sx, s.sy, s.lob, cam, glow); }
+        if (it === 'gnash' || e.chargeTime > 0) drawMachineChargeLane(e, cam, glow);
+        if ((it === 'verdict' || it === 'rain') && e.rainPlan) {
+          g.save(); g.globalAlpha = .3 + k * .4;
+          for (const lane of e.rainPlan.lanes) { const lx = lane.x - cam; for (let y = SHOT_TOP + 4; y < FLOOR - 4; y += 7) rect(lx, y, 2, 4, glow); rect(lx - 2, FLOOR - 4, 5, 2, '#ffffff'); }
+          g.restore();
+        }
+        if (it === 'hymn' && e.hymnPlan) {
+          g.save(); g.globalAlpha = .3 + k * .4;
+          for (const lx0 of e.hymnPlan) { const lx = lx0 - cam; for (let y = e.y + sp.h + 2; y < FLOOR - 4; y += 7) rect(lx, y, 2, 3, glow); }
+          g.restore();
+        }
+        if (it === 'halo' || it === 'contraction' || it === 'wail' || it === 'ring' || it === 'schism' || it === 'spiral' || it === 'mine') {
+          glyphRing(p.x, p.cy, sp.w * .6 + 6 + k * 5, 10, p.t * 2, glow, .25 + k * .45);
+        }
+      }
+
+      ELDRITCH.render = function (e, cam) {
+        const sp = SPECIES[e.species]; if (!sp || !sp.eld) return;
+        const p = eldPose(e, cam);
+        eldScenery(p, cam);
+        eldGlow(p, cam);
+        const alpha = e.deathK ? Math.max(.08, 1 - e.deathK * .6) : 1;
+        g.save(); g.globalAlpha = alpha;
+        (ELD_DRAW[e.species] || drawPaleAugur)(e, cam, p);
+        if (p.open > 0 && sp.kind !== 'boss') { g.save(); g.globalAlpha = Math.min(.7, p.open * 2); rect(p.x - 7, p.feet - sp.h - 2, 14, 1, p.d.glow); g.restore(); }
+        g.restore();
+        if (!e.dying) eldTelegraph(e, cam, p);
+      };
+
+      // ---------- enemy bullet archetypes ----------
+      ELDRITCH.drawBullet = function (b, cam) {
+        const cx = b.x + b.w / 2 - cam, cy = b.y + b.h / 2, col = b.glow || '#ff9a4d';
+        const ux = b.dirX ?? (Math.sign(b.vx) || 1), uy = b.dirY ?? 0;
+        const nx = -uy, ny = ux;
+        const P = (dd, off) => [cx + ux * dd + nx * off, cy + uy * dd + ny * off];
+        g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
+        g.globalAlpha = .4; g.drawImage(lightSprite(col), cx - 10, cy - 10, 20, 20);
+        g.restore(); g.imageSmoothingEnabled = false;
+        const flick = Math.floor((b.age || 0) * 24) % 2;
+        if (b.shape === 'shard' || b.shape === 'rain') {
+          fillPoly([P(7, 0), P(1, 2.5), P(-7, 1.5), P(-9, 0), P(-7, -1.5), P(1, -2.5)], '#05030a');
+          fillPoly([P(6, 0), P(1, 1.5), P(-6, 1), P(-7, 0), P(-6, -1), P(1, -1.5)], col);
+          fillPoly([P(5, 0), P(2, .6), P(-3, .4), P(-3, -.4), P(2, -.6)], '#f4ecd8');
+          const [tx, ty] = P(6, 0); rect(tx - 1, ty - 1, 2, 2, '#ffffff');
+        } else if (b.shape === 'bell') {
+          fillPoly([[cx - 5, cy + 4], [cx - 4, cy - 4], [cx + 4, cy - 4], [cx + 5, cy + 4]], '#05030a');
+          fillPoly([[cx - 4, cy + 3], [cx - 3, cy - 3], [cx + 3, cy - 3], [cx + 4, cy + 3]], col);
+          rect(cx - 4, cy + 3, 8, 1, '#f4ecd8'); rect(cx - 1, cy + 4, 2, 2, '#05030a'); rect(cx - 1, cy - 2, 2, 2, '#ffffff');
+        } else if (b.shape === 'wave') {
+          const waveY = b.waveY || FLOOR, dir = Math.sign(b.vx) || 1, ph = Math.floor(b.age * 20) % 3;
+          fillPoly([[cx - dir * 8, waveY], [cx + dir * 7, waveY], [cx + dir * 4, waveY - 10 - ph], [cx - dir * 2, waveY - 6]], '#05030a');
+          fillPoly([[cx - dir * 6, waveY], [cx + dir * 5, waveY], [cx + dir * 3, waveY - 8 - ph], [cx - dir * 1, waveY - 4]], col);
+          for (let i = 0; i < 3; i++) rect(cx + dir * (i * 3 - 2), waveY - 9 - ph + i, 2, 3, '#f4ecd8');
+        } else if (b.shape === 'mine') {
+          const k = 1 - (b.mine / (b.mineMax || 1));
+          pixelCircle(cx, cy, 5, '#05030a'); pixelCircle(cx, cy, 4, col); pixelCircle(cx, cy, 2, flick ? '#ffffff' : '#f4ecd8');
+          g.save(); g.globalAlpha = .4 + k * .4;
+          for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + b.age * 3; rect(cx + Math.cos(a) * (7 + k * 5) - 1, cy + Math.sin(a) * (7 + k * 5) - 1, 2, 2, col); }
+          g.restore();
+        } else { // orb / wisp
+          pixelCircle(cx, cy, 5, '#05030a');
+          pixelCircle(cx, cy, 4, col);
+          pixelCircle(cx, cy, 2, '#0c0716');
+          rect(cx - 1, cy - 1, 2, 2, flick ? '#ffffff' : col);
+          if (b.shape === 'wisp') { g.save(); g.globalAlpha = .5; for (let i = 1; i <= 3; i++) rect(cx - ux * i * 4 - 1, cy - uy * i * 4 - 1 + Math.sin(b.age * 7 - i) * 2, 2, 2, col); g.restore(); }
+        }
+      };
+
+      // ---------- ?dev=mobs catalog: all fifteen at native scale, name + dimensions ----------
+      function eldCatalogMock(key) {
+        const sp = SPECIES[key];
+        return { species: key, x: 0, y: 0, dir: 1, grounded: true, surface: null, hanging: !!sp.ceiling,
+          intent: null, windup: 0, windupMax: 1, squash: 0, phase: 0, phaseT: 0, awareness: 1, openT: 0,
+          chargeTime: 0, dying: false, deathK: 0, hitT: 0 };
+      }
+      ELDRITCH.catalog = function () {
+        const W = scene.width, cols = 5, cell = 84, gap = 6;
+        const startX = Math.round((W - (cols * cell + (cols - 1) * gap)) / 2);
+        rect(0, 0, W, BASE_H, '#0c0a14');
+        label(`THE CHOIR BELOW (${Object.keys(SPECIES).length}) - ${deckTheme.toUpperCase()} DECK - Build ${BUILD} - tap to switch deck`, startX, 11, '#e8e4d9', 5);
+        Object.keys(SPECIES).forEach((key, i) => {
+          const sp = SPECIES[key], cx = startX + (i % cols) * (cell + gap), cy = 18 + Math.floor(i / cols) * (cell + 16);
+          rect(cx, cy, cell, cell, '#16121f');
+          rect(cx, cy, cell, 1, '#241c30');
+          const mock = eldCatalogMock(key);
+          const feetY = cy + cell - 10;
+          mock.x = cx + cell / 2; mock.y = feetY - sp.h;
+          const p = eldPose(mock, 0); p.x = cx + cell / 2; p.feet = feetY; p.top = mock.y; p.cy = mock.y + sp.h / 2; p.face = 1;
+          g.save();
+          (ELD_DRAW[key] || drawPaleAugur)(mock, 0, p);
+          g.restore();
+          label(`${sp.name}`, cx + 2, cy + cell + 7, sp.glow, 4.5);
+          label(`T${sp.tier} ${sp.w}x${sp.h}`, cx + 2, cy + cell + 13, '#8a8298', 4);
+        });
+      };
