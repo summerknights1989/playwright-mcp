@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-02 (Build 75)
+Updated : 2026-12-02 (Build 76)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -96,18 +96,37 @@ BUILD 70 SPECIFICS (Index refinements)
 - Buttons/UI styled with depth (bevels, hard shadows, press travel); fonts pop
   (dark outlines + colour glows).
 
+BUILD 76 SPECIFICS (unified phone/tablet dynamic scaling)
+--------------------------------------------------------
+- Bottom HUD must TOUCH the screen bottom edge (flush, bottom:0). Its top must leave
+  5% of screen height below the floor line and NEVER cross/cover the walkable floor.
+  Height is derived from the RENDERED floor (FLOOR * integer-zoom / dpr), one rule for
+  phones + tablets + desktop; clamp(40px,132px) keeps it usable on extreme aspects.
+- How to Play: on phones ALL 8 tiles fit inside 10% margins from every side (80% x 80%
+  panel); extended to tablets for unified scaling. Tiles scale to fit, no scrolling.
+- Main-menu buttons sit on the MIDLINE of the vertical rail (rail runs through the
+  button centres, not off the left edge). Whole menu centres on portrait phones.
+- The B75 icon/text right-shift (increased left padding) must NOT apply on phone form
+  factors — phones keep the compact pre-B75 position; desktop/tablet keep the shift.
+- PAUSED wordmark must be centred on the panel midline.
+- Pause/main menu + help scale dynamically with the viewport for phones AND tablets
+  (no flat pixel caps that look small on tablets).
+
 BUILD 75 SPECIFICS (HUD rebuild, guide tiles, menu padding, infected spores)
 ---------------------------------------------------------------------------
 - Bottom HUD = FOUR columns at 20% / 30% / 30% / 20%: (1) numeric HP readout, NO
   bar segments — green heart icon normally, RED heart + visual GFX at 1 HP;
   (2) PWR bar; (3) Overheat/Heat bar; (4) Coins + Threats Remaining stacked in two
-  rows, centered. HUD taller (breathing room) but shorter in overall length.
+  rows, centered. (B76 supersedes the height/length rule: now floor-anchored, bottom
+  flush + 5% gap below floor; the 4-column layout + numeric HP + critical GFX stand.)
 - Fire and Dash buttons sit slightly INWARD from the screen edges (thumb reach).
-  Clean mobile scaling: zero overlap, zero edge clipping.
+  Clean mobile scaling: zero overlap, zero edge clipping (landscape; portrait is
+  rotate-gated).
 - How to Play: proper tile UI; MOVE and JUMP combined into ONE tile; tiles extended
   vertically; icon + text scaled/aligned cleanly inside each tile.
 - Main & pause menu buttons: icons/text shifted right (increased left padding) so
-  they never sit tight against the left edge.
+  they never sit tight against the left edge. (B76: this shift is desktop/tablet ONLY;
+  phone form factors keep the compact pre-B75 position.)
 - The infected GLYPH RING presentation is REJECTED ("Its not for me") — do not
   reintroduce rings/orbiting glyphs as the infected idle aura. Replacement = the
   B75 spore-cloud + glitch-flicker treatment; infected must stay clearly readable

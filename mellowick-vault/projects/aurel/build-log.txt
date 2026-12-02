@@ -35,6 +35,7 @@ See     : overview.txt, ../../playbooks/build-and-delivery.txt
 73  c464936  Per-enemy infected corruption halos: artSeed drives spin dir/speed+wobble, glyph count, motif (dots/crosses/dashes), radius, squash, anchor offset — infected no longer read as copies. Telegraph rings unchanged.
 74  1d6978c  Closed-door dash block (no sealed exception, no 14px floor, walk-phase gated to !dash && launchTime===0), smooth Rivet/clean-unit animation via stable artSeed + movement-gated legs, charge lanes + sentry aim fans hidden on attack execution.
 75  0038206  Four-column HUD 20/30/30/20 (numeric HP + 1-HP red-heart GFX, PWR/HEAT columns, stacked coins/threats), taller-but-shorter plate + inward Fire/Dash, How to Play tile grid w/ combined MOVE & JUMP, menu left padding, infected glyph-ring replaced by spore-cloud/glitch aura.
+76  0e7ddbc  Floor-anchored HUD (bottom flush + 5% gap below floor, unified phone/tablet/desktop via real floor pos), How to Play inside 10% margins (80%x80% panel, scaled tiles), main-menu midline rail + portrait centring, phone icon/text padding revert, pause width scales w/ height, PAUSED centred on canvas.
 
 NOTE
 ----

@@ -1,90 +1,96 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-02 (Build 75)
+Updated : 2026-12-02 (Build 76)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 75 ("HUD REBUILD, GUIDE TILES & INFECTED SPORES").
-- Commit: 0038206 on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1081447 bytes, 14 parts. Local == remote verified.
+- Build: 76 ("UNIFIED PHONE/TABLET SCALING").
+- Commit: 0e7ddbc on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1086518 bytes, 14 parts. Local == remote verified.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/0038206/aurel/AUREL.html?download=1
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/0e7ddbc/aurel/AUREL.html?download=1
 
-JUST SHIPPED (Build 75) — HUD rebuild, guide tiles & infected spores
--------------------------------------------------------------------
-1. Bottom HUD rebuilt as FOUR COLUMNS, exact 20/30/30/20 (ui-v44):
-   - #hud grid 2fr 3fr 3fr 2fr; height clamp(62px,13.5vh,116px) — taller than the
-     old strip, max-width compacted so the plate ends inside the touch buttons.
-   - Col1 .hud-hp: heart sigil + NUMERIC #hpValue + "HP" caption. #hpCanvas
-     (segments) display:none in v44 only; ?ui=classic keeps the segmented bar.
-   - 1-HP CRITICAL: syncHud toggles .hp-critical at hp===1 -> heart #ff3b44 with
-     vitalBeat, number hpFlash, plate hpPlatePulse (red pulsing GFX). low-hp<=2 kept.
-   - Col2 PWR bar, Col3 HEAT bar (new .hud-heat column). drawHudMeters sizes both
-     to min(pwr,heat column clientWidth): powerW=clamp(floor((colW-24)/px),36,220)
-     so the bars align exactly and never overflow their plates.
-   - Col4 .hud-side: coins row + threats row stacked, centered.
-   - Touch insets inward: --edge-x/--edge-right body 36/22, media 34/20, compact
-     30/18. Landscape 800x400: Fire right inset 18px, Dash 38px; HUD 468x40 fits
-     between D-pad and Fire, zero 2D overlap. Portrait touch keeps a full-width
-     band above the D-pad (portrait play is gated to rotate-to-landscape anyway).
-2. How to Play = proper tile grid: MOVE+JUMP merged into one MOVE & JUMP tile
-   (new movejump GUIDE_SYMBOLS raster in 10-core.js); 8 tiles, taller 2-col
-   portrait / 4-col landscape grid; big centered pixel icons (44px), title+copy
-   stacked; tileH 161px, panel fits 800x400, no clipping.
-3. Main & pause menu buttons: .holo left padding 32px so icons/text lift off the
-   slanted left edge (measured effective padLeft 30px).
-4. Infected VFX REPLACED (user rejected the glyph ring: "Its not for me"):
-   corruptionOverlay's glyphRing halo is GONE. New treatment in
-   85-eldritch-render.js ~940-975: per-enemy SPORE CLOUD (drifting glow motes
-   rising off the body, artSeed-driven phase/offsets) + occasional glitch-flicker
-   slice + soft under-glow. No ring, no orbiting glyphs; same-tier infected still
-   read as individuals (B73 distinctness intent kept via the new medium).
-   Attack-windup telegraph rings untouched (they are tells, not the halo).
+JUST SHIPPED (Build 76) — unified phone/tablet dynamic scaling
+--------------------------------------------------------------
+1. Floor-anchored HUD (50-combat.js layoutHud + 00-head.html v44 block):
+   - Bottom edge FLUSH to screen (bottom:0, set inline per resize). Height from the
+     RENDERED floor: z=max(1,floor(canvas.height/240)); floorCss=FLOOR*z/dpr;
+     h=clamp(round(cssH - floorCss - cssH*0.05), 40, 132). Top sits 5% of screen
+     height below the floor line; plate never covers the walkable floor. Deriving
+     from the real floor (not device guesses) unifies phones/tablets/desktop.
+     40px min keeps it usable on thin low-dpr bands (5% gap shrinks gracefully);
+     132px cap stops ballooning on tall tablets (gap grows past 5%).
+   - ?ui=classic clears inline height/bottom, keeps its bottom-5vh segmented strip.
+   - Portrait touch keeps full-width band, now bottom-flush too (portrait play is
+     rotate-gated; plate sits behind the rotate notice).
+2. How to Play inside 10% margins (00-head.html B76 block, body.touch-device.pause-v2):
+   - Help panel width:80vw; max-height:80dvh on touch (phones+tablets). Tiles scale
+     with viewport (icon clamp(26,6.2vh,44), title/copy clamps) so all 8 fit, no
+     scroll. Portrait phones get compact override (icon 30/title 11/copy 9) for the
+     2x4 stack. Desktop keeps the 640px card. 4x2 landscape / 2x4 portrait.
+3. Main-menu midline rail + portrait centring (00-head.html + 70-world.js drawTitleScene):
+   - Rail (#titleMenu::before) + diamond (::after) moved to column centre
+     (left:calc(50% - 1px)/-3px) so buttons read centred on the line.
+   - Title scene sets --col inline each frame; portrait phone (cssH>cssW && cssW<=640)
+     centres wordmark (cx=W/2) + column (colPx=cssW/2, 72vw). Touch portrait phones
+     are rotate-gated -> use landscape menu; non-touch narrow portrait gets centring.
+4. Phone icon/text position: B75 .holo left-padding 32px reverted to 20px on phone
+   factors ((max-width:640px)&portrait, (max-height:520px)&landscape); desktop/tablet
+   keep 32px.
+5. Pause column width scales w/ height: min(72vw, clamp(280px,46vh,360px)) (was flat
+   300px cap, small on tablets).
+6. PAUSED midline (70-world.js): wordmark mask origin 2->4px centres visual mass on
+   x=36 of the 72px canvas. Pixel bbox centre offset 0.0px.
 
 VERIFIED
 --------
-- b75-ui.mjs: ALL B75 CHECKS PASS, 0 errors. Desktop 1280x720: HUD 1024x97, cols
-  191/287/287/191 (exact 20/30/30/20), hpValue visible + hpCanvas hidden; hp=1 =>
-  hp-critical + red heart. Landscape 800x400 touch: HUD 468x40, cols 90/136/136/90,
-  Fire inset 18 / Dash 38, hudFits + no 2D overlap with Fire AND D-pad. Portrait
-  420x800: HUD 404 wide full-band (behind rotate gate in real play). Help: 8 tiles,
-  first "MOVE & JUMP", tileH 161, iconW 44, fits. Menu padLeft 30.
-- Regressions re-run green on B75: b74-fixes ALL PASS, b71-fixes ALL PASS,
-  b72-ring ALL PASS. ?ui=classic HUD verified unchanged (segments visible,
-  numeric hidden, 739px strip) — shot b75-hud-legacy.png.
-- Proofs: aurel/shots/b75-*.png (9: hud-desk/critical/port/land/legacy,
-  help-port/land, menu, infected-vfx).
-- Harness gotchas hit this pass (touch-gate auto-pause, hidden-rect 0,0 overlap
-  false-negatives) are now recorded permanently in lessons/dead-ends.txt
-  (GAME-STATE / HARNESS TRAPS) — read that before writing new probes.
+- b76-ui.mjs: ALL B76 CHECKS PASS, 0 errors. HUD flush+noCross+ratios 20/30/30/20 at
+  desk 1280x720 (gap 5.0%), phone-land 800x400@2x (4.9%), phone-port 420x800@2x (5.0%),
+  tablet-land 1280x800@2x (5.0%), tablet-port 800x1280@2x (7.7%, 132 cap). Landscape
+  no 2D overlap Fire/Dash/D-pad. Help margins 10% L/R + >=10% T/B, noScroll, tiles
+  inside (phone-land 4x2, phone-port 2x4, tablet-land 4x2). Menu rail at midline all
+  sizes; portrait colCentre 50%; padLeft 16-18 phone vs 28-30 desk. PAUSED off 0.0.
+- Regressions green: b75-ui (assertions updated for bottom-flush portrait HUD +
+  compact touch help), b74-fixes, b71-fixes, b72-ring. Smokes 242+181.
+- Proofs: aurel/shots/b76-*.png (12).
+- KEY GOTCHA (now in lessons): touch+portrait => bootStageNow()='rotate' covers the
+  screen and FREEZES the canvas title scene (drawWorld skipped), so the JS-driven
+  --col menu column won't update. Test the portrait menu NON-touch; touch phones use
+  the landscape menu. The pause/help PANEL is DOM (renders regardless of the gate);
+  hide #bootLayer for a clean portrait-help screenshot.
 
 PRIOR PASSES (condensed; full detail in GAME_SPEC.md + build-log.txt)
 --------------------------------------------------------------------
-- B74 (1d6978c): closed-door dash block incl. hugging + post-dash slide (dashTarget
-  clamps + walk-phase gated !p.dash && launchTime===0); stable artSeed for ALL
-  enemy animation (no position-seed); charge lanes + sentry fans hidden on attack
-  execution. TEST GOTCHA: empty room auto-clears and RE-OPENS its gate; door tests
-  need a live guard enemy + cleared=false.
-- B73 (c464936): per-enemy halo variety via artSeed — SUPERSEDED by B75 (halo
-  removed entirely; distinctness intent carried into the spore aura).
-- B72 (6318597): ring direction variety + bullet signatures (spore/wisp/shard/orb,
-  mote trail, ring-flash) — still live; Index 13.7%/72.6cq; taller pause buttons.
-- B71 (a51873b): HP drop .16 (+10 points, confirm pending), 360 rings, hanging
-  anchor, charge-lane freeze, farther away-fling, left-only sealed-door WALK phase,
-  live-FLOOR dark fix.
+- B75 (0038206): 4-column HUD 20/30/30/20, numeric HP + 1-HP red-heart GFX, PWR/HEAT
+  columns, stacked coins/threats; How to Play tile grid w/ combined MOVE & JUMP; menu
+  left padding; infected glyph-ring replaced by spore-cloud/glitch aura. (B76 supersedes
+  the HUD height/bottom rules + phone padding; the 4-col layout, numeric HP, spore aura
+  all stand.)
+- B74 (1d6978c): closed-door dash block incl. hugging + post-dash slide; stable artSeed
+  for ALL enemy animation; charge lanes + sentry fans hidden on attack execution.
+- B73 (c464936): per-enemy halo variety — MEDIUM superseded by B75 spore aura (intent kept).
+- B72 (6318597): ring direction variety + bullet signatures (spore/wisp/shard/orb);
+  Index 13.7%/72.6cq; taller pause buttons.
+- B71 (a51873b): HP drop .16 (+10 points, confirm pending), 360 rings, hanging anchor,
+  charge-lane freeze, farther away-fling, left-only sealed-door WALK phase, live-FLOOR
+  dark fix.
 
 PRIOR (still live)
 ------------------
 - B70: tier->threat sort + headers, framed stage, depth. B69: master/detail Index,
-  THREAT+HP only, secrets ???. B68: menu gaps, no grey scrollbar, boot 100lvh
-  (device re-test STILL pending). B67: Index + How to Play. B66: hit=1 HP.
-  B65: drone + tier cases, take-one, coins score-only.
+  THREAT+HP only, secrets ???. B68: menu gaps, no grey scrollbar, boot 100lvh (device
+  re-test STILL pending). B67: Index + How to Play. B66: hit=1 HP. B65: drone + tier
+  cases, take-one, coins score-only.
 
 NEXT / OPEN
 -----------
-- AWAIT user playtest of the B75 HUD / guide tiles / menu padding / spore aura.
+- AWAIT user device playtest of B76 scaling on real Android phones + tablets (HUD
+  floor anchor, help margins, menu midline, PAUSED centre).
 - AWAIT user device re-test of the B68 boot black-bar fix (100lvh).
 - AWAIT user confirm on HP drop reading (+10 points vs relative).
 - Deferred: bullet-pattern polish for tall-screen headroom (see deferred.txt).
+- NOTE: touch tablets in portrait are ALSO rotate-gated (bootStageNow has no tablet
+  exemption). If the user wants portrait play on tablets, that gate needs a tablet
+  carve-out — not done this pass (out of scope).

@@ -32,8 +32,10 @@ THE LOOP
 
 AUREL-SPECIFIC PROBES (scratch, git-ignored)
 --------------------------------------------
-- HUD geometry probe: four columns 20/30/30/20, numeric HP, bars aligned, no
-  overlap with Fire/Dash (2D rect test), no edge clipping (b75-ui.mjs).
+- HUD geometry probe: four columns 20/30/30/20, numeric HP, bars aligned, bottom flush
+  + 5% gap below the rendered floor + never crosses it, no overlap with Fire/Dash (2D
+  rect test), no edge clipping (b75-ui.mjs / b76-ui.mjs). Floor CSS pos = FLOOR*z/dpr,
+  computable in-page from #game canvas height + devicePixelRatio (no export needed).
 - Hero portrait/action probes: poses + muzzle + VFX, 0 page errors.
 - Resize probe: floor tracks scene height; player stays grounded.
 (These live in .scratch/ and are regenerated as needed; the standing tools above
@@ -49,7 +51,11 @@ as regressions — they are the cheap behaviour net beyond the smokes:
 - b72-ring.mjs .... bullet signatures + ring spin variety.
 - b72-ui.mjs ...... Index margins/stage + pause icon containment.
 - b74-fixes.mjs ... closed-door dash block, stable artSeed, indicator hide.
-- b75-ui.mjs ...... HUD columns/1-HP GFX, guide tiles, menu padding, insets.
+- b75-ui.mjs ...... HUD columns/1-HP GFX, guide tiles, menu padding, insets (B76 updated
+                      its portrait-overlap + touch-help thresholds).
+- b76-ui.mjs ...... floor-anchored HUD (flush + 5% gap + noCross) across phone/tablet/
+                      desktop @dpr2, help 10% margins + no-scroll, menu midline rail +
+                      portrait centring, phone padding revert, PAUSED pixel centre.
 Browser setup (once per sandbox): @sparticuz/chromium + LD_LIBRARY_PATH=
 /tmp/al2023/lib, FONTCONFIG_PATH=/tmp/fonts; see aurel/tools/SCREENSHOTS.md.
 Harness gotchas that cost real time live in lessons/dead-ends.txt — read it

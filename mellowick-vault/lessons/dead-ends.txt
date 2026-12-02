@@ -2,7 +2,7 @@ LESSONS — DEAD ENDS (don't retry)
 =================================
 Purpose : Approaches that failed and why, so a new conversation doesn't burn a
           build rediscovering them. Append new lessons as you learn them.
-Updated : 2026-12-02 (Build 75)
+Updated : 2026-12-02 (Build 76)
 See     : ../playbooks/verification-path.txt, ../templates/lesson.txt
 
 RENDERING / VISUAL
@@ -72,3 +72,14 @@ GAME-STATE / HARNESS TRAPS (B71-B75, cost real debugging time)
   BEFORE suspecting a stale build.
 - edit_file context misses after drift: re-read the exact lines and re-grep before
   retrying; chained `grep &&` stops at the first no-match — use `;`.
+- TOUCH + PORTRAIT freezes the canvas title scene (B76): bootStageNow() returns 'rotate'
+  for any touch-device in portrait (no tablet exemption), so the frame loop runs
+  updateBoot instead of drawWorld -> drawTitleScene never runs -> the JS-driven --col
+  menu column FROZES at its last landscape value and #titleMenu never gets the 'in'
+  class. The pause/help PANEL is DOM and still lays out (measure it fine), but for a
+  clean portrait-help SCREENSHOT hide #bootLayer. To verify the portrait menu centring,
+  test NON-touch portrait (touch phones are rotate-gated and use the landscape menu).
+  Don't chase a "stale --col" CSS bug — it's the gate skipping the canvas scene.
+- The main-menu column position is set INLINE by drawTitleScene every frame (--col),
+  so a CSS media-query override of --col LOSES to the inline style. Change the JS
+  (portraitPhone branch) instead; CSS can still set width.

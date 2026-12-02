@@ -1,8 +1,26 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-02 (Build 75)
+Updated : 2026-12-02 (Build 76)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B76 — Unified phone/tablet scaling (user proposal, 7 points). Choices:
+  - HUD anchored to the RENDERED floor (FLOOR*z/dpr), not a vh clamp or device breakpoint:
+    bottom flush + 5%-of-screen gap below floor, height clamp(40,132). This is the single
+    rule that unifies phones/tablets/desktop. Min/max clamps trade exact-5% for usability
+    on extreme aspects (gap shrinks on thin low-dpr bands, grows on tall tablets) — the
+    floor is never crossed. ?ui=classic keeps its own strip.
+  - How to Play 10% margins applied to ALL touch (phones+tablets) via 80vw/80dvh panel +
+    viewport-scaled tiles; portrait phones get a compact override so 2x4 fits. Desktop
+    keeps the 640px card. Chose viewport clamps over container queries (panel auto-height
+    makes container-type:size awkward).
+  - Main-menu rail moved to the button MIDLINE (user: "midline that vertical line"); the
+    column itself centres on portrait phones via the JS title scene (--col is set inline
+    each frame, so a CSS-only override would lose). Touch portrait is rotate-gated, so the
+    centring is seen on non-touch narrow portrait + the landscape menu keeps the rail midline.
+  - Phone icon/text padding reverted (B75 right-shift is desktop/tablet only) per user.
+  - PAUSED centred at the SOURCE (canvas mask origin 2->4), not a CSS margin hack.
+  - Did NOT add a tablet portrait rotate-gate exemption (out of scope; flagged in current-state).
 
 B75 — HUD rebuild, guide tiles & infected spores (user spec, four items). Choices:
   - HUD: four grid columns 2fr/3fr/3fr/2fr (exact 20/30/30/20) instead of flex; HP is
