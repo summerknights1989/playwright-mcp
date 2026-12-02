@@ -1,7 +1,7 @@
 AUREL — BUILD LOG
 =================
 Purpose : One line per build with its commit pin. Full detail in GAME_SPEC.md.
-Updated : 2026-12-02 (Build 68)
+Updated : 2026-12-02 (Build 69)
 See     : overview.txt, ../../playbooks/build-and-delivery.txt
 
 50  ........  working base (base-build50.html) — the designated starting artifact.
@@ -28,6 +28,7 @@ See     : overview.txt, ../../playbooks/build-and-delivery.txt
 66  8934237  Hit damage 1 HP (was 2) on the 10-cell bar; heals stay +2.
 67  d177836  Main/pause Index (enemies+weapons stats, secrets dev-gated) + stylized How to Play + menu layout guard.
 68  0b5d0bf  Logo-balanced main menu (equal gaps), grey scrollbar removed, roomier pause, edge-to-edge boot (100lvh).
+69  fb09e16  Index master/detail redesign: 15/35/50 bookmark rail + scrollable names + live animated sprite (THREAT+HP only).
 
 NOTE
 ----

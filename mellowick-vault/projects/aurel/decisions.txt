@@ -1,8 +1,18 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-02 (Build 68)
+Updated : 2026-12-02 (Build 69)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B69 — Index redesign (user spec): framed master/detail over the main-menu scene,
+  margins all sides, columns EXACTLY 15/35/50. 15% = ENEMIES/WEAPONS bookmark tabs
+  with icons; 35% = scrollable name list (no pagination); 50% = LIVE animated enemy
+  sprite + THREAT pips + HP ONLY (NO dimensions — explicit). Weapons detail = icon +
+  type + DMG/RNG/RATE/HEAT. BACK upper-right. Enemy sprite animates via
+  renderIndexDetail() each frame (withContext + eldPose reads visualTime). indexOpen
+  flag renders the title backdrop (ship, no logo) for both main+pause origin. Secrets
+  locked ??? normal / revealed Dev. Data layer (enemyStats/weaponStats/speciesIcon)
+  unchanged so B67 smoke checks still pass. Controller still in 40-game.js.
 
 B68 — Main-menu spacing = user vision: centre the button column in the band BELOW
   the AUREL wordmark, EQUAL gap logo->first button and last button->screen edge

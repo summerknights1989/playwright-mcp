@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-02 (Build 68)
+Updated : 2026-12-02 (Build 69)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -77,6 +77,14 @@ BUILD 68 SPECIFICS
   must never jam the bottom edge nor overlap the wordmark (user vision).
 - No scrollbar artifact in the menus; pause buttons spaced with room (not cramped).
 - Pre-splash boot scene must reach the bottom screen edge on phones (no black bar).
+
+BUILD 69 SPECIFICS (Index design)
+---------------------------------
+- Index uses the main-menu background, with a margin on all sides; beautified, sized.
+- Three columns 15% / 35% / 50%: 15% = ENEMIES + WEAPONS bookmark tabs with icons;
+  35% = scrollable name buttons; 50% = animated enemy image.
+- Enemy detail shows ONLY threat level and HP — do NOT add enemy dimensions.
+- BACK button upper-right of the Index UI.
 
 BASELINES MUST STAY REACHABLE
 -----------------------------
