@@ -1,0 +1,31 @@
+AUREL — BUILD LOG
+=================
+Purpose : One line per build with its commit pin. Full detail in GAME_SPEC.md.
+Updated : 2026-12-01 (Build 64)
+See     : overview.txt, ../../playbooks/build-and-delivery.txt
+
+50  ........  working base (base-build50.html) — the designated starting artifact.
+51  162fa47  eldritch overhaul of all 15 mobs.
+52  f239045  goo ladder — 5 dark-purple slimes, one per tier.
+53  3a28c30  ceiling goo + liquid T4/T5 remodel.
+54  aaaea6e  volumetric goo matched to hull scenery depth.
+55  b52826d  floor-respecting goo trail + per-tier aggression temper.
+56  7794e76  goo spit projectile flies the telegraphed lob arc.
+57  be87098  STEEL LEGION: uninfected robot family T1-T5.
+57  d08c9e9  STEEL LEGION pt2: sentry family T1-T5 (uninfected watcher drones).
+58  72d2d21  FORM FACTORS: ground-robot variety (tracked turret + tripod siege).
+--  d369bc2  HEII V21: unified menu system + codify AUREL x playwright-mcp wins.
+59  974ae1d  POLISH BATCH: door sequencing, UNLI+PWR, HUD gutter, elevator, title.
+60  eeafdce  POLISH CORRECTIONS: gate seal, elevator midline wiring, off-screen ship.
+61  8c3443b  HOLLOW CHOIR: infected robot + sentry ladders T1-T5.
+61  d76c384  fix: stable infected art seed (frantic-eye glitch).
+62  61adb96  core rendering, dash overhaul & Dev Mode.
+62  d9a3c0e  fix: edge-to-edge integer scaling (remove bottom letterbox band).
+63  40a8675  full-frame playfield + menu art fills the expanded screen.
+--  6240dad  spec: defer bullet-pattern polish to a later pass (user).
+64  d59eeef  Aurel overhaul & bottom HUD redesign.
+
+NOTE
+----
+Earlier builds (pre-51) live in git history / GAME_SPEC.md. The working base is
+Build 50; ?mobs=classic keeps its enemy look reachable.

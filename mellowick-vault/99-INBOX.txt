@@ -1,0 +1,6 @@
+INBOX
+=====
+Purpose : Quick capture. Drop anything here, sort into the right note later.
+Updated : 2026-12-01
+
+- <new idea / feedback / link / question>

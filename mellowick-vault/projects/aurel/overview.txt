@@ -1,0 +1,39 @@
+AUREL — OVERVIEW
+================
+Purpose : Stable identity + links for project one. For live status see
+          current-state.txt; for full detail see the repo's GAME_SPEC.md.
+Updated : 2026-12-01 (Build 64)
+See     : current-state.txt, standing-constraints.txt, build-log.txt,
+          baselines.txt, ../../reference/species-table.txt
+
+WHAT IT IS
+----------
+- Single-file HTML5 Canvas side-scrolling sci-fi action game (Terminator-flavoured
+  infected-machine horror). Deliverable: aurel/AUREL.html, self-contained, no
+  external deps, procedural pixel art + Web Audio.
+- Authoring source split across aurel/src/NN-*.js parts; aurel/build.mjs
+  concatenates them into AUREL.html. One BUILD constant drives all labels.
+- Working base: aurel/base-build50.html (Build 50). Kept byte-exact in history.
+
+WORLD / STRUCTURE
+-----------------
+- Decks -> floors -> rooms. Large inter-room gates seal ~10% into a new room;
+  the fight starts on seal. Exit door sits right of the last gate.
+- Roster: 6 columns x 5 tiers, 27 species keys (see reference/species-table.txt).
+- Playfield is full-frame: floor/platform band drops by (scene.height - 240) so
+  taller screens get more headroom (Build 63). Dynamic height, no fixed cap.
+
+HERO
+----
+- Aurel: blonde + royal-cobalt cape, 16x26 hitbox. Build 64 sharpened default
+  (visor sensor, chest core, gold belt, pauldrons, boot vents) + fuller anim,
+  per-weapon muzzle, landing ring / hurt spark / heal glint VFX, refined SFX.
+- HP scale 10 (option A): damage/heals doubled, hits-to-die unchanged.
+
+WHERE THINGS LIVE (repo)
+------------------------
+- aurel/GAME_SPEC.md .... authoritative spec + build history
+- aurel/src/ ............ authoring parts
+- aurel/tools/ .......... serve.mjs, smoke.mjs, shot.mjs, shot-game.mjs,
+                          split.mjs, SCREENSHOTS.md
+- aurel/shots/ .......... approved proof frames

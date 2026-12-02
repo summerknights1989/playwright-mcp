@@ -1,0 +1,13 @@
+AUREL — DEFERRED
+================
+Purpose : Work the user postponed, not cancelled. Pick these up when asked.
+Updated : 2026-12-01 (Build 64)
+See     : current-state.txt, decisions.txt
+
+- Bullet-pattern polish for tall-screen headroom. Because the playfield height
+  follows the screen (Build 63), tall displays give enemy fire more vertical air;
+  the bullet-hell patterns need tuning/rebalancing for the expanded headroom.
+  The dynamic playfield stays as shipped (no fixed-height cap). [user, Build 63]
+
+- (optional) More contrast on the hero's visor/core/belt accents at small phone
+  zoom — they read best at desktop scale. [assistant suggestion, Build 64]

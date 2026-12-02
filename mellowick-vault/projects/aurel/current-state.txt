@@ -1,0 +1,25 @@
+AUREL — CURRENT STATE
+=====================
+Purpose : The volatile "where we are right now" note. Update every handoff.
+Updated : 2026-12-01 (Build 64)
+See     : overview.txt, deferred.txt, build-log.txt
+
+NOW
+---
+- Build: 64 ("AUREL OVERHAUL & BOTTOM HUD REDESIGN").
+- Commit: d59eeef on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1014838 bytes, 14 parts. Local == remote verified.
+- Smokes: 205/205 (eldritch) + 144/144 (classic) green.
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/d59eeef/aurel/AUREL.html?download=1
+
+JUST SHIPPED (Build 64)
+-----------------------
+- Bottom HUD redesign: enlarged, ~5% bottom gap, PWR/Overheat aligned canvas
+  meters, dynamic animated bars, HP 10-cell, room number removed, Coins + Threats
+  in two mini-containers.
+- Aurel overhaul: sharpened default hero + anim/VFX/SFX; ?hero=classic baseline.
+
+NEXT / OPEN
+-----------
+- Deferred: bullet-pattern polish for tall-screen headroom (see deferred.txt).
+- Optional: more contrast on hero visor/core accents at phone zoom.

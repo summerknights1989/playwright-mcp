@@ -1,0 +1,28 @@
+REFERENCE — PIXEL ART RULES
+===========================
+Purpose : House pixel-art rules, distilled. Authority is HEII section 1; this is
+          the quick card. Don't restate HEII elsewhere — link here or to HEII.
+Updated : 2026-12-01
+See     : ../studio/heii-v21.txt (section 1), palette-and-materials.txt
+
+- Procedural Canvas/SVG sprites; no AI PNG sheets in-game.
+- Native pixel scale (8-48px/object), shared limited palette, hard edges,
+  deliberate shading clusters. Whole-number nearest-neighbour scaling only.
+- No anti-aliasing/blur/noise/soft gradients on the play layer. Smooth skies may
+  support a crisp play layer.
+- One family: shared PAL, light direction, outline/shading rules, perspective,
+  scale vs the player. Show each asset on every theme.
+- Tier ladder = family of FORMS (biped/tracked/tripod/hover/capital), not one
+  body at five scales. Capture the ladder side by side; redraw lookalikes.
+- Depth/materials/light: foreground/play/midground/distance; contact shadows,
+  believable highlights, restrained parallax; cached glow sprites; slight dim
+  on the set so actors stay brightest; soft vignette.
+- Projectiles/hits/deaths are designed objects: silhouette + direction + glow +
+  trail + muzzle + impact in the gun's colour; deaths are short animations.
+- Let the material speak; label last. Text is for numbers/names/choices/instructions.
+- UI is part of the art: layered faces, lit/recessed edges, contact shadows,
+  distinct raised/inset/focus/pressed/unavailable states; one interface system.
+- Small sprites (<40px) are CHOSEN, not iterated: 3-5 candidates on one catalog
+  sheet at 8x, let the user point. Don't move pixels from a description twice.
+- Asset requests = one tiled catalog sheet (header + uniform dark grid + labels),
+  shown in-game (e.g. ?dev=assets), exported as ONE sheet.

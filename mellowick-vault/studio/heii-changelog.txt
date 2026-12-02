@@ -1,0 +1,34 @@
+HEII CHANGELOG (distilled)
+==========================
+Purpose : Quick history of the house guide. The full text is heii-v21.txt.
+Updated : 2026-12-01 (V21 current)
+See     : studio/heii-v21.txt
+
+V21 — Unified menu system (section 4): main + pause share one style, one
+      single-column layout, one background art; settings only in Settings;
+      How to Play is a menu button; Android/iPhone/PC friendly. Codified the
+      AUREL x playwright-mcp wins: repo Playwright browser is the standing
+      visual path; tier ladders differ in form factor not scale; secret/
+      provisional content is table-gated with a no-leak smoke sweep.
+V20 — Creatures/props are elements sharing the scenery's material language;
+      visual self-verification (capture/read/critique real frames) is part of
+      the labeled version.
+V16.6 — Retired replaced paths in the same pass; platform APIs checked before
+      use; build-label rule covers spec drift.
+V16.5 — Stage 1 stands up the verification path; split source for large
+      single-file games; numeric invariants for generated geometry;
+      orientation-lock limits named.
+V16.4 — Delivery rules: authenticated previews vs real downloads; Ruflo
+      workflows without repeated permission prompts.
+V16.3 — Ruflo optional; memory opt-in and separate from project files.
+V16.2 — Screenshots optional; no screenshot-only gate; evidence labels kept.
+V16   — The hard verification gate that V16.2 replaced.
+V15   — Interface lessons: verification loop, screen regions, tap-first, device
+      caps, art before labels, deterministic tests.
+V14   — Knobs, build labels, world-space rules, behaviour tests, preview
+      hygiene, music states, digit legibility, default-and-declare.
+
+RULE
+----
+HEII is the single source of house rules. Edit it (and bump its version) to
+change the house style; other vault notes link to it and never restate it.

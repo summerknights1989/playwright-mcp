@@ -1,0 +1,47 @@
+MELLOWICK PRODUCTIONS — SECOND BRAIN
+====================================
+Purpose : The portable memory of the studio. HEII says HOW we work; this vault
+          holds WHAT we decided, built, and learned. Carry the whole folder into
+          any new conversation and the apex flow resumes unchanged.
+Updated : 2026-12-01 (AUREL Build 64)
+
+HOW TO USE IN A NEW CONVERSATION
+--------------------------------
+1. Attach studio/heii-v21.txt (the constitution) — or paste it.
+2. Attach playbooks/session-bootstrap.txt and follow its reading order.
+   The short pack is: 01-APEX-FLOW + projects/aurel/overview +
+   standing-constraints + current-state + lessons/dead-ends.
+3. Say what you want. The assistant grounds in HEII + these notes and continues
+   from the designated working base — it does not restart or redesign.
+
+RULES OF THE VAULT
+------------------
+- Plain .txt only. No app, no wikilinks, no rendering needed.
+- Cross-references are relative paths from this folder (See: ...).
+- HEII is the single source of house rules. Other notes LINK to it, never restate
+  it. To change house style, edit heii-v21.txt and bump its version.
+- GAME_SPEC.md (in the game repo) stays the authoritative per-project spec. The
+  vault's project notes stay thin and point to it; they don't duplicate it.
+- One fact per line where possible. Short notes beat long essays.
+- Every note carries Purpose / Updated / See so it stands alone.
+
+MAP
+---
+00-START-HERE.txt ......... this file
+01-APEX-FLOW.txt .......... the proven production loop (read first)
+99-INBOX.txt .............. quick capture, sort later
+studio/ ................... identity + HEII (constitution + changelog)
+projects/aurel/ ........... project one: overview, state, constraints, log,
+                            decisions, baselines, deferred
+playbooks/ ................ reusable across all games: bootstrap, verification,
+                            build & delivery, new-game checklist
+reference/ ................ pixel art, palette/materials, audio, species, knobs
+lessons/ .................. dead ends — don't retry, here's why
+templates/ ................ blank forms: project, decision, handoff, lesson
+
+GROWING THE VAULT
+-----------------
+- New project: copy templates/project.txt into projects/<name>/ and fill it.
+- New decision: append to that project's decisions.txt (or templates/decision.txt).
+- New lesson: append to lessons/dead-ends.txt (or templates/lesson.txt).
+- Keep this map current when you add a top-level note.

@@ -1,0 +1,28 @@
+REFERENCE — PALETTE & MATERIALS (AUREL)
+=======================================
+Purpose : Where colour/material truth lives and the hero palettes. The live PAL
+          is in aurel/src/10-core.js; this note points, not duplicates.
+Updated : 2026-12-01 (Build 64)
+See     : pixel-art-rules.txt, species-table.txt
+
+SOURCE OF TRUTH
+---------------
+- aurel/src/10-core.js: PAL (world), HERO_PALETTES (classic / ice / aurel),
+  WEAPONS colours, RANGER/AUREL hero palettes.
+- Author environment colours once, remap per theme/deck; keep hazard/warning
+  colours fixed; check the hero against every theme's backgrounds.
+
+HERO PALETTES
+-------------
+- classic (Royal Cobalt): blonde hair, white armour, royal-blue suit (#3563e6),
+  blue cape, gold trim. The ?hero=classic baseline.
+- aurel (Build 64 default): same identity, sharpened — extra highlight tiers
+  (suitLight/goldLight/gunLight), brighter teal tech-glow (#86ffe8), visor
+  sensor, pulsing chest core, gold belt, sculpted pauldrons, boot vents.
+- ice: Ice Scout exploration (pale armour, navy suit, violet glow).
+
+MATERIAL LANGUAGE
+-----------------
+- Creatures/props share the scenery's material language: one light direction,
+  lit/recessed edges, contact shadows, restrained highlights. Judge in-scene.
+- Infected = corrupted colour/aura/VFX/SFX over the clean silhouettes; scarier.

@@ -1,0 +1,29 @@
+REFERENCE — DEV KNOBS (AUREL URL params)
+========================================
+Purpose : The ?query knobs for dev/verification/baselines. Append to AUREL.html.
+Updated : 2026-12-01 (Build 64)
+See     : ../projects/aurel/baselines.txt, ../playbooks/verification-path.txt
+
+BASELINES / LOOK
+----------------
+?mobs=classic ... Build 50 enemy look + movesets.
+?hero=classic ... Royal Cobalt hero (pre-B64). ?hero=ice / ?hero=d ... explorations.
+?ui=classic ..... pre-v44 interface.
+?look=... ....... look variant.
+?theme=... ...... deck/theme variant.
+
+DEV / TEST
+----------
+?dev=1 .......... Dev Mode (code 2468). ?dev=mobs / ?dev=assets ... catalogs.
+?seed=N ......... reproducible run (split streams: layout/spawns/loot).
+?pace=X ......... enemy pace multiplier.
+?bullets=... .... bullet-hell knob.
+?room=n ......... jump to a room. ?floor=n / ?deck=n ... progression jumps.
+?power=n ........ starting power.
+?boot=0 ......... skip the boot/studio intro.
+?harness=1 ...... expose the __AUREL__ test harness.
+
+NOTE
+----
+Tuning knobs first: anything iterated by feel gets a knob on day one; after a
+feel pass settles, write the chosen values into the tables (no stacked multipliers).

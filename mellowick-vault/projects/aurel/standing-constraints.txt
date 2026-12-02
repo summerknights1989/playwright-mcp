@@ -1,0 +1,53 @@
+AUREL — STANDING CONSTRAINTS
+============================
+Purpose : The user's explicit, standing instructions. A new conversation must
+          honour these without re-asking. Only the user can reverse them.
+Updated : 2026-12-01 (Build 64)
+See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
+
+ART / ROSTER
+------------
+- Single-file procedural Canvas pixel art. No AI-generated PNG assets.
+- Robots: no animal themes; sci-fi / Terminator; red aggression lights.
+- Ground locomotion except T4/T5 hover. T1 = main-character height.
+- Five visually DISTINCT form factors per tier ladder (not scaled variants).
+- Scenery-compatible materials; creatures judged in-scene, not isolated.
+- Infected reuse the clean robot/sentry models EXCEPT amalgam (T5 boss = new model).
+- Infected differ in colour/attacks/aura/sprites/details/VFX/SFX; scarier than clean.
+- Some infected drop 1-2 T1 slimes, uncommonly.
+- Uninfected sentry boss is a dev-only secret (table-gated, no leak into normal play).
+- Complete bullet-hell SFX/GFX for every weapon/enemy.
+
+SLIMES
+------
+- Residue/trail never past the floor; trail only on motion/jump.
+- Respect floor/air physics. Attack-interval balancing with recuperation room.
+- T1 basic, T4 aggressive.
+
+WORLD / UI
+----------
+- Doors that close after entering = LARGE room-separating gates; seal ~10% into
+  the new room; fight starts on seal.
+- Cabin lift wiring = 2 lines at cabin MIDLINE top/bottom; side elevator tubes
+  are defined metal, not wires.
+- Pause -> Main Menu: ship enters from OFF-SCREEN.
+- HEII V21 menu system (section 4) is the standing default: main+pause unified,
+  one uncramped button column, shared background, settings only in Settings,
+  How to Play a menu button, Android/iPhone/PC friendly. Don't re-prompt menu basics.
+
+BUILD 64 SPECIFICS
+------------------
+- HP scale = option A (true maxHp 10, damage/heals doubled). NOT the half-cell
+  display variant.
+- Bottom HUD: enlarged + depth/harmony; ~5% gap above bottom edge; PWR and
+  Overheat aligned; HP/PWR/Overheat dynamic animated bars; no room number;
+  Coins + Threats Remaining in two separate mini-containers.
+
+BASELINES MUST STAY REACHABLE
+-----------------------------
+- ?mobs=classic (Build 50 enemy look), ?hero=classic (Royal Cobalt hero),
+  ?ui=classic (pre-v44 UI). See baselines.txt.
+
+DEFERRED (not cancelled)
+------------------------
+- Bullet-pattern polish for tall-screen headroom. Playfield height stays dynamic.

@@ -1,0 +1,47 @@
+THE APEX FLOW — Mellowick production loop
+=========================================
+Purpose : The exact loop that produced AUREL Builds 50-64. A new conversation
+          follows this so the work stays consistent and keeps improving.
+Updated : 2026-12-01 (Build 64)
+See     : studio/heii-v21.txt (sections 0-4), playbooks/verification-path.txt,
+          playbooks/build-and-delivery.txt
+
+THE LOOP (one iteration)
+------------------------
+1. REQUEST — user asks for a change or gives a feedback list.
+2. GROUND — assistant reads HEII + GAME_SPEC.md + the relevant src parts.
+   Say what was read. Do not restart Stage 0 for a focused iteration.
+3. DECIDE — ask ONCE only about consequential/irreversible uncertainty.
+   Otherwise default-and-declare: pick sensible defaults, list them at handoff.
+4. BUILD — edit src/ parts. One visual system per build (in the user's ranked
+   order); logic fixes may ride along. Keep hitboxes/tuned numbers unless asked.
+5. LABEL — bump the single BUILD constant; it drives every on-screen label.
+6. VERIFY — run the standing checks (see verification-path):
+   - smoke suite(s) green
+   - targeted probes for the changed paths
+   - real-browser frames via the Playwright path; judge art IN THE SCENE
+   - numeric assertions for generated geometry
+7. RECORD — update GAME_SPEC.md: build section, decisions, deferred, baselines.
+   Retire stale text. Spec drift is a bug.
+8. DELIVER — commit + push to the working branch; verify remote artifact size;
+   give a commit-pinned raw download link + a brief honest handoff:
+   Verified / Unverified (one line each), Stage [X/5], Recommended Next.
+9. PLAYTEST — user plays on device; feedback returns to step 1 as a focused pass.
+
+NON-NEGOTIABLE HABITS
+---------------------
+- Restart the preview as the FIRST action of a turn that delivers a build.
+- Keep a known-good baseline reachable (?...=classic) before any redesign.
+- Respect lessons/dead-ends.txt — don't retry a retired approach.
+- New content is whole: logic + render + lighting + hit/death FX + sound + HUD
+  + smoke check + render scenario, or it isn't done.
+- Tuning knobs first: anything iterated by feel gets a ?dev override on day one.
+- World-space rules: gameplay distances are world pixels, never screen-relative.
+- Evidence honesty: tests prove behaviour, renders prove appearance, device
+  playtest proves feel. None proves the others. Never claim a test that didn't run.
+
+WHY IT WORKS
+------------
+The user spends time on decisions and play, not re-reporting problems or
+re-explaining history. The assistant owns implementation + proportionate checks.
+The vault means a fresh conversation starts at step 2 already oriented.

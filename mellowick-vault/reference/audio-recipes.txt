@@ -1,0 +1,31 @@
+REFERENCE — AUDIO RECIPES (procedural Web Audio)
+================================================
+Purpose : House audio approach + the AUREL hero SFX set. Live code in
+          aurel/src/30-audio.js.
+Updated : 2026-12-01 (Build 64)
+See     : ../studio/heii-v21.txt (section 3, Audio)
+
+APPROACH
+--------
+- Procedural Web Audio for music + SFX unless the user supplies audio.
+- SFX sit clearly above music; separate music/effects levels in Settings,
+  persisted. Audio unlocks on a user gesture (start/splash doubles as unlock).
+- Vary + rate-limit frequent sounds (footsteps/jumps/hits) so they never spam.
+- Music states are different arrangements: menu, play-calm, play-combat, boss,
+  pause-ducking — not one loop with volume changed.
+- Every new weapon/enemy ships with its own sound.
+
+AUREL HERO SFX (30-audio.js)
+----------------------------
+- hurt: bandpass noise + square/sine drop + highpass tick (a sharp sting).
+- jump(soft): full jump only after a 2s gap; quick re-jumps get a soft tick.
+- step(foot): soft metal footfall, pitch wobble so a run isn't a loop.
+- land: sine thud + lowpass noise + a highpass cape/fabric rustle (Build 64).
+- heal: warm rising two-note chime + shimmer (Build 64).
+- skid: short bandpass shoe-scrape + sine (Build 64 turn skid).
+- dash / dashStart / dashEnd: whoosh bracketed by a startup tick + recovery thud.
+
+PATTERN
+-------
+- tone(at, bus, type, f0, f1, dur, vol) + noise(at, bus, dur, vol, filter, ...).
+- chime(notes, gap, type, dur, vol) for pickups/heal/jackpot.

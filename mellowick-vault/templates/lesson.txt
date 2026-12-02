@@ -1,0 +1,7 @@
+LESSON — <short title>
+======================
+Date    : <date>
+Area    : rendering | verification | code | process | audio | design
+Tried   : <the approach>
+Result  : <why it failed / what it cost>
+Instead : <what works>

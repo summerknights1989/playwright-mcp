@@ -1,0 +1,26 @@
+MELLOWICK PRODUCTIONS
+=====================
+Purpose : Studio identity and scope. The umbrella over the games and any future
+          media. House style lives in HEII, not here.
+Updated : 2026-12-01
+See     : studio/heii-v21.txt, projects/aurel/overview.txt
+
+IDENTITY
+--------
+- Name: Mellowick Productions.
+- House aesthetic: polished procedural neo-retro pixel art (HEII section 1).
+  Crisp intentional pixel shapes + modern depth/lighting/fluid motion. 16-bit
+  charm without old-hardware limits. No AI-generated PNG game assets.
+- Method: AI-assisted production under HEII. User directs/playtests; assistant
+  implements/verifies. Lightweight, no extra approval gates for ordinary fixes.
+
+PROJECTS
+--------
+- AUREL — side-scrolling sci-fi action game, single-file HTML/Canvas. Project one.
+  See projects/aurel/.
+- (future) — add new projects under projects/<name>/ from templates/project.txt.
+
+SCOPE NOTE
+----------
+Seeded games-first. If Mellowick grows into music/video/art/writing, add a
+top-level branch (e.g. music/, video/) and list it in 00-START-HERE's map.

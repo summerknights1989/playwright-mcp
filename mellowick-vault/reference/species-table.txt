@@ -1,0 +1,24 @@
+REFERENCE — SPECIES TABLE (AUREL roster)
+========================================
+Purpose : The roster grid + where the live table is. Live: aurel/src/20-roster.js
+          (SPECIES, SPECIES_KEYS). 27 keys.
+Updated : 2026-12-01 (Build 64)
+See     : palette-and-materials.txt, ../projects/aurel/standing-constraints.txt
+
+GRID (6 columns x 5 tiers)
+--------------------------
+Tier | Slime | Sentry(clean) | Robot(clean) | Infected robot | Infected sentry
+T1 | GRAVE MILK | OCULUS MK.I | RIVET MK.I | HOLLOW RIVET | DIRGE OCULUS
+T2 | FEVER APOSTLE | VECTOR MK.II | PISTON MK.II | GRIEF HUSK | SUTURE KITE
+T3 | BROOD CHANCEL | PRISM MK.III | BULWARK MK.III | OSSUARY BULWARK | THRENODY PRISM
+T4 | SPINE THRONE | HALO MK.IV | REGENT MK.IV(hover) | PYRE REGENT(hover) | REQUIEM HALO
+T5 | MOTHER BELOW | PANOPTICON MK.V(dev-only) | MARSHAL MK.V(hover) | CHIASM ENGINE(boss,new model) | VIGIL PANOPTICON
+
+NOTES
+-----
+- 27 keys = original 20 + 7 (husk, ossuary, pyre, dirge, threnody, requiem, vigil).
+- infected / infectedSentry = overhauled T2 robot/sentry; amalgam = T5 infected boss.
+- Uninfected sentry T5 (PANOPTICON) is a dev-only secret; table-gated, no leak.
+- All geometry (size/hitbox/anchor) comes from the table, never literals in
+  movement/draw code — "make them bigger" is a table edit.
+- Mob catalog (?dev=mobs) pages 10-per-page; tap advances then wraps to next deck.

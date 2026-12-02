@@ -1,0 +1,34 @@
+PLAYBOOK — BUILD & DELIVERY
+===========================
+Purpose : From edited source to a playable, honestly-labelled handoff.
+Updated : 2026-12-01 (Build 64)
+See     : verification-path.txt, ../01-APEX-FLOW.txt
+
+BUILD
+-----
+1. Edit aurel/src/NN-*.js parts (authoring source).
+2. Bump the single BUILD constant (aurel/src/10-core.js). It drives every label.
+3. `node aurel/build.mjs` -> concatenates sorted NN- parts into aurel/AUREL.html.
+   Trust `wc -c` / the remote size, not the build log's byte count (they differ).
+4. Verify (see verification-path). Update GAME_SPEC.md. Retire stale text.
+
+DELIVER
+-------
+- Commit + push to the WORKING BRANCH only (never switch/create branches).
+- Verify the remote artifact:
+  gh api repos/OWNER/REPO/contents/aurel/AUREL.html?ref=<sha> --jq .size
+  and confirm it matches local wc -c.
+- Give a commit-pinned raw download link:
+  https://github.com/OWNER/REPO/raw/<commit>/<path>?download=1
+  (fallback: the GitHub file page -> "Download raw file").
+- Keep the live preview URL and the download URL SEPARATE. The *.e2b.app preview
+  may need an injected traffic token; it is NOT a public download. Restart the
+  preview as the FIRST action of a delivery turn.
+
+HANDOFF (brief, honest)
+-----------------------
+- What changed (1-2 lines per item for big lists; detail goes to GAME_SPEC.md).
+- Verified / Unverified: one line each; name the unverified quality + a useful
+  optional next check. Never make a screenshot the required way to close it.
+- Stage [X/5 - Name]; Recommended Next (one highest-leverage step).
+- List any defaults you chose so the user can change them.

@@ -1,0 +1,8 @@
+DECISION — <short title>
+========================
+Date    : <date> (Build <n>)
+Status  : decided | superseded by <...>
+Context : <what forced the choice>
+Choice  : <what we chose>
+Rejected: <the alternative(s) and why not>
+Consequence : <what this locks in / what must stay reachable>

@@ -1,0 +1,42 @@
+PLAYBOOK — VERIFICATION PATH (standing)
+=======================================
+Purpose : The cheap, reused visual + behaviour path. Set up once, reuse every
+          build; never re-litigate it. (HEII section 2.)
+Updated : 2026-12-01 (Build 64)
+See     : build-and-delivery.txt, ../reference/dev-knobs.txt
+
+TOOLS (in the game repo, aurel/tools/)
+--------------------------------------
+- serve.mjs ......... static server for the preview (root = aurel/).
+- smoke.mjs ......... behaviour suite. `node aurel/tools/smoke.mjs` (eldritch,
+                      205 checks) and `--classic` (144 checks).
+- shot.mjs / shot-game.mjs ... real-browser frame capture.
+- SCREENSHOTS.md .... the one-time browser setup, documented once.
+- split.mjs ......... source split helper (run once; don't re-run).
+
+THE LOOP
+--------
+1. Behaviour: run the smoke suite(s); extend the ONE script, don't rebuild it.
+   Tests read the game's own tables and assert relationships, not hard-coded
+   tuning numbers. Force random branches; don't widen tolerances to pass.
+2. Appearance: capture real-browser frames at gameplay scale via the Playwright
+   browser already in the repo. Read the frame; judge art IN THE SCENE; compare
+   against the recorded baseline in aurel/shots/.
+3. Geometry: assert generated layout numerically (seams, baselines, no overlap/
+   float). Procedural art fails silently; eyeballing misses phase slips.
+4. Label evidence honestly: syntax/data vs mock vs real-browser visual vs device
+   playtest. None proves the others.
+
+AUREL-SPECIFIC PROBES (scratch, git-ignored)
+--------------------------------------------
+- HUD geometry probe: PWR/HEAT aligned, ~5% bottom gap, two mini-containers.
+- Hero portrait/action probes: poses + muzzle + VFX, 0 page errors.
+- Resize probe: floor tracks scene height; player stays grounded.
+(These live in .scratch/ and are regenerated as needed; the standing tools above
+are the committed path.)
+
+RULES
+-----
+- No new browser/OS-library installs for routine checks; reuse what's recorded.
+- A headless canvas readback can be stale; prefer real rasterized frames.
+- Don't tune art blind and rely on the user to catch every visual miss.

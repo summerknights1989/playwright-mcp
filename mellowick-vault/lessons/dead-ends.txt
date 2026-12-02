@@ -1,0 +1,47 @@
+LESSONS — DEAD ENDS (don't retry)
+=================================
+Purpose : Approaches that failed and why, so a new conversation doesn't burn a
+          build rediscovering them. Append new lessons as you learn them.
+Updated : 2026-12-01 (Build 64)
+See     : ../playbooks/verification-path.txt, ../templates/lesson.txt
+
+RENDERING / VISUAL
+------------------
+- Stretching/repeating the scene's last pixel row to fill tall screens: REJECTED.
+  A flat dark ground-edge colour still reads as a band. Use full-frame relayout.
+- z = ceil(canvas.height/BASE_H) crop-to-fill: UNSAFE. Crops the floor at
+  960x540. Keep floor() zoom (edge-to-edge integer scaling, Build 62).
+- Integer-zoom blit breaks pointer aim unless EVERY CSS->scene mapping uses
+  (client*dpr - ox)/z. mouseScene was fixed in B62; keep it consistent.
+- Static dash proof frames undersell motion VFX. Dash correctness is proven by
+  smoke checks; don't iterate stills for it.
+
+VERIFICATION / HARNESS
+----------------------
+- Headless canvas readback can be STALE in @sparticuz/chromium; compositor
+  filmstrip times out. Use static real-browser shots + numeric probes.
+- Both filmstrip approaches are dead; don't retry them.
+- pkill -f 'chrome.*--headless' can kill its own bash (exit -1). Verify cleanup
+  separately.
+- Chained `grep && grep` stops at the first no-match. Separate independent greps
+  with `;`.
+- A crop-math glitch-check failed repeatedly; numeric eye-offset INFO is the
+  authoritative check, not a cropped image.
+
+CODE / DATA
+-----------
+- eldSeed position-as-angle bug: use artSeed (stable per-entity), and any render
+  code using a seed as an angle must be infected-only or use e.artSeed.
+- A wrapper drawGriefHusk collided with the classic fn; renamed drawHuskCantor.
+  Watch for name collisions when wrapping classic renderers.
+- RAINBOW is referenced by some death FX; confirm it's defined before use.
+- Build-log byte count != wc/gh size. Trust wc -c and the remote size.
+- The serve root IS aurel/; the correct URL is /AUREL.html (not /aurel/AUREL.html).
+
+PROCESS
+-------
+- b61-shot.mjs hardcoded p.y/spawn y; wrong on tall scenes. Derive the live floor
+  (player.y + player.h) instead of hardcoding Y.
+- Removing a HUD/DOM element: grep ALL writers (ui.<el>) across every src part,
+  not just the obvious one. A missed ui.sector writer crashed the lift sequence
+  in Build 64 until caught.

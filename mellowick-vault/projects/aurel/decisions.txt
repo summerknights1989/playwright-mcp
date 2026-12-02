@@ -1,0 +1,31 @@
+AUREL — DECISIONS
+=================
+Purpose : Consequential choices, once made, not re-litigated. Newest at top.
+Updated : 2026-12-01 (Build 64)
+See     : standing-constraints.txt, ../../templates/decision.txt
+
+B64 — HP scale = option A (user chose "A").
+  True maxHp 10; damage/heals doubled so hits-to-die is unchanged. Rejected the
+  5-internal/10-half-cell display variant. Pre-64 saves migrate to /10.
+
+B64 — HUD order: HUD first, then Aurel (user-approved plan). Final HUD shots
+  feature the new hero. PWR/Overheat unified as canvas meters to fix alignment.
+
+B63 — Full-frame playfield; dynamic height, no fixed cap. Bullet-pattern polish
+  deferred to a later pass (user: "let's polish the bullet patterns later").
+
+B62 — Letterbox: edge-to-edge integer scaling ("do what must be done the best
+  way, quick fix"). Crispness must be preserved in all later work.
+B62 — Dash defaults + order 4->2->3->1->5 approved via "start as you see fit".
+
+B61 — Infected sentries requested alongside 5-tier infected robots; uninfected
+  sentry column stays uninfected. Amalgam (T5 infected boss) must be a NEW model.
+
+B60 — Inter-room gates are LARGE separators; seal ~10% into the new room.
+  Cabin lift = 2 wires at midline; side tubes are metal. Pause->menu ship off-screen.
+
+V21 — HEII menu system is the standing default; don't re-prompt menu basics.
+  Full AUREL menu-compliance pass only on request.
+
+WORKING BASE — base-build50.html (Build 50) is the designated base; the B50 enemy
+  look stays reachable at ?mobs=classic.

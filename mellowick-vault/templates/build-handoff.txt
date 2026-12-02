@@ -1,0 +1,16 @@
+BUILD <n> HANDOFF — <title>
+===========================
+Date    : <date>
+Commit  : <sha> on <branch>
+Artifact: <path>, <bytes> B. Local == remote: <yes/no>
+
+CHANGED
+-------
+- <1-2 lines per item; detail goes to GAME_SPEC.md>
+
+VERIFIED   : <what tests/renders proved>
+UNVERIFIED : <what remains + a useful optional next check>
+STAGE      : [X/5 - Name]
+NEXT       : <one highest-leverage step + why>
+DEFAULTS   : <any choices you made that the user can change>
+DOWNLOAD   : <commit-pinned raw URL>

@@ -1,0 +1,22 @@
+PROJECT — <NAME>
+================
+Purpose : <one line: what this project is>
+Updated : <date> (Build <n>)
+See     : current-state.txt, standing-constraints.txt, build-log.txt
+
+WHAT IT IS
+----------
+- <genre/hook, deliverable format, working base file>
+
+WORLD / STRUCTURE
+-----------------
+- <core loop, progression, roster/content shape>
+
+WHERE THINGS LIVE (repo)
+------------------------
+- <spec path>, <src path>, <tools path>, <shots path>
+
+NOTES
+-----
+- Create sibling notes: current-state, standing-constraints, build-log,
+  decisions, baselines, deferred. Keep them thin; the repo GAME_SPEC.md is authoritative.

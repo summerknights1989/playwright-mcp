@@ -1,0 +1,30 @@
+PLAYBOOK — AI SESSION BOOTSTRAP
+===============================
+Purpose : Exactly what to hand a fresh conversation so it resumes the apex flow
+          already oriented. This is the payoff of the vault.
+Updated : 2026-12-01
+See     : ../01-APEX-FLOW.txt, ../projects/aurel/current-state.txt
+
+ATTACH / PASTE (in order)
+-------------------------
+1. studio/heii-v21.txt ............ the constitution (how we work).
+2. 01-APEX-FLOW.txt ............... the production loop to follow.
+3. projects/<name>/overview.txt ... what the project is.
+4. projects/<name>/standing-constraints.txt ... the user's non-negotiables.
+5. projects/<name>/current-state.txt ... where we are right now.
+6. lessons/dead-ends.txt .......... approaches not to retry.
+
+Then say what you want. For AUREL also point the assistant at the repo's
+aurel/GAME_SPEC.md (authoritative) and the working branch.
+
+MINIMUM PACK (when you want it light)
+-------------------------------------
+heii-v21 + 01-APEX-FLOW + current-state + standing-constraints. That alone keeps
+the flow and the guardrails. Add overview/dead-ends when the task is broad.
+
+WHAT THE ASSISTANT SHOULD DO
+----------------------------
+- Acknowledge HEII version; ground in the notes; say what it read.
+- Continue from the designated working base; do NOT restart Stage 0 or redesign.
+- Ask once only about consequential uncertainty; otherwise default-and-declare.
+- Follow 01-APEX-FLOW for build -> verify -> record -> deliver.
