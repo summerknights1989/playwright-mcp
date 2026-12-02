@@ -2,7 +2,7 @@ AUREL — OVERVIEW
 ================
 Purpose : Stable identity + links for project one. For live status see
           current-state.txt; for full detail see the repo's GAME_SPEC.md.
-Updated : 2026-12-01 (Build 64)
+Updated : 2026-12-02 (Build 75)
 See     : current-state.txt, standing-constraints.txt, build-log.txt,
           baselines.txt, ../../reference/species-table.txt
 
@@ -28,12 +28,28 @@ HERO
 - Aurel: blonde + royal-cobalt cape, 16x26 hitbox. Build 64 sharpened default
   (visor sensor, chest core, gold belt, pauldrons, boot vents) + fuller anim,
   per-weapon muzzle, landing ring / hurt spark / heal glint VFX, refined SFX.
-- HP scale 10 (option A): damage/heals doubled, hits-to-die unchanged.
+- HP scale 10 (option A): a hit removes 1 HP (B66); heals +2; low-HP warning <=2.
+
+CURRENT SHAPE (as of B75 — details in current-state.txt / GAME_SPEC.md)
+----------------------------------------------------------------------
+- Menus: HEII V21 unified main+pause; Index master/detail browser (enemies +
+  weapons, THREAT+HP only, secrets ??? until Dev Mode); How to Play tile grid
+  (8 tiles, MOVE & JUMP combined).
+- HUD: four columns 20/30/30/20 — numeric HP + heart (red + GFX at 1 HP), PWR
+  bar, HEAT bar, coins+threats stacked. Touch Fire/Dash inset from edges.
+- Rewards: flyby drone + tier cases (take one); coins are score-only.
+- Infected idle aura: per-enemy spore cloud + glitch flicker (B75; the old
+  glyph-ring halo was rejected by the user — do not reintroduce).
+- Combat: dash never phases a closed door; sealed-entry walk-phase is left-side
+  only; ring attacks cover full 360; telegraphs vanish when attacks execute.
 
 WHERE THINGS LIVE (repo)
 ------------------------
 - aurel/GAME_SPEC.md .... authoritative spec + build history
-- aurel/src/ ............ authoring parts
+- aurel/src/ ............ authoring parts (14, concatenated by build.mjs)
 - aurel/tools/ .......... serve.mjs, smoke.mjs, shot.mjs, shot-game.mjs,
                           split.mjs, SCREENSHOTS.md
-- aurel/shots/ .......... approved proof frames
+- aurel/shots/ .......... approved proof frames (bNN-*.png per pass)
+- aurel/.scratch/ ....... git-ignored fix harnesses b71..b75 + shot probes
+                          (deps resolve locally here; see verification-path)
+- mellowick-vault/ ...... this handoff vault; mellowick-vault.zip is its snapshot

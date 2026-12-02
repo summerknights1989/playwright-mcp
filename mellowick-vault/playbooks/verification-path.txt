@@ -2,16 +2,17 @@ PLAYBOOK — VERIFICATION PATH (standing)
 =======================================
 Purpose : The cheap, reused visual + behaviour path. Set up once, reuse every
           build; never re-litigate it. (HEII section 2.)
-Updated : 2026-12-01 (Build 65)
+Updated : 2026-12-02 (Build 75)
 See     : build-and-delivery.txt, ../reference/dev-knobs.txt
 
 TOOLS (in the game repo, aurel/tools/)
 --------------------------------------
 - serve.mjs ......... static server for the preview (root = aurel/).
 - smoke.mjs ......... behaviour suite. `node aurel/tools/smoke.mjs` (eldritch,
-                      231 checks) and `--classic` (170 checks). Includes the
-                      Build 65 "reward cases" section (contents, flyby, take-one,
-                      Room 3/5 guarantees).
+                      242 checks) and `--classic` (181 checks) as of Build 75.
+                      Includes the Build 65 "reward cases" section (contents,
+                      flyby, take-one, Room 3/5 guarantees). Counts grow with
+                      the roster/features — trust the run output, not this note.
 - shot.mjs / shot-game.mjs ... real-browser frame capture.
 - SCREENSHOTS.md .... the one-time browser setup, documented once.
 - split.mjs ......... source split helper (run once; don't re-run).
@@ -31,11 +32,28 @@ THE LOOP
 
 AUREL-SPECIFIC PROBES (scratch, git-ignored)
 --------------------------------------------
-- HUD geometry probe: PWR/HEAT aligned, ~5% bottom gap, two mini-containers.
+- HUD geometry probe: four columns 20/30/30/20, numeric HP, bars aligned, no
+  overlap with Fire/Dash (2D rect test), no edge clipping (b75-ui.mjs).
 - Hero portrait/action probes: poses + muzzle + VFX, 0 page errors.
 - Resize probe: floor tracks scene height; player stays grounded.
 (These live in .scratch/ and are regenerated as needed; the standing tools above
-are the committed path.)
+are the committed path. Scratch scripts MUST live in aurel/.scratch/ — the
+puppeteer/chromium deps resolve locally there; /tmp gives ERR_MODULE_NOT_FOUND.)
+
+FIX-PASS REGRESSION HARNESSES (standing since B71)
+--------------------------------------------------
+Every fix pass ships a bNN-*.mjs proof harness in aurel/.scratch/ that asserts
+its fixes numerically in a real browser. Before handoff, re-run the recent ones
+as regressions — they are the cheap behaviour net beyond the smokes:
+- b71-fixes.mjs ... 360 rings, HP drop, hanging anchor, door phase, dark floor.
+- b72-ring.mjs .... bullet signatures + ring spin variety.
+- b72-ui.mjs ...... Index margins/stage + pause icon containment.
+- b74-fixes.mjs ... closed-door dash block, stable artSeed, indicator hide.
+- b75-ui.mjs ...... HUD columns/1-HP GFX, guide tiles, menu padding, insets.
+Browser setup (once per sandbox): @sparticuz/chromium + LD_LIBRARY_PATH=
+/tmp/al2023/lib, FONTCONFIG_PATH=/tmp/fonts; see aurel/tools/SCREENSHOTS.md.
+Harness gotchas that cost real time live in lessons/dead-ends.txt — read it
+before writing a new probe.
 
 RULES
 -----

@@ -2,7 +2,7 @@ LESSONS — DEAD ENDS (don't retry)
 =================================
 Purpose : Approaches that failed and why, so a new conversation doesn't burn a
           build rediscovering them. Append new lessons as you learn them.
-Updated : 2026-12-01 (Build 64)
+Updated : 2026-12-02 (Build 75)
 See     : ../playbooks/verification-path.txt, ../templates/lesson.txt
 
 RENDERING / VISUAL
@@ -32,6 +32,10 @@ CODE / DATA
 -----------
 - eldSeed position-as-angle bug: use artSeed (stable per-entity), and any render
   code using a seed as an angle must be infected-only or use e.artSeed.
+  B74 BROADENED THIS: ALL enemy animation oscillators (legs, bob, hum, scan,
+  breath, twitch) must use the stable per-instance artSeed — a position-derived
+  seed jumps ~14 rad/px moved and reads as frantic glitching. eldPose now seeds
+  every enemy from artSeed; never regress clean units to position-seed.
 - A wrapper drawGriefHusk collided with the classic fn; renamed drawHuskCantor.
   Watch for name collisions when wrapping classic renderers.
 - RAINBOW is referenced by some death FX; confirm it's defined before use.
@@ -45,3 +49,26 @@ PROCESS
 - Removing a HUD/DOM element: grep ALL writers (ui.<el>) across every src part,
   not just the obvious one. A missed ui.sector writer crashed the lift sequence
   in Build 64 until caught.
+
+GAME-STATE / HARNESS TRAPS (B71-B75, cost real debugging time)
+--------------------------------------------------------------
+- NEVER call __AUREL__.update(dt,{}) manually to drive gameplay — it NaN-cascades
+  (B71). Drive the real rAF loop and page.keyboard/page.mouse instead.
+- An EMPTY room auto-clears and RE-OPENS its gate (B74). Door/dash tests must keep
+  a live guard enemy (awareness 0, attackTimer 999) + cleared=false, and do the
+  setup + dash in ONE page.evaluate so the clear can't race between them.
+- The touch fullscreen gate AUTO-PAUSES the first touch transition (B75): after
+  toggling body.touch-device, mode flips to paused and #hud/#touchControls hide.
+  Fix: navigator.standalone=true via evaluateOnNewDocument (gate never fires), or
+  re-assert setMode('playing') + unhide after the toggle. Don't just re-toggle.
+- A HIDDEN button's rect is 0,0 — its right=0/left=0 fakes overlap results (B75).
+  Guard width===0 before overlap math, and use a 2D rect test: portrait stacks
+  the HUD ABOVE the fire button, so horizontal-only checks false-negative.
+- ?harness=1&boot=0 does NOT unhide #hud; setMode('paused') does NOT stop the rAF
+  loop; RESUME needs localStorage 'aurel.run' to exist.
+- Settings capture: openSettings is guarded by menuClock<4 — sleep >=4300ms after
+  boot before clicking; pause-menu measures need >=1300ms settle.
+- serve.mjs is no-store, but check game-state side effects (auto-pause, auto-clear)
+  BEFORE suspecting a stale build.
+- edit_file context misses after drift: re-read the exact lines and re-grep before
+  retrying; chained `grep &&` stops at the first no-match — use `;`.

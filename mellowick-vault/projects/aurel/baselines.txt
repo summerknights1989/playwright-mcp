@@ -2,7 +2,7 @@ AUREL — BASELINES & ROLLBACK
 ============================
 Purpose : Known-good looks that must stay reachable. Rollback never depends on
           memory. Keep these until the user asks to retire them.
-Updated : 2026-12-01 (Build 65)
+Updated : 2026-12-02 (Build 75)
 See     : standing-constraints.txt, ../../reference/dev-knobs.txt
 
 ?reward=slot   — the original slot machine + jackpot + coin re-spins (pre-B65
@@ -11,7 +11,10 @@ See     : standing-constraints.txt, ../../reference/dev-knobs.txt
 ?hero=classic  — the original Royal Cobalt hero (pre-Build-64 default).
 ?hero=ice      — Ice Scout palette exploration.
 ?hero=d        — the 48px "model D" hero exploration.
-?ui=classic    — pre-v44 interface (before the unified HUD/menu styling).
+?ui=classic    — pre-v44 interface (before the unified HUD/menu styling). Since
+                 B75 this also preserves the SEGMENTED HP bar + inline PWR/HEAT
+                 strip (the v44 default is the 4-column numeric-HP HUD).
+                 Re-verified on B75: segments visible, numeric hidden.
 
 WORKING BASE FILE
 -----------------

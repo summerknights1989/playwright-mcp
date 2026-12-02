@@ -56,12 +56,9 @@ VERIFIED
   numeric hidden, 739px strip) — shot b75-hud-legacy.png.
 - Proofs: aurel/shots/b75-*.png (9: hud-desk/critical/port/land/legacy,
   help-port/land, menu, infected-vfx).
-- HARNESS GOTCHAS (new): the touch fullscreen gate AUTO-PAUSES the first touch
-  transition — after toggling touch-device, re-assert setMode('playing') AND
-  unhide #hud/#touchControls, or measure after navigator.standalone=true
-  (evaluateOnNewDocument) so the gate never fires. Hidden desktop Fire button
-  rect is 0,0 — guard width===0 before overlap math; use 2D overlap (portrait
-  stacks HUD ABOVE fire).
+- Harness gotchas hit this pass (touch-gate auto-pause, hidden-rect 0,0 overlap
+  false-negatives) are now recorded permanently in lessons/dead-ends.txt
+  (GAME-STATE / HARNESS TRAPS) — read that before writing new probes.
 
 PRIOR PASSES (condensed; full detail in GAME_SPEC.md + build-log.txt)
 --------------------------------------------------------------------
