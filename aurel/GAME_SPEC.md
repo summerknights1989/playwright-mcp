@@ -3,12 +3,58 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 53 — "CEILING GOO" (goo family behavior + T4/T5 remodel on top of Build 52 "GOO LADDER")
+- **Current build:** 54 — "VOLUMETRIC GOO" (depth + complexity revamp of the goo family, matched to the
+  hull scenery's art style, on top of Build 53 "CEILING GOO")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V16.6 (`HEII_V18.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
 
-## Build 53 — ceiling goo + liquid T4/T5 (this pass)
+## Build 54 — volumetric goo, matched to the scenery (this pass)
+
+Direction (user): *"a complete revamp again on the scary alien slimes. Models with depth, complexity
+that is matching with the levels scenery artstyle."*
+
+### Baseline recorded before the redesign (HEII rule)
+Captured real gameplay frames of the Build 53 goo **before** any edit, at gameplay scale, via the
+standing headless-Chromium path (`aurel/tools/shot-game.mjs`): `.scratch/before-family.png`,
+`.scratch/before-boss.png`, plus `.scratch/scenery.png` as the style target. Diagnosis from those
+frames: the goo was **flat** next to the hull — T5 read as a spiky star (not liquid), eyes were white
+stickers, the maw a flat tooth strip, and bodies had none of the scenery's depth language. The Build 53
+look stays reachable at its pinned commit (`3a28c30`) download; replaced render paths were retired in
+this same pass (no dead old renderer kept behind a knob).
+
+### The scenery's depth language (extracted from `70-world.js` drawBackground)
+Every hull form reads as depth because it pairs a **dark recess + a lit bevel**, adds **screws/rivets**,
+is lit from the **top-left ceiling fixtures** with **cyan glints**, uses **vertical gradients** and
+**ambient occlusion**. The goo now speaks the same language.
+
+### What changed (visual only — all hitboxes, sizes, behaviors, tuned numbers preserved)
+- **New shared material system** in `85-eldritch-render.js`: `gooRamp()` derives an occlusion→deep→mid→
+  skin→lit ramp plus a cyan rim, specular, pore and glow tone from each species' `body`/`ichor`.
+  `gooVolume()` shades any outline as a lit 3D glob — layered insets biased toward the top-left light,
+  a cyan environment rim on the upper-left silhouette, and a soft wet sheen with one bright glint.
+- **Beveled detail** to match the hull: `gooPores()` (recess + lit lip, the goo's "screws"),
+  `gooFolds()` (flowing dark-recess + lit-bevel currents), `gooAO()` (contact shadow), and a subsurface
+  `lightSprite()` ichor glow welling through the mass.
+- **Embedded eyes** — `gooEye()` replaces `eldEye()` inside the five goo renderers only: a recessed
+  socket, shaded eyeball (lit top / shadowed base), iris, pupil and cyan glint, so eyes read as organs
+  set into the goo, not stickers. Non-goo mobs keep `eldEye()`.
+- **Recessed maw** — `gooMaw()` gains a dark throat + deep gullet, a lit gum ridge, beveled fangs with
+  shaded roots, and an inner glow when it opens.
+- **Rounded liquid T4/T5** — `gooBlob()` now uses angle-based broad lobes (20 / 24 samples, amp .08 /
+  .07) instead of per-vertex spikes, so both read as thick rounded Muk-like globs with real volume.
+  T5 keeps ten scattered embedded eyes, no headpiece, 2× size; internal currents are recess+bevel folds.
+- **Volumetric hang + drips** — `gooHang()` is a rounded sac shaded by `gooVolume()`; `gooDrips()` and
+  hang drips get a lit left edge, shaded right edge and a specular bead. T2 fever-spines and the T4
+  spine-crown get lit/shaded faces; T3 brood sacs get socket + highlight.
+
+### Verification (agent self-verification, real frames at gameplay scale)
+Captured and **read back** after frames: `.scratch/final-family.png` (T1–T4 ladder), `after2-boss.png`
+(T5), `final-hang.png` (T2/T3 hanging). Confirmed: rounded volumetric bodies with light-direction
+shading + cyan rim, embedded eyes, recessed fanged maws, beveled pores/folds, subsurface glow — the goo
+now matches the hull's depth and detail. Escalation T1→T5 preserved. Proof shots saved to `aurel/shots/`.
+
+## Build 53 — ceiling goo + liquid T4/T5
 
 Direction (user): *alien jumps need dynamic animated undersides, rounded bottoms when jumping; remove
 CHOIR OF ONE; rework T4/T5 — big, so more animated angles and curves, a glob of liquid like Muk; remove
@@ -151,7 +197,8 @@ and every attack telegraphs.
 ### Verification
 - `node tools/smoke.mjs` — runs the full IIFE in a recording DOM/Audio stub; asserts load, 15 species,
   geometry/HP preserved, per-species spawn→attack→render→death, telegraph floors, and that every eldritch
-  SFX voice synthesizes audio nodes. `--classic` runs the baseline path.
+  SFX voice synthesizes audio nodes. `--classic` runs the baseline path. Build 54: **98/98 eld + 80/80
+  classic ALL GREEN** (visual-only revamp; no behavior/geometry change, so the baseline counts hold).
 - Live preview: `node tools/serve.mjs` (port 8080).
 - Visual verification: `node tools/shot.mjs` / `shot-game.mjs` render real headless-Chromium frames
   (isolated install in `/.scratch`; see `tools/SCREENSHOTS.md`). Visual/animation changes are
@@ -160,6 +207,8 @@ and every attack telegraphs.
   remain user-verified.
 
 ### Feature truth
-- Build 53 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
-  Active eld roster = 14 (CHOIR OF ONE retired); goo family T1–T5 with ceiling hang/drop/reclimb.
+- Build 54 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
+  Active eld roster = 14 (CHOIR OF ONE retired); goo family T1–T5 with ceiling hang/drop/reclimb, now
+  volumetric (depth shading, cyan rim, embedded eyes, recessed maws, beveled pores/folds, subsurface glow).
 - Baseline Build 50 mobs: **reachable** via `?mobs=classic` (15 species incl. the ceiling slime).
+- Build 53 goo look: **reachable** at its pinned commit `3a28c30` download (baseline preserved per HEII).

@@ -18,7 +18,7 @@
       const L1 = 154;
       const L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 53;
+      const BUILD = 54;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;

@@ -90,116 +90,195 @@
           if (e.openT > 0) rect(-3, -20 + cy, 6, 2, d.glow);
         });
       }
-      // ---------- Build 52 GOO family: thick, liquid, dynamic Muk-style sludge. One shared mass
-      // renderer (undulating lumpy mound + wet sheen + drips) so all five read as the same organism
-      // growing tier by tier; each adds its own motif (face / fever-spines / brood / spine-crown / heads).
-      function gooMass(p, w, h, o = {}) {
-        const { t, seed, d } = p, b = d.body;
-        const tall = o.tall || 1, bumps = o.bumps || 4, H = h * tall;
-        if (o.air) {
-          // Airborne (jump / drop / climb): no flat puddle — a rounded sagging underside with
-          // animated liquid droops that stretch and bead as the mass moves.
-          const rise = clamp(-(o.vy || 0) / 500, -.25, .3);
-          pixelEllipse(0, -H * .16, w * .5, H * (.18 + rise * .06), b[0], 1);
-          pixelEllipse(0, -H * .18, w * .42, H * .14, b[1], 1);
-          for (let i = 0; i < 3; i++) {
-            const fx = (i - 1) * w * .26, ph = seed + i * 2.3;
-            const droop = 2 + (Math.sin(t * 2.4 + ph) * .5 + .5) * H * .14;
-            pixelEllipse(fx, -H * .08 + droop * .35, w * .07, droop * .5 + 1, b[0], 1);
-            rect(fx, -H * .04 + droop * .8, 1, 2, b[2]);
-          }
-        } else {
-          // spreading puddle at the base
-          pixelEllipse(0, -1, w * .68, 2.5, b[0], 1);
-          pixelEllipse(0, -2, w * .5, 2, b[1], 1);
-        }
-        // main mound, dark outline
-        pixelEllipse(0, -H * .42, w * .56, H * .46, b[0], 1);
-        // undulating lumpy top (dark) — the dynamic silhouette
-        for (let i = 0; i < bumps; i++) {
-          const fx = (i / (bumps - 1) - .5) * w * .7, ph = seed * .7 + i * 2.1;
-          const rise = Math.sin(t * 1.7 + ph) * H * .07;
-          pixelEllipse(fx, -H * .72 - rise, w * (.16 + .03 * Math.sin(t * 1.2 + ph)), H * (.16 + .05 * Math.sin(t * 2.1 + ph)) + rise * .5, b[0], 1);
-        }
-        // mid body + mid bumps
-        pixelEllipse(0, -H * .44, w * .50, H * .40, b[1], 1);
-        for (let i = 0; i < bumps; i++) {
-          const fx = (i / (bumps - 1) - .5) * w * .66, ph = seed * .7 + i * 2.1;
-          const rise = Math.sin(t * 1.7 + ph) * H * .07;
-          pixelEllipse(fx, -H * .70 - rise, w * .13, H * .13 + rise * .4, b[1], 1);
-        }
-        // light upper body (rim light) + wet sheen
-        pixelEllipse(-w * .06, -H * .52, w * .38, H * .26, b[2], 1);
-        const shx = -w * .2 + Math.sin(t * 1.6 + seed) * w * .03;
-        pixelEllipse(shx, -H * .6, w * .12, H * .09, b[3], 1);
-        pixelEllipse(shx - w * .03, -H * .63, w * .05, H * .035, '#e8d4ff', 1);
+      // ---------- Build 54 GOO family: volumetric alien sludge matched to the hull's art style.
+      // The scenery reads as depth because every form has a dark recess + a lit bevel, screws/rivets,
+      // a top-left light from the ceiling fixtures, cyan light glints and ambient occlusion. The goo
+      // now uses the same language: a light-direction shaded volume (occlusion -> deep -> mid -> skin
+      // -> lit, biased toward the light), a cyan environment rim, beveled pores and creases, subsurface
+      // ichor glow, embedded eyes and a recessed maw. One organism growing tier by tier.
+      const glp = (a, b, k) => a + (b - a) * k;
+      function gooRamp(d) {
+        const b = d.body;
+        return {
+          occl: tintMix(b[0], '#05030a', .62), deep: b[0], mid: b[1], skin: b[2], lit: b[3],
+          rim: tintMix(b[3], '#bfe3ee', .55), spec: tintMix('#eaf7fb', b[3], .16),
+          glow: d.ichor, pore: tintMix(b[0], '#05030a', .34), poreLit: tintMix(b[2], '#bfe3ee', .3)
+        };
       }
+      // Layered-inset volume: each lighter layer is a smaller copy of the outline biased toward the
+      // top-left light, so the mass reads as a lit 3D glob rather than a flat shape.
+      function gooVolume(pts, R, w, h, cx, cy) {
+        const inset = (s, ox, oy) => pts.map(([x, y]) => [cx + ox + (x - cx) * s, cy + oy + (y - cy) * s]);
+        fillPoly(pts, R.occl);
+        fillPoly(inset(.94, w * .015, h * .03), R.deep);
+        fillPoly(inset(.83, w * .005, h * .012), R.mid);
+        fillPoly(inset(.66, -w * .07, -h * .09), R.skin);
+        fillPoly(inset(.46, -w * .12, -h * .16), R.lit);
+        // cyan environment rim along the upper-left silhouette (light from the ceiling fixtures)
+        for (let i = 0; i < pts.length; i++) {
+          const [x, y] = pts[i], [nx, ny] = pts[(i + 1) % pts.length];
+          const mx = (x + nx) / 2, my = (y + ny) / 2;
+          if (my < cy - h * .06) {
+            const left = mx < cx;
+            pixelLine(glp(x, cx, .06), glp(y, cy, .06), glp(nx, cx, .06), glp(ny, cy, .06), left ? R.rim : R.skin, 1);
+          }
+        }
+        // wet sheen: a broad soft highlight on the lit shoulder with one small bright glint
+        const sx = cx - w * .19, sy = cy - h * .22;
+        pixelEllipse(sx, sy, Math.max(1, w * .1), Math.max(1, h * .07), tintMix(R.skin, R.spec, .45), 1);
+        pixelEllipse(sx - w * .02, sy - h * .02, Math.max(1, w * .05), Math.max(1, h * .035), R.spec, 1);
+        rect(sx - w * .03, sy - h * .03, 1, 1, '#f4fbfd');
+      }
+      function gooAO(w, y = 0) {
+        g.save(); g.globalAlpha = .5; pixelEllipse(0, y, w * .62, 2.4, '#05030a', 1); g.restore();
+        g.save(); g.globalAlpha = .28; pixelEllipse(0, y - 1, w * .44, 1.6, '#0a0714', 1); g.restore();
+      }
+      // Beveled pores (the goo's answer to the hull's screws): a recess with a lit lower-right lip.
+      function gooPores(p, w, h, R, n) {
+        const { seed } = p;
+        for (let i = 0; i < n; i++) {
+          const a = seed * 1.3 + i * 2.399;
+          const px = Math.cos(a) * w * .3 * ((i % 3) / 2 + .3);
+          const py = -h * .5 + Math.sin(a * 1.7) * h * .26;
+          rect(px, py, 2, 2, R.pore); rect(px + 1, py + 1, 1, 1, R.poreLit);
+        }
+      }
+      // Creases / folds: a dark recess line with a lit bevel beside it, like the hull panel seams.
+      function gooFolds(p, w, h, R, n) {
+        const { t, seed } = p;
+        const ah = Math.abs(h), sgn = h < 0 ? -1 : 1;
+        for (let i = 0; i < n; i++) {
+          const fx = (i / Math.max(1, n - 1) - .5) * w * .46;
+          const ph = seed + i * 2.1, drift = Math.sin(t * .5 + ph) * w * .03;
+          const y0 = sgn * ah * .28, y1 = sgn * ah * .66;
+          const bx = fx + drift, mx = fx + Math.sin(t * .7 + ph) * w * .06;
+          // a flowing current: dark recess + lit bevel, bowed so folds don't cross into a web
+          pixelLine(fx, y0, mx, (y0 + y1) / 2, R.pore, 1);
+          pixelLine(mx, (y0 + y1) / 2, bx, y1, R.pore, 1);
+          pixelLine(fx + 1, y0, mx + 1, (y0 + y1) / 2, R.skin, 1);
+          pixelLine(mx + 1, (y0 + y1) / 2, bx + 1, y1, R.skin, 1);
+        }
+      }
+      // Embedded eye: a recessed socket, a shaded eyeball (lit top, shadowed base), iris, pupil and a
+      // cyan glint — so eyes read as organs set into the goo, not stickers on it.
+      function gooEye(x, y, r, iris, blink, look) {
+        const ry = Math.max(1, Math.round(r * (1 - blink)));
+        pixelEllipse(x, y + 1, r + 1, ry + 1, '#0a0414', 1);            // socket recess
+        pixelEllipse(x, y, r, ry, tintMix(iris, '#1a0b2e', .5), 1);     // shaded ball base
+        pixelEllipse(x, y - ry * .3, r * .85, ry * .7, iris, 1);        // lit upper ball
+        if (blink < .6) {
+          rect(x - 1 + (look || 0), y - 1, 2, 2, '#0a0414');            // pupil
+          rect(x - 1 + (look || 0), y - 2, 1, 1, '#f4fbfd');            // cyan glint
+        }
+        rect(x - r, y - ry, Math.max(1, r * 2), 1, tintMix(iris, '#bfe3ee', .4)); // lit lid rim
+      }
+      // Volumetric mound (T1–T3 grounded): spreading base, rounded bulging body, slow wavy top.
+      function gooMass(p, w, h, o = {}) {
+        const { t, seed, d } = p, R = gooRamp(d);
+        const tall = o.tall || 1, bumps = o.bumps || 5, H = h * tall;
+        const N = Math.max(6, bumps + 2), top = [];
+        for (let i = 0; i <= N; i++) {
+          const fx = glp(w * .46, -w * .46, i / N);
+          const lobe = Math.sin(t * 1.4 + seed + i * 1.3) * .06 + Math.sin(t * .9 + seed + i * 2.7) * .04;
+          top.push([fx, -H * (.82 + lobe)]);
+        }
+        let pts;
+        if (o.air) {
+          const droop = 2 + (Math.sin(t * 2.2 + seed) * .5 + .5) * H * .12;
+          pts = [[w * .42, droop * .4], [w * .2, droop], [0, droop * 1.2], [-w * .2, droop], [-w * .42, droop * .4],
+            [-w * .52, -H * .4], [-w * .5, -H * .6], ...top.slice().reverse(), [w * .5, -H * .6], [w * .52, -H * .4]];
+        } else {
+          gooAO(w);
+          pts = [[-w * .6, 0], [w * .6, 0], [w * .54, -H * .3], [w * .5, -H * .55], ...top, [-w * .5, -H * .55], [-w * .54, -H * .3]];
+        }
+        gooVolume(pts, R, w, H, 0, -H * .5);
+        gooFolds(p, w, H, R, 3); gooPores(p, w, H, R, 5);
+        // subsurface ichor glow welling up through the mass
+        g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .12;
+        g.drawImage(lightSprite(R.glow), -w * .35, -H * .8, w * .7, H * .7); g.restore(); g.imageSmoothingEnabled = false;
+      }
+      // Thick drips with a lit left edge, a shaded right edge and a specular bead at the tip.
       function gooDrips(p, w, h, n) {
-        const { t, seed, d } = p, b = d.body;
+        const { t, seed, d } = p, R = gooRamp(d);
         for (let i = 0; i < n; i++) {
           const fx = (i / Math.max(1, n - 1) - .5) * w * .8, ph = seed + i * 2.7;
-          const len = 2 + (Math.sin(t * 1.4 + ph) * .5 + .5) * h * .2;
-          const y0 = -h * .22;
-          rect(fx, y0, 1, len, b[1]); rect(fx, y0 + len, 1, 1, b[2]);
-          if (Math.sin(t * 1.1 + ph) > .82) rect(fx, y0 + len + 2, 1, 1, b[1]);
+          const len = 3 + (Math.sin(t * 1.4 + ph) * .5 + .5) * h * .24;
+          const y0 = -h * .2, thick = i % 2 ? 2 : 1;
+          rect(fx, y0, thick, len, R.mid);
+          rect(fx, y0, 1, len, R.skin);                 // lit left edge
+          rect(fx + thick - 1, y0, 1, len, R.deep);     // shaded right edge
+          pixelEllipse(fx + thick * .5 - .5, y0 + len, thick, thick + 1, R.mid, 1); // bead
+          rect(fx, y0 + len - 1, 1, 1, R.spec);         // bead glint
+          if (Math.sin(t * 1.1 + ph) > .84) { rect(fx, y0 + len + 3, 1, 2, R.mid); rect(fx, y0 + len + 3, 1, 1, R.skin); }
         }
       }
+      // Recessed maw: dark throat, a lit gum ridge, beveled teeth and an inner glow when it opens.
       function gooMaw(x, y, w, open, teeth, glow) {
-        const mh = 3 + open * 5;
-        pixelEllipse(x, y, w, mh, '#0a0414', 1);
-        pixelEllipse(x, y + 1, Math.max(1, w - 1), Math.max(1, mh - 1), '#1a0b2e', 1);
-        if (open > .1) rect(x - w * .5, y, w, 1 + open * 2, glow);
+        const mh = 3 + open * 6;
+        pixelEllipse(x, y, w + 1, mh + 1, '#0a0414', 1);             // socket recess
+        pixelEllipse(x, y, w, mh, '#160a26', 1);                     // throat
+        pixelEllipse(x, y + mh * .3, w * .8, mh * .6, '#0a0414', 1); // deep gullet
+        if (open > .1) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5;
+          pixelEllipse(x, y + 1, w * .6, mh * .5, glow, 1); g.restore(); }
+        pixelEllipse(x, y - mh, w, 1.4, tintMix(glow, '#bfe3ee', .3), 1); // lit upper gum ridge
         if (teeth) for (let i = 0; i < teeth; i++) {
           const tx = x - w + 1 + i * (w * 2 - 2) / Math.max(1, teeth - 1);
-          rect(tx, y - mh + 1, 1, 2, '#e8d4ff'); rect(tx, y + mh - 2, 1, 2, '#e8d4ff');
+          const th = 2 + (i % 2);
+          rect(tx, y - mh + 1, 1, th, '#e8d4ff'); rect(tx, y - mh + 1 + th, 1, 1, '#9a7ac0'); // upper fang + root
+          rect(tx, y + mh - th, 1, th, '#d8c4f0'); rect(tx, y + mh - 1, 1, 1, '#9a7ac0');      // lower fang + root
         }
       }
       // Hanging goo (T2–T4 ceiling spawns): anchored at the ceiling, bulging downward, slow liquid
       // droops that stretch and bead. A drop windup stretches the whole mass toward the floor.
       // Returns the animated hang height so callers can place eyes / maw / motifs on the lower body.
       function gooHang(p, w, h, o = {}) {
-        const { t, seed, d } = p, b = d.body, e = p.e;
+        const { t, seed, d } = p, R = gooRamp(d), e = p.e;
         const dropWind = e.intent === 'drop' ? p.wind : 0;
         const H = h * (1 + dropWind * .35 + Math.sin(t * 1.3 + seed) * .04);
-        rect(-w * .5, -2, w, 2, b[0]);
-        fillPoly([[-w * .3, -1], [w * .3, -1], [w * .52, H * .4], [w * .4, H * .72], [0, H * .86], [-w * .4, H * .72], [-w * .52, H * .4]], b[0]);
-        fillPoly([[-w * .24, 0], [w * .24, 0], [w * .44, H * .4], [w * .32, H * .68], [0, H * .8], [-w * .32, H * .68], [-w * .44, H * .4]], b[1]);
-        pixelEllipse(-w * .08, H * .42, w * .3, H * .22, b[2], 1);
-        pixelEllipse(-w * .14 + Math.sin(t * 1.5 + seed) * w * .03, H * .34, w * .1, H * .07, b[3], 1);
+        // anchored neck at the ceiling, bulging into a heavy rounded sac below
+        const wob = Math.sin(t * 1.2 + seed) * w * .03;
+        const pts = [[-w * .3, -2], [w * .3, -2], [w * .5 + wob, H * .38], [w * .42, H * .68], [w * .18, H * .88],
+          [0, H * .94], [-w * .18, H * .88], [-w * .42, H * .68], [-w * .5 + wob, H * .38]];
+        rect(-w * .5, -3, w, 3, R.occl);
+        gooVolume(pts, R, w, H, 0, H * .45);
+        gooFolds(p, w, -H, R, 2); gooPores(p, w, -H, R, 4);
+        g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .12;
+        g.drawImage(lightSprite(R.glow), -w * .35, H * .1, w * .7, H * .7); g.restore(); g.imageSmoothingEnabled = false;
         const n = o.drips || 3;
         for (let i = 0; i < n; i++) {
           const fx = (i / Math.max(1, n - 1) - .5) * w * .6, ph = seed + i * 2.1;
           const len = 3 + (Math.sin(t * 1.6 + ph) * .5 + .5) * H * .3 + dropWind * 6;
-          const y0 = H * .78;
-          rect(fx, y0, 1, len, b[1]); rect(fx, y0 + len, 1, 2, b[2]);
-          if (Math.sin(t * .9 + ph) > .86) rect(fx, y0 + len + 3, 1, 1, b[1]);
+          const y0 = H * .82, thick = i % 2 ? 2 : 1;
+          rect(fx, y0, thick, len, R.mid); rect(fx, y0, 1, len, R.skin); rect(fx + thick - 1, y0, 1, len, R.deep);
+          pixelEllipse(fx + thick * .5 - .5, y0 + len, thick, thick + 1, R.mid, 1); rect(fx, y0 + len - 1, 1, 1, R.spec);
+          if (Math.sin(t * .9 + ph) > .86) rect(fx, y0 + len + 3, 1, 2, R.mid);
         }
         return H;
       }
       // Big-tier goo (T4 / T5): a continuously morphing liquid outline — many animated angles and
       // curves, a true glob of Muk. Layered dark/mid/light polygons + thick pseudopod arms.
+      // Big-tier glob (T4 / T5): a rounded, continuously morphing liquid mass — broad slow lobes
+      // (angle-based, not per-vertex spikes) so it reads as thick Muk-like sludge with real volume.
       function gooBlob(p, w, h, o = {}) {
-        const { t, seed, d } = p, b = d.body;
-        const n = o.n || 14, amp = o.amp || .12, H = h * (o.tall || 1);
+        const { t, seed, d } = p, R = gooRamp(d);
+        const n = o.n || 20, amp = o.amp || .08, H = h * (o.tall || 1);
         const cy = -H * .5, rx = w * .5, ry = H * .5;
-        const pts = (scale, ox, oy) => {
-          const arr = [];
-          for (let i = 0; i < n; i++) {
-            const a = i / n * Math.PI * 2;
-            const m = 1 + amp * Math.sin(t * 1.9 + i * 2.4 + seed) + amp * .6 * Math.sin(t * 1.1 + i * 1.1 + seed * 1.7);
-            arr.push([ox + Math.cos(a) * rx * m * scale, cy + oy + Math.sin(a) * ry * m * scale]);
-          }
-          return arr;
-        };
+        const pts = [];
+        for (let i = 0; i < n; i++) {
+          const a = i / n * Math.PI * 2;
+          const m = 1 + amp * Math.sin(t * 1.3 + a * 3 + seed) + amp * .5 * Math.sin(t * .8 + a * 5 + seed * 1.7);
+          pts.push([Math.cos(a) * rx * m, cy + Math.sin(a) * ry * m]);
+        }
         if (o.arms) for (let i = 0; i < o.arms; i++) {
           const side = i % 2 ? 1 : -1, ph = seed + i * 1.9, ext = Math.sin(t * .8 + ph) * .5 + .5;
-          tentacle(side * w * .42, -H * .4, w * (.18 + .14 * ext), side > 0 ? -.15 + Math.sin(t * .6 + ph) * .2 : Math.PI + .15 + Math.sin(t * .6 + ph) * .2, 5, t * 1.2 + i, 3, [b[0], b[1], b[2]], d.glow);
+          const ax = side * w * .42, ay = -H * .4, len = w * (.18 + .14 * ext);
+          const ang = side > 0 ? -.15 + Math.sin(t * .6 + ph) * .2 : Math.PI + .15 + Math.sin(t * .6 + ph) * .2;
+          tentacle(ax, ay, len, ang, 6, t * 1.2 + i, 3, [R.deep, R.mid, R.skin], R.rim);
         }
-        fillPoly(pts(1, 0, 0), b[0]);
-        fillPoly(pts(.88, 0, -H * .02), b[1]);
-        fillPoly(pts(.66, -w * .06, -H * .08), b[2]);
-        pixelEllipse(-w * .16 + Math.sin(t * 1.4 + seed) * w * .04, -H * .62, w * .12, H * .08, b[3], 1);
-        pixelEllipse(-w * .19, -H * .66, w * .05, H * .03, '#e8d4ff', 1);
+        gooVolume(pts, R, w, H, 0, cy);
+        gooFolds(p, w, H, R, 4); gooPores(p, w, H, R, 8);
+        g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .14;
+        g.drawImage(lightSprite(R.glow), -w * .4, -H * .85, w * .8, H * .8); g.restore(); g.imageSmoothingEnabled = false;
         return H;
       }
       // 2 — GRAVE MILK (T1): a small wrong puddle, two droopy sunken eyes and a simple maw.
@@ -212,9 +291,9 @@
           gooMass(p, w, h, { bumps: 3, tall: .9, air: p.air, vy: e.vy });
           gooDrips(p, w, h, p.air ? 3 : 2);
           const fx = Math.sin(t * .8 + seed) * 1.5;
-          eldEye(-4 + fx, -h * .5, 2, d.eye, blinkOf(e, t, seed), 0);
-          eldEye(4 + fx, -h * .5, 2, d.eye, blinkOf(e, t, seed + 1), 0);
-          gooMaw(fx, -h * .28, 4, e.intent === 'spit' ? wind : .15, 0, d.glow);
+          gooEye(-4 + fx, -h * .52, 2.2, d.eye, blinkOf(e, t, seed), 0);
+          gooEye(4 + fx, -h * .52, 2.2, d.eye, blinkOf(e, t, seed + 1), 0);
+          gooMaw(fx, -h * .26, 4, e.intent === 'spit' ? wind : .15, 3, d.glow);
           if (e.intent === 'spit') rect(-1, -h - 1, 3, 2, d.glow);
         });
       }
@@ -319,12 +398,12 @@
         const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
         const squish = clamp(e.squash || 0, 0, 1) + (e.intent === 'contraction' ? wind * .35 : 0);
         const w = sp.w * (1 + squish * .3) * (p.air ? .92 : 1), h = sp.h * (1 - squish * .28);
-        const brood = (sx, sy) => { pixelEllipse(sx, sy, 5, 6, b[1], 1); pixelEllipse(sx, sy, 3, 4, b[0], 1); rect(sx - 1, sy - 1, 1, 1, d.eye); rect(sx + 1, sy - 1, 1, 1, d.eye); };
+        const brood = (sx, sy) => { pixelEllipse(sx, sy + 1, 6, 7, tintMix(b[0], '#05030a', .5), 1); pixelEllipse(sx, sy, 5, 6, b[1], 1); pixelEllipse(sx - 1, sy - 1, 3, 4, b[2], 1); pixelEllipse(sx, sy + 1, 2.5, 3, b[0], 1); rect(sx - 1, sy - 1, 1, 1, d.eye); rect(sx + 1, sy - 1, 1, 1, d.eye); rect(sx - 1, sy - 2, 1, 1, '#f4fbfd'); };
         if (e.hanging) {
           artFrame(p, p.top, () => {
             const H = gooHang(p, w, h, { drips: 4 });
             for (let i = 0; i < 3; i++) brood(Math.sin(t * .5 + i * 2.2 + seed) * w * .24, H * (.36 + i * .14));
-            for (const [ex, ey] of [[-w * .3, H * .5], [w * .28, H * .55], [0, H * .68]]) eldEye(ex, ey, 2, d.eye, blinkOf(e, t, seed + ex), 0);
+            for (const [ex, ey] of [[-w * .3, H * .5], [w * .28, H * .55], [0, H * .68]]) gooEye(ex, ey, 2.2, d.eye, blinkOf(e, t, seed + ex), 0);
             gooMaw(0, H * .74, 7, e.intent === 'drop' ? wind : .25, 5, d.glow);
           });
           return;
@@ -333,7 +412,7 @@
           gooMass(p, w, h, { bumps: 5, tall: 1, air: p.air, vy: e.vy });
           gooDrips(p, w, h, p.air ? 5 : 4);
           for (let i = 0; i < 3; i++) brood(Math.sin(t * .5 + i * 2.2 + seed) * w * .28, -h * (.4 + i * .12));
-          for (const [ex, ey] of [[-w * .4, -h * .6], [w * .35, -h * .65], [w * .1, -h * .75], [-w * .15, -h * .3]]) eldEye(ex, ey, 2, d.eye, blinkOf(e, t, seed + ex), 0);
+          for (const [ex, ey] of [[-w * .4, -h * .6], [w * .35, -h * .65], [w * .1, -h * .75], [-w * .15, -h * .3]]) gooEye(ex, ey, 2.2, d.eye, blinkOf(e, t, seed + ex), 0);
           gooMaw(0, -h * .25, 7, e.intent === 'spit' ? wind : .25, 5, d.glow);
           if (e.intent === 'contraction') glyphRing(0, -h * .5, w * .55 + 4, 10, t * 2, d.glow, .3 + wind * .4);
         });
@@ -371,15 +450,17 @@
         const spines = (baseY, dir, bristle) => {
           for (let i = 0; i < 5; i++) {
             const fx = (i / 4 - .5) * w * .6, ph = seed + i * 1.7, len = 5 + bristle + Math.sin(t * 3 + ph);
-            pixelLine(fx, baseY, fx + Math.sin(t * 2 + ph) * 1.5, baseY + dir * len, b[3], 1);
-            rect(fx, baseY + dir * len, 1, 1, d.glow);
+            const tipX = fx + Math.sin(t * 2 + ph) * 1.5, tipY = baseY + dir * len;
+            pixelLine(fx, baseY, tipX, tipY, b[2], 1);            // spine body
+            pixelLine(fx - 1, baseY, tipX - 1, tipY, b[3], 1);    // lit edge
+            rect(tipX, tipY, 1, 1, d.glow); rect(tipX - 1, tipY, 1, 1, tintMix(d.glow, '#bfe3ee', .4));
           }
         };
         if (e.hanging) {
           artFrame(p, p.top, () => {
             const H = gooHang(p, w, h, { drips: 3 });
             spines(H * .72, 1, e.intent === 'drop' ? wind * 3 : 0);
-            for (let i = 0; i < 3; i++) eldEye(-5 + i * 5, H * .52 + (i === 1 ? 3 : 0), 1.8, d.eye, blinkOf(e, t, seed + i), 0);
+            for (let i = 0; i < 3; i++) gooEye(-5 + i * 5, H * .52 + (i === 1 ? 3 : 0), 2, d.eye, blinkOf(e, t, seed + i), 0);
             gooMaw(0, H * .7, 5, e.intent === 'drop' ? wind : .2, 3, d.glow);
           });
           return;
@@ -388,7 +469,7 @@
           gooMass(p, w, h, { bumps: 4, tall: 1.15, air: p.air, vy: e.vy });
           gooDrips(p, w, h, p.air ? 4 : 3);
           spines(-h * .8, -1, e.intent === 'pounce' ? wind * 3 : 0);
-          for (let i = 0; i < 3; i++) eldEye(-5 + i * 5, -h * .55 + (i === 1 ? -2 : 0), 1.8, d.eye, blinkOf(e, t, seed + i), 0);
+          for (let i = 0; i < 3; i++) gooEye(-5 + i * 5, -h * .55 + (i === 1 ? -2 : 0), 2, d.eye, blinkOf(e, t, seed + i), 0);
           gooMaw(0, -h * .3, 5, e.intent === 'pounce' ? wind : .2, 3, d.glow);
           pixelLine(-w * .3, -h * .4, w * .2, -h * .6, d.ichor, 1);
         });
@@ -427,24 +508,26 @@
             const ride = Math.sin(t * 1.9 + i * 2.4 + seed) * h * .06;
             const len = (i % 2 ? 12 : 16) + bristle + Math.sin(t * 1.5 + ph) * 1.5;
             const tx = fx + Math.sin(t * 1.2 + ph) * 1.5, by = baseY + dir * ride;
-            fillPoly([[fx - 2, by], [tx, by + dir * len], [fx + 2, by]], b[3]);
-            rect(tx - 1, by + dir * len, 2, 2, d.glow);
+            fillPoly([[fx - 2, by], [tx, by + dir * len], [fx + 2, by]], b[2]);
+            fillPoly([[fx - 2, by], [tx, by + dir * len], [fx - .5, by]], b[3]);   // lit left face
+            pixelLine(fx + 2, by, tx, by + dir * len, b[1], 1);                    // shaded right edge
+            rect(tx - 1, by + dir * len, 2, 2, d.glow); rect(tx - 1, by + dir * len, 1, 1, tintMix(d.glow, '#bfe3ee', .4));
           }
         };
         if (e.hanging) {
           artFrame(p, p.top, () => {
             const H = gooHang(p, w, h, { drips: 5 });
             crown(H * .7, 1, e.intent === 'drop' ? wind * 3 : 0);
-            for (let i = 0; i < 5; i++) eldEye(-w * .28 + i * w * .14, H * .5 + (i % 2 ? 4 : 0), 2, d.eye, blinkOf(e, t, seed + i), 0);
+            for (let i = 0; i < 5; i++) gooEye(-w * .28 + i * w * .14, H * .5 + (i % 2 ? 4 : 0), 2.3, d.eye, blinkOf(e, t, seed + i), 0);
             gooMaw(0, H * .72, 8, e.intent === 'drop' ? wind : .3, 6, d.glow);
           });
           return;
         }
         artFrame(p, feet, () => {
-          gooBlob(p, w, h, { n: 14, amp: .13, arms: 2 });
+          gooBlob(p, w, h, { n: 20, amp: .08, arms: 2 });
           gooDrips(p, w, h, p.air ? 6 : 5);
           crown(-h * .78, -1, (e.intent === 'pounce' || e.intent === 'reclimb') ? wind * 3 : 0);
-          for (let i = 0; i < 5; i++) eldEye(-w * .3 + i * w * .15, -h * .55 + (i % 2 ? -3 : 0), 2, d.eye, blinkOf(e, t, seed + i), 0);
+          for (let i = 0; i < 5; i++) gooEye(-w * .3 + i * w * .15, -h * .55 + (i % 2 ? -3 : 0), 2.3, d.eye, blinkOf(e, t, seed + i), 0);
           gooMaw(0, -h * .28, 8, (e.intent === 'pounce' || e.intent === 'reclimb') ? wind : .3, 6, d.glow);
           if (e.intent === 'reclimb') glyphRing(0, -h * .5, w * .55 + 4, 10, t * 2, d.glow, .3 + wind * .4);
         });
@@ -483,21 +566,24 @@
         const squish = clamp(e.squash || 0, 0, 1);
         const w = sp.w * (1 + squish * .1) * (p.air ? .94 : 1), h = sp.h * (1 - squish * .12);
         artFrame(p, feet, () => {
-          gooBlob(p, w, h, { n: 18, amp: .16, arms: 5, tall: .96 });
+          gooBlob(p, w, h, { n: 24, amp: .07, arms: 5, tall: .96 });
           gooDrips(p, w, h, p.air ? 8 : 7);
-          // internal flow lines — slow currents visible through the mass
-          for (let i = 0; i < 4; i++) {
+          // internal flow currents — a dark fold with a lit bevel, drifting through the mass
+          for (let i = 0; i < 5; i++) {
             const ph = seed + i * 1.7;
-            pixelLine(-w * .3 + i * w * .18, -h * .25 + Math.sin(t * .9 + ph) * 3, -w * .1 + i * w * .16, -h * .6 + Math.sin(t * .7 + ph) * 3, b[1], 1);
+            const x0 = -w * .32 + i * w * .16, y0 = -h * .22 + Math.sin(t * .9 + ph) * 3;
+            const x1 = -w * .12 + i * w * .14, y1 = -h * .62 + Math.sin(t * .7 + ph) * 3;
+            pixelLine(x0, y0, x1, y1, tintMix(b[0], '#05030a', .4), 1);
+            pixelLine(x0 + 1, y0, x1 + 1, y1, b[2], 1);
           }
-          // eyes everywhere: scattered across the body, drifting with the flow, independent blinks
+          // eyes everywhere: organs embedded across the body, drifting with the flow, independent blinks
           const spots = [[-.34, .42], [-.12, .3], [.14, .36], [.32, .5], [-.22, .62], [.04, .56], [.24, .68], [-.04, .78], [.38, .3], [-.4, .6]];
           spots.forEach(([fx, fy], i) => {
             const ex = fx * w + Math.sin(t * .5 + seed + i * 2.3) * w * .02;
             const ey = -h * fy + Math.cos(t * .4 + seed + i * 1.7) * h * .02;
-            eldEye(ex, ey, 2.4 + (i % 3 === 0 ? 1 : 0), d.eye, blinkOf(e, t, seed + i * 1.3), 0);
+            gooEye(ex, ey, 2.8 + (i % 3 === 0 ? 1.2 : 0), d.eye, blinkOf(e, t, seed + i * 1.3), 0);
           });
-          gooMaw(0, -h * .3, 13, e.intent ? wind : .3, 9, d.glow);
+          gooMaw(0, -h * .3, 14, e.intent ? wind : .3, 9, d.glow);
           if (phase >= 1) glyphRing(0, -h * .5, w * .55 + 3, 12, t, d.glow, .2 + wind * .3);
         });
       }
