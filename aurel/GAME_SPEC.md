@@ -7,7 +7,13 @@ concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives
   on top of Build 57 "STEEL LEGION")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
-- **House style:** HEII V20 (`HEII_V20.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
+- **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
+- **HEII V21 (this update):** adds the unified menu system (§4) as the standing default — main/pause share
+  one style, one uncramped single-column layout, and one background art; settings only in Settings; How to
+  Play is a menu button; Android/iPhone/PC friendly. Also codifies the Playwright-repo visual path, the
+  tier-ladder form-factor rule (Build 58), and table-gated secret content (PANOPTICON). AUREL's existing
+  title/pause predate §4 (pause already shares the title backdrop, Build 41–42); a dedicated menu-compliance
+  pass is available on request, not yet authorized. Game artifact unchanged by this docs update (BUILD 58).
 
 ## Roster target — the 20-enemy grid (4 categories × 5 tiers)
 
@@ -69,7 +75,7 @@ level scenery art style."*
 ### Design language
 - Shared **mech toolkit** (`85-eldritch-render.js`): beveled armor plates (dark recess + lit top-left
   bevel), rivets, piston limbs, a cyan environment glint and ambient occlusion — the same material
-  language as the hull scenery (HEII V20). Gunmetal steel ramp per chassis; no animal forms.
+  language as the hull scenery (HEII V21 §1, carried from V20). Gunmetal steel ramp per chassis; no animal forms.
 - **Red aggression indicators** (`mechAggro` + `mechLight`): recessed lamps on eyes / body cores / hands
   idle dim and blaze **red with bloom** when the unit is aggressive (intent / windup / charge / awareness).
 - **Thruster hover** (T4/T5): a periodic skill — lift on thrusters (`mechThrust` SFX + animated exhaust
