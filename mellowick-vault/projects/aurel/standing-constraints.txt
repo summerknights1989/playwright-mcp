@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-02 (Build 74)
+Updated : 2026-12-02 (Build 75)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -96,6 +96,23 @@ BUILD 70 SPECIFICS (Index refinements)
 - Buttons/UI styled with depth (bevels, hard shadows, press travel); fonts pop
   (dark outlines + colour glows).
 
+BUILD 75 SPECIFICS (HUD rebuild, guide tiles, menu padding, infected spores)
+---------------------------------------------------------------------------
+- Bottom HUD = FOUR columns at 20% / 30% / 30% / 20%: (1) numeric HP readout, NO
+  bar segments — green heart icon normally, RED heart + visual GFX at 1 HP;
+  (2) PWR bar; (3) Overheat/Heat bar; (4) Coins + Threats Remaining stacked in two
+  rows, centered. HUD taller (breathing room) but shorter in overall length.
+- Fire and Dash buttons sit slightly INWARD from the screen edges (thumb reach).
+  Clean mobile scaling: zero overlap, zero edge clipping.
+- How to Play: proper tile UI; MOVE and JUMP combined into ONE tile; tiles extended
+  vertically; icon + text scaled/aligned cleanly inside each tile.
+- Main & pause menu buttons: icons/text shifted right (increased left padding) so
+  they never sit tight against the left edge.
+- The infected GLYPH RING presentation is REJECTED ("Its not for me") — do not
+  reintroduce rings/orbiting glyphs as the infected idle aura. Replacement = the
+  B75 spore-cloud + glitch-flicker treatment; infected must stay clearly readable
+  and visually distinct per enemy (B73 intent carries into the new medium).
+
 BUILD 74 SPECIFICS (glitch fixes & indicator cleanup)
 ----------------------------------------------------
 - A CLOSED door blocks the dash completely (no penetration, no pass), even hugging it
@@ -107,13 +124,13 @@ BUILD 74 SPECIFICS (glitch fixes & indicator cleanup)
 - Attack telegraphs/indicators (charge lanes, aim fans, lob arcs) are WINDUP tells only
   and must vanish the instant the enemy begins executing the attack. None may linger.
 
-BUILD 73 SPECIFICS (per-enemy corruption halos)
-----------------------------------------------
-- The infected corruption halo must DIFFER per enemy (artSeed-driven spin dir/speed,
-  glyph count, motif dots/crosses/dashes, radius, squash, anchor offset). Never revert
-  to one shared constant halo — same-tier infected must not read as copies.
-- Attack-windup telegraph rings keep the original shared look (glyphRing style omitted);
-  halo variety applies to the idle corruption overlay only.
+BUILD 73 SPECIFICS (per-enemy corruption halos — MEDIUM SUPERSEDED BY B75)
+-------------------------------------------------------------------------
+- INTENT STILL STANDS: infected auras must DIFFER per enemy (stable artSeed-driven);
+  same-tier infected must not read as copies. The halo/ring MEDIUM itself was
+  rejected in B75 — distinctness now lives in the spore-cloud/glitch aura.
+- Attack-windup telegraph rings keep the original shared look; per-enemy variety
+  applies to the idle corruption overlay only.
 
 BUILD 72 SPECIFICS (ring signatures, Index scale, pause fit)
 -----------------------------------------------------------
@@ -137,7 +154,8 @@ BUILD 71 SPECIFICS (combat & field fixes)
 - Locked-out Aurel may WALK-phase through a SEALED entry door from the LEFT side only (B74: dashes never phase)
   (anti-softlock precaution); exit doors stay solid, right-side approach blocked.
 - Dark-room blackout must reach the live floor (no bright bottom band after expansion).
-- Infected dotted-ring halo is INTENTIONAL design (not a glitch) — kept, and per-enemy varied since B73.
+- (Superseded B75) The infected dotted-ring halo was intentional in B71/B73 but the
+  user rejected the ring presentation in B75 — replaced by the spore-cloud aura.
 
 BASELINES MUST STAY REACHABLE
 -----------------------------

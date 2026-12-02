@@ -1,8 +1,24 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-02 (Build 74)
+Updated : 2026-12-02 (Build 75)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B75 — HUD rebuild, guide tiles & infected spores (user spec, four items). Choices:
+  - HUD: four grid columns 2fr/3fr/3fr/2fr (exact 20/30/30/20) instead of flex; HP is
+    numeric-only in v44 (#hpValue), segments canvas hidden but still drawn for
+    ?ui=classic. 1-HP state = .hp-critical class from syncHud (red heart + number
+    flash + plate pulse), not a canvas effect. HEAT promoted to its own column.
+    Meter widths derive from the narrower column box so PWR/HEAT always align.
+  - Mobile ergonomics: inward --edge-x/--edge-right insets (36/22, 34/20, 30/18 by
+    breakpoint) rather than shrinking the buttons; HUD max-width compacted; portrait
+    keeps a full-width band above the D-pad (portrait is rotate-gated anyway).
+  - Guide: MOVE+JUMP merged (8 tiles); rasterized pixel icons via GUIDE_SYMBOLS
+    (movejump added) — same guideIcon pipeline, no new asset type.
+  - Infected VFX: the glyph-ring presentation was REJECTED by the user ("Its not for
+    me") — replaced wholesale with a spore-cloud + glitch-flicker aura, NOT iterated.
+    B73 per-enemy distinctness intent preserved through artSeed-driven spore phases.
+    Attack telegraph rings intentionally untouched (tells, not the halo).
 
 B74 — Glitch fixes & indicator cleanup (user spec, four items). Choices:
   - Closed-door dash: blocked at the dashTarget level (no sealed exception, no 14px

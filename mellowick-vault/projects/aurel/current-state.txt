@@ -1,118 +1,93 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-02 (Build 74)
+Updated : 2026-12-02 (Build 75)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 74 ("GLITCH FIXES & ATTACK-INDICATOR CLEANUP").
-- Commit: 1d6978c on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1073902 bytes, 14 parts. Local == remote verified.
+- Build: 75 ("HUD REBUILD, GUIDE TILES & INFECTED SPORES").
+- Commit: 0038206 on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1081447 bytes, 14 parts. Local == remote verified.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/1d6978c/aurel/AUREL.html?download=1
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/0038206/aurel/AUREL.html?download=1
 
-JUST SHIPPED (Build 74) — glitch fixes & indicator cleanup
----------------------------------------------------------
-1. Closed-door dash block (incl. hugging + post-dash slide):
-   - dashTarget (40-game.js): removed B71 sealed-door dash exception; any closed
-     gate clamps reach. Removed Math.max(14,reach) floor -> Math.max(0,reach) +
-     hard endpoint clamp ex=min(ex, gt.x-p.w/2-1) vs closed gates ahead of centre.
-   - barrier loop (60-enemies.js): walk-phase failsafe gated !p.dash && launchTime===0
-     so neither dash nor its 0.34s momentum slide phases a closed door. Deliberate
-     walk after recovery still phases a sealed entry door (B71 kept).
-   - Verified: dash at 4px gap + 0.5px hug (sealed) + hug (non-sealed exit) all stop
-     flush right-edge==gate.x; walk-phase regression still passes.
-2. Rivet legs + all clean-unit motion smooth:
-   - Root cause: eldPose gave clean legion/sentry a POSITION seed (x*13.7+y*7.3) so
-     every +seed oscillator jumped ~14rad/px moved -> frantic. Now eldPose uses stable
-     artSeed for ALL enemies. drawRivet also gates leg swing/bob on |mvx|>6 with a
-     stable t*9+artSeed phase (planted idle, smooth walk). Fixes Piston hum/scan,
-     Bulwark stomp, Regent/Marshal + 5 sentry hover bobs, breath/twitch too.
-3. Attack indicators hidden on execution:
-   - drawMachineChargeLane (80-actors.js) early-returns when chargeTime>0 (windup tell
-     only; covers all 7 classic+eld callers).
-   - classic sentry aim fan was gated intent||volley>0 (volley persists while firing)
-     -> now intent only. Eld telegraphs already intent-gated.
-   - Verified: charge lane + sentry fan present in windup, absent while attacking.
-4. Audited: all eld telegraphs/lob arcs intent-gated (vanish on fire); stable-seed fix
-   removes remaining frantic-motion sources.
-- Verified: b74-fixes.mjs ALL B74 CHECKS PASS; b71-fixes regression green (dash-block
-  expectation updated); 0 errors. Proofs: aurel/shots/b74-*.png (8).
-- TEST GOTCHA: an empty room auto-clears and RE-OPENS its gate; door tests must keep a
-  live guard enemy (awareness 0, attackTimer 999) + cleared=false so the gate stays shut.
-
-PRIOR PASS (Build 73) — per-enemy infected halos
--------------------------------------------------
-User: "rings still constant, same position as all infected mobs ... people will
-assume they are the same enemies." This is the decorative HALO (B61 glyphRing in
-corruptionOverlay), NOT the bullet rings (those got B72 signatures).
-- Root cause: every infected halo shared centre (0,-H*.5), rotation t*1.3 (global
-  clock lockstep), count 7+tier*2, dot+tick motif; only the radius pulse used seed.
-- Fix: per-enemy signature from stable artSeed (20-roster.js:330, random 0-4095):
-  spin dir +/-1 (parity) + speed .5+(seed%5)*.22 + wobble sin(t*.9+seed)*.3;
-  count 6+tier*2+(seed%3); radius W*(.54+(seed%4)*.055)+2; motif (seed>>2)%3
-  (0 dots+ticks / 1 crosses / 2 dashes); squash .45+(seed%3)*.16; accent 3+(seed%3);
-  dot 1-2px; anchor hx=sin(seed*2.3)*W*.08, hy=cy+cos(seed*1.7)*H*.1.
-- glyphRing gained optional style {squash,motif,accent,dot}; OMITTED for the 7
-  attack-windup telegraph callers so tells keep the original shared readable look.
-- Covers all 9 infected species via drawInfectedMech -> corruptionOverlay.
-- Verified: b73-halo.mjs ALL HALO CHECKS PASS, 0 errors; 6/6 species + 3/3 husk
-  instances distinct; dirge shows crosses/dashes vs husk dot rings. b71-fixes +
-  b72-ring regressions still green. Proofs: aurel/shots/b73-halo-*.png (7).
-
-PRIOR PASS (Build 72) — three fixes
-------------------------------------
-1. Ring direction variety + per-enemy VFX signatures (keeps B71 full 360 coverage):
-   - eldRing (65-eldritch-enemies.js ~79): e.ringRot advances +/-0.42 rad per volley
-     (direction = artSeed parity, fallback species-name hash; o.spin overrides).
-     Consecutive rings spiral instead of repeating the same angles.
-   - Shape signature: infected->spore, air->wisp, mech->shard, else orb; foe glow
-     colour; organic angle scatter (infected .14 rad, other organic .07; mech precise).
-   - b.ringSig flag -> ELDRITCH.drawBullet (85 ~1105) twin-mote trail (2x2px, -u*5i).
-   - Muzzle ring-flash particle {type:'ring', life:.26, size boss?30:20} — renderer
-     already existed (90-frame.js:1084), fields match.
-2. Index +10% again: #indexPanel margins 17vh/17vw -> 13.7vh/13.7vw; image stage
-   min(66cqw,66cqh) -> min(72.6cqw,72.6cqh). Portrait sides 5vw, top/bottom 13.7vh
-   (media query updated too). Stage 193->247px desk, 101->121px portrait.
-3. Pause buttons taller so 26px icons fit inside the stepped clip-path:
-   pause-v2 .holo clamp(34,8.6vh,46) -> clamp(44px,9.6vh,56px); short-screen
-   (max-height:480px) clamp(26,6.4vh,34) -> clamp(40px,8vh,48px). holoFloat bob
-   translates the whole button so containment is stable. Pause view already
-   scrolls (hidden scrollbar) so tall buttons can't clip the panel.
+JUST SHIPPED (Build 75) — HUD rebuild, guide tiles & infected spores
+-------------------------------------------------------------------
+1. Bottom HUD rebuilt as FOUR COLUMNS, exact 20/30/30/20 (ui-v44):
+   - #hud grid 2fr 3fr 3fr 2fr; height clamp(62px,13.5vh,116px) — taller than the
+     old strip, max-width compacted so the plate ends inside the touch buttons.
+   - Col1 .hud-hp: heart sigil + NUMERIC #hpValue + "HP" caption. #hpCanvas
+     (segments) display:none in v44 only; ?ui=classic keeps the segmented bar.
+   - 1-HP CRITICAL: syncHud toggles .hp-critical at hp===1 -> heart #ff3b44 with
+     vitalBeat, number hpFlash, plate hpPlatePulse (red pulsing GFX). low-hp<=2 kept.
+   - Col2 PWR bar, Col3 HEAT bar (new .hud-heat column). drawHudMeters sizes both
+     to min(pwr,heat column clientWidth): powerW=clamp(floor((colW-24)/px),36,220)
+     so the bars align exactly and never overflow their plates.
+   - Col4 .hud-side: coins row + threats row stacked, centered.
+   - Touch insets inward: --edge-x/--edge-right body 36/22, media 34/20, compact
+     30/18. Landscape 800x400: Fire right inset 18px, Dash 38px; HUD 468x40 fits
+     between D-pad and Fire, zero 2D overlap. Portrait touch keeps a full-width
+     band above the D-pad (portrait play is gated to rotate-to-landscape anyway).
+2. How to Play = proper tile grid: MOVE+JUMP merged into one MOVE & JUMP tile
+   (new movejump GUIDE_SYMBOLS raster in 10-core.js); 8 tiles, taller 2-col
+   portrait / 4-col landscape grid; big centered pixel icons (44px), title+copy
+   stacked; tileH 161px, panel fits 800x400, no clipping.
+3. Main & pause menu buttons: .holo left padding 32px so icons/text lift off the
+   slanted left edge (measured effective padLeft 30px).
+4. Infected VFX REPLACED (user rejected the glyph ring: "Its not for me"):
+   corruptionOverlay's glyphRing halo is GONE. New treatment in
+   85-eldritch-render.js ~940-975: per-enemy SPORE CLOUD (drifting glow motes
+   rising off the body, artSeed-driven phase/offsets) + occasional glitch-flicker
+   slice + soft under-glow. No ring, no orbiting glyphs; same-tier infected still
+   read as individuals (B73 distinctness intent kept via the new medium).
+   Attack-windup telegraph rings untouched (they are tells, not the halo).
 
 VERIFIED
 --------
-- b74-fixes.mjs: ALL B74 CHECKS PASS, 0 errors (door dash block x3, walk-phase, rivet
-  stable seed, charge + sentry indicator hide). b71-fixes regression green.
-- (B73, still valid) b73-halo.mjs: ALL HALO CHECKS PASS, 0 errors; 6/6 species + 3/3 husk instances
-  distinct signatures. b71-fixes + b72-ring regressions re-run green on B73.
-- (B72, still valid) b72-ring.mjs: ALL RING CHECKS PASS, 0 errors. foreman=shard, sentry=wisp,
-  dirge=spore, nullCantor=orb (20 bullets, wail double ring); all ringSig;
-  ringFlash present; foreman volley1 vs volley2 angle sets differ (spin works).
-- b72-ui.mjs: ALL UI CHECKS PASS, 0 errors. Index margins 13.7/13.7 desk
-  (99px/175px @1280x720), 5/13.7 portrait (21px/110px @420x800); square stage
-  247/121px. Pause icons contained at 1280x720 (56px btn, 15px gaps), 800x400 +
-  640x360 (40px btn, 7px gaps); panel fits viewport at all three.
-- b71-fixes.mjs regression: ALL FIX CHECKS PASS (ring rewrite kept 360 coverage).
-- Proofs: aurel/shots/b72-ring-*.png (4), b72-desk/port-index.png,
-  b72-desk/short/tiny-pause.png (9 new). b71-fix-*.png re-captured on B72 code.
-- Harness notes: pause main view id = pauseViewMenu (NOT pauseViewMain); dev HUD
-  id = devHud; dev status strip is canvas-drawn, gated on URL dev=1 (use dev=0
-  for clean shots).
+- b75-ui.mjs: ALL B75 CHECKS PASS, 0 errors. Desktop 1280x720: HUD 1024x97, cols
+  191/287/287/191 (exact 20/30/30/20), hpValue visible + hpCanvas hidden; hp=1 =>
+  hp-critical + red heart. Landscape 800x400 touch: HUD 468x40, cols 90/136/136/90,
+  Fire inset 18 / Dash 38, hudFits + no 2D overlap with Fire AND D-pad. Portrait
+  420x800: HUD 404 wide full-band (behind rotate gate in real play). Help: 8 tiles,
+  first "MOVE & JUMP", tileH 161, iconW 44, fits. Menu padLeft 30.
+- Regressions re-run green on B75: b74-fixes ALL PASS, b71-fixes ALL PASS,
+  b72-ring ALL PASS. ?ui=classic HUD verified unchanged (segments visible,
+  numeric hidden, 739px strip) — shot b75-hud-legacy.png.
+- Proofs: aurel/shots/b75-*.png (9: hud-desk/critical/port/land/legacy,
+  help-port/land, menu, infected-vfx).
+- HARNESS GOTCHAS (new): the touch fullscreen gate AUTO-PAUSES the first touch
+  transition — after toggling touch-device, re-assert setMode('playing') AND
+  unhide #hud/#touchControls, or measure after navigator.standalone=true
+  (evaluateOnNewDocument) so the gate never fires. Hidden desktop Fire button
+  rect is 0,0 — guard width===0 before overlap math; use 2D overlap (portrait
+  stacks HUD ABOVE fire).
+
+PRIOR PASSES (condensed; full detail in GAME_SPEC.md + build-log.txt)
+--------------------------------------------------------------------
+- B74 (1d6978c): closed-door dash block incl. hugging + post-dash slide (dashTarget
+  clamps + walk-phase gated !p.dash && launchTime===0); stable artSeed for ALL
+  enemy animation (no position-seed); charge lanes + sentry fans hidden on attack
+  execution. TEST GOTCHA: empty room auto-clears and RE-OPENS its gate; door tests
+  need a live guard enemy + cleared=false.
+- B73 (c464936): per-enemy halo variety via artSeed — SUPERSEDED by B75 (halo
+  removed entirely; distinctness intent carried into the spore aura).
+- B72 (6318597): ring direction variety + bullet signatures (spore/wisp/shard/orb,
+  mote trail, ring-flash) — still live; Index 13.7%/72.6cq; taller pause buttons.
+- B71 (a51873b): HP drop .16 (+10 points, confirm pending), 360 rings, hanging
+  anchor, charge-lane freeze, farther away-fling, left-only sealed-door WALK phase,
+  live-FLOOR dark fix.
 
 PRIOR (still live)
 ------------------
-- B71: HP drop .16 (+10 points), 360 rings, hanging anchor, charge-lane freeze,
-  farther away-fling + spawnGuard, left-only sealed-door phase, live-FLOOR dark
-  fix, halo=intentional. B70: tier->threat sort + headers, framed stage, depth.
-- B69: master/detail Index, THREAT+HP only, secrets ???. B68: menu gaps, no grey
-  scrollbar, boot 100lvh (device re-test STILL pending). B67: Index + How to Play.
-- B66: hit=1 HP. B65: drone + tier cases, take-one, coins score-only.
+- B70: tier->threat sort + headers, framed stage, depth. B69: master/detail Index,
+  THREAT+HP only, secrets ???. B68: menu gaps, no grey scrollbar, boot 100lvh
+  (device re-test STILL pending). B67: Index + How to Play. B66: hit=1 HP.
+  B65: drone + tier cases, take-one, coins score-only.
 
 NEXT / OPEN
 -----------
+- AWAIT user playtest of the B75 HUD / guide tiles / menu padding / spore aura.
 - AWAIT user device re-test of the B68 boot black-bar fix (100lvh).
-- AWAIT user confirm on HP drop reading (+10 points vs relative) and whether to
-  remove/subtle the infected halo (currently kept as intentional).
+- AWAIT user confirm on HP drop reading (+10 points vs relative).
 - Deferred: bullet-pattern polish for tall-screen headroom (see deferred.txt).
