@@ -1,8 +1,18 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-01 (Build 72)
+Updated : 2026-12-02 (Build 73)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B73 — Per-enemy corruption halos (user: "rings still constant ... same enemies"). Choices:
+  - The complaint targets the decorative HALO (B61 glyphRing in corruptionOverlay), not
+    the B72 bullet rings. Fixed the halo, left bullet-ring signatures as shipped.
+  - Variety keyed to the stable per-instance artSeed (already cached for B61 goo placement),
+    so each mob — even two of the same species — wears a distinct, stable halo.
+  - glyphRing style param is OPTIONAL; the 7 attack-windup telegraph callers omit it so
+    combat tells keep one shared readable look (variety is for the idle corruption halo only).
+  - Kept halo intensity/colour as before (species glow); only geometry/motion vary, so the
+    corruption identity stays intact while individuals become distinguishable.
 
 B72 — Ring signatures, Index scale, pause fit (user spec, three items). Choices made:
   - Ring variety WITHOUT losing B71 360 coverage: per-volley rotation e.ringRot +/-0.42

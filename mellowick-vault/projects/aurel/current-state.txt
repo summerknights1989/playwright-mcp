@@ -1,18 +1,37 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-01 (Build 72)
+Updated : 2026-12-02 (Build 73)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 72 ("RING SIGNATURES, INDEX SCALE & PAUSE FIT").
-- Commit: 6318597 on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1070752 bytes, 14 parts. Local == remote verified.
+- Build: 73 ("PER-ENEMY CORRUPTION HALOS").
+- Commit: c464936 on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1072157 bytes, 14 parts. Local == remote verified.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/6318597/aurel/AUREL.html?download=1
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/c464936/aurel/AUREL.html?download=1
 
-JUST SHIPPED (Build 72) — three fixes
+JUST SHIPPED (Build 73) — per-enemy infected halos
+-------------------------------------------------
+User: "rings still constant, same position as all infected mobs ... people will
+assume they are the same enemies." This is the decorative HALO (B61 glyphRing in
+corruptionOverlay), NOT the bullet rings (those got B72 signatures).
+- Root cause: every infected halo shared centre (0,-H*.5), rotation t*1.3 (global
+  clock lockstep), count 7+tier*2, dot+tick motif; only the radius pulse used seed.
+- Fix: per-enemy signature from stable artSeed (20-roster.js:330, random 0-4095):
+  spin dir +/-1 (parity) + speed .5+(seed%5)*.22 + wobble sin(t*.9+seed)*.3;
+  count 6+tier*2+(seed%3); radius W*(.54+(seed%4)*.055)+2; motif (seed>>2)%3
+  (0 dots+ticks / 1 crosses / 2 dashes); squash .45+(seed%3)*.16; accent 3+(seed%3);
+  dot 1-2px; anchor hx=sin(seed*2.3)*W*.08, hy=cy+cos(seed*1.7)*H*.1.
+- glyphRing gained optional style {squash,motif,accent,dot}; OMITTED for the 7
+  attack-windup telegraph callers so tells keep the original shared readable look.
+- Covers all 9 infected species via drawInfectedMech -> corruptionOverlay.
+- Verified: b73-halo.mjs ALL HALO CHECKS PASS, 0 errors; 6/6 species + 3/3 husk
+  instances distinct; dirge shows crosses/dashes vs husk dot rings. b71-fixes +
+  b72-ring regressions still green. Proofs: aurel/shots/b73-halo-*.png (7).
+
+PRIOR PASS (Build 72) — three fixes
 ------------------------------------
 1. Ring direction variety + per-enemy VFX signatures (keeps B71 full 360 coverage):
    - eldRing (65-eldritch-enemies.js ~79): e.ringRot advances +/-0.42 rad per volley
@@ -34,7 +53,9 @@ JUST SHIPPED (Build 72) — three fixes
 
 VERIFIED
 --------
-- b72-ring.mjs: ALL RING CHECKS PASS, 0 errors. foreman=shard, sentry=wisp,
+- b73-halo.mjs: ALL HALO CHECKS PASS, 0 errors; 6/6 species + 3/3 husk instances
+  distinct signatures. b71-fixes + b72-ring regressions re-run green on B73.
+- (B72, still valid) b72-ring.mjs: ALL RING CHECKS PASS, 0 errors. foreman=shard, sentry=wisp,
   dirge=spore, nullCantor=orb (20 bullets, wail double ring); all ringSig;
   ringFlash present; foreman volley1 vs volley2 angle sets differ (spin works).
 - b72-ui.mjs: ALL UI CHECKS PASS, 0 errors. Index margins 13.7/13.7 desk

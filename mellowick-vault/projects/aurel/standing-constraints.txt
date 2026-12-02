@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-01 (Build 72)
+Updated : 2026-12-02 (Build 73)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -96,6 +96,14 @@ BUILD 70 SPECIFICS (Index refinements)
 - Buttons/UI styled with depth (bevels, hard shadows, press travel); fonts pop
   (dark outlines + colour glows).
 
+BUILD 73 SPECIFICS (per-enemy corruption halos)
+----------------------------------------------
+- The infected corruption halo must DIFFER per enemy (artSeed-driven spin dir/speed,
+  glyph count, motif dots/crosses/dashes, radius, squash, anchor offset). Never revert
+  to one shared constant halo — same-tier infected must not read as copies.
+- Attack-windup telegraph rings keep the original shared look (glyphRing style omitted);
+  halo variety applies to the idle corruption overlay only.
+
 BUILD 72 SPECIFICS (ring signatures, Index scale, pause fit)
 -----------------------------------------------------------
 - Rings keep FULL 360 coverage AND have direction variety (per-volley spin) plus
@@ -118,7 +126,7 @@ BUILD 71 SPECIFICS (combat & field fixes)
 - Locked-out Aurel may phase through a SEALED entry door from the LEFT side only
   (anti-softlock precaution); exit doors stay solid, right-side approach blocked.
 - Dark-room blackout must reach the live floor (no bright bottom band after expansion).
-- Infected dotted-ring halo is INTENTIONAL design (not a glitch) — keep unless user says remove.
+- Infected dotted-ring halo is INTENTIONAL design (not a glitch) — kept, and per-enemy varied since B73.
 
 BASELINES MUST STAY REACHABLE
 -----------------------------
