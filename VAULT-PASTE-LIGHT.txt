@@ -1,0 +1,948 @@
+================================================================
+MELLOWICK VAULT — SESSION BOOTSTRAP PASTE
+================================================================
+You are resuming an IN-PROGRESS project. Read everything below, then:
+1. Acknowledge the HEII version and briefly say what you read.
+2. Ground in these notes. Continue from the designated working base
+   (AUREL Build 77, game commit b5d634f). Do NOT restart Stage 0 or redesign.
+3. Ask once only about consequential uncertainty; otherwise default-and-declare.
+4. Follow the APEX loop: build -> verify -> record -> deliver.
+Authoritative game spec: aurel/GAME_SPEC.md in repo
+github.com/summerknights1989/playwright-mcp (branch arena/224de18d-playwright-mcp).
+================================================================
+
+NOTE: The full HEII-V21 constitution (42KB) is omitted here for size.
+Fetch it if needed: https://github.com/summerknights1989/playwright-mcp/raw/73485b1/mellowick-vault/studio/heii-v21.txt
+
+
+######## FILE: 01-APEX-FLOW.txt ########
+
+THE APEX FLOW — Mellowick production loop
+=========================================
+Purpose : The exact loop that produced AUREL Builds 50-64. A new conversation
+          follows this so the work stays consistent and keeps improving.
+Updated : 2026-12-01 (Build 64)
+See     : studio/heii-v21.txt (sections 0-4), playbooks/verification-path.txt,
+          playbooks/build-and-delivery.txt
+
+THE LOOP (one iteration)
+------------------------
+1. REQUEST — user asks for a change or gives a feedback list.
+2. GROUND — assistant reads HEII + GAME_SPEC.md + the relevant src parts.
+   Say what was read. Do not restart Stage 0 for a focused iteration.
+3. DECIDE — ask ONCE only about consequential/irreversible uncertainty.
+   Otherwise default-and-declare: pick sensible defaults, list them at handoff.
+4. BUILD — edit src/ parts. One visual system per build (in the user's ranked
+   order); logic fixes may ride along. Keep hitboxes/tuned numbers unless asked.
+5. LABEL — bump the single BUILD constant; it drives every on-screen label.
+6. VERIFY — run the standing checks (see verification-path):
+   - smoke suite(s) green
+   - targeted probes for the changed paths
+   - real-browser frames via the Playwright path; judge art IN THE SCENE
+   - numeric assertions for generated geometry
+7. RECORD — update GAME_SPEC.md: build section, decisions, deferred, baselines.
+   Retire stale text. Spec drift is a bug.
+8. DELIVER — commit + push to the working branch; verify remote artifact size;
+   give a commit-pinned raw download link + a brief honest handoff:
+   Verified / Unverified (one line each), Stage [X/5], Recommended Next.
+9. PLAYTEST — user plays on device; feedback returns to step 1 as a focused pass.
+
+NON-NEGOTIABLE HABITS
+---------------------
+- Restart the preview as the FIRST action of a turn that delivers a build.
+- Keep a known-good baseline reachable (?...=classic) before any redesign.
+- Respect lessons/dead-ends.txt — don't retry a retired approach.
+- New content is whole: logic + render + lighting + hit/death FX + sound + HUD
+  + smoke check + render scenario, or it isn't done.
+- Tuning knobs first: anything iterated by feel gets a ?dev override on day one.
+- World-space rules: gameplay distances are world pixels, never screen-relative.
+- Evidence honesty: tests prove behaviour, renders prove appearance, device
+  playtest proves feel. None proves the others. Never claim a test that didn't run.
+
+WHY IT WORKS
+------------
+The user spends time on decisions and play, not re-reporting problems or
+re-explaining history. The assistant owns implementation + proportionate checks.
+The vault means a fresh conversation starts at step 2 already oriented.
+
+
+######## FILE: projects/aurel/overview.txt ########
+
+AUREL — OVERVIEW
+================
+Purpose : Stable identity + links for project one. For live status see
+          current-state.txt; for full detail see the repo's GAME_SPEC.md.
+Updated : 2026-12-02 (Build 77)
+See     : current-state.txt, standing-constraints.txt, build-log.txt,
+          baselines.txt, ../../reference/species-table.txt,
+          ../../playbooks/legal-and-ip.txt (legal posture + release checklist)
+
+WHAT IT IS
+----------
+- Single-file HTML5 Canvas side-scrolling sci-fi action game (Terminator-flavoured
+  infected-machine horror). Deliverable: aurel/AUREL.html, self-contained, no
+  external deps, procedural pixel art + Web Audio.
+- Authoring source split across aurel/src/NN-*.js parts; aurel/build.mjs
+  concatenates them into AUREL.html. One BUILD constant drives all labels.
+- Working base: aurel/base-build50.html (Build 50). Kept byte-exact in history.
+
+WORLD / STRUCTURE
+-----------------
+- Decks -> floors -> rooms. Large inter-room gates seal ~10% into a new room;
+  the fight starts on seal. Exit door sits right of the last gate.
+- Roster: 6 columns x 5 tiers, 27 species keys (see reference/species-table.txt).
+- Playfield is full-frame: floor/platform band drops by (scene.height - 240) so
+  taller screens get more headroom (Build 63). Dynamic height, no fixed cap.
+
+HERO
+----
+- Aurel: blonde + royal-cobalt cape, 16x26 hitbox. Build 64 sharpened default
+  (visor sensor, chest core, gold belt, pauldrons, boot vents) + fuller anim,
+  per-weapon muzzle, landing ring / hurt spark / heal glint VFX, refined SFX.
+- HP scale 10 (option A): a hit removes 1 HP (B66); heals +2; low-HP warning <=2.
+
+CURRENT SHAPE (as of B77 — details in current-state.txt / GAME_SPEC.md)
+----------------------------------------------------------------------
+- Menus: HEII V21 unified main+pause; Index master/detail browser (enemies +
+  weapons, THREAT+HP only, secrets ??? until Dev Mode); How to Play tile grid
+  (8 tiles, MOVE & JUMP combined) inside 10% margins on touch. Main-menu BUTTONS
+  centre on the rail's original line (B77; line stays put, buttons moved to it);
+  menu centres on portrait phones. PAUSED centred.
+- HUD: ONE fixed-proportion module (design 640x100) contain-fitted + centred, ALL
+  internals cqw => phone/tablet/desktop proportionally identical (B77). Four
+  columns 20/30/30/20 — numeric HP + heart (red + GFX at 1 HP), PWR bar, HEAT bar,
+  coins+threats stacked. Bottom flush; 5% floor gap (<=8px on short landscape
+  phones). Touch Fire/Dash inset. Touch portrait rotate-gated (phones + tablets).
+- Rewards: flyby drone + tier cases (take one); coins are score-only.
+- Infected idle aura: per-enemy spore cloud + glitch flicker (B75; the old
+  glyph-ring halo was rejected by the user — do not reintroduce).
+- Combat: dash never phases a closed door; sealed-entry walk-phase is left-side
+  only; ring attacks cover full 360; telegraphs vanish when attacks execute.
+- Legal posture: procedural art/audio, OFL font attributed, local-only data (no
+  telemetry). Distribution = solo AI dev, FREE on itch.io + friends (non-commercial,
+  low-risk). Procedural assets are itch AI-disclosure-exempt; tag AI-assisted CODE.
+  Scope-calibrated checklist in playbooks/legal-and-ip.txt.
+
+WHERE THINGS LIVE (repo)
+------------------------
+- aurel/GAME_SPEC.md .... authoritative spec + build history
+- aurel/src/ ............ authoring parts (14, concatenated by build.mjs)
+- aurel/tools/ .......... serve.mjs, smoke.mjs, shot.mjs, shot-game.mjs,
+                          split.mjs, SCREENSHOTS.md
+- aurel/shots/ .......... approved proof frames (bNN-*.png per pass)
+- aurel/.scratch/ ....... git-ignored fix harnesses b71..b75 + shot probes
+                          (deps resolve locally here; see verification-path)
+- mellowick-vault/ ...... this handoff vault; mellowick-vault.zip is its snapshot
+
+
+######## FILE: projects/aurel/standing-constraints.txt ########
+
+AUREL — STANDING CONSTRAINTS
+============================
+Purpose : The user's explicit, standing instructions. A new conversation must
+          honour these without re-asking. Only the user can reverse them.
+Updated : 2026-12-02 (Build 77)
+See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
+
+ART / ROSTER
+------------
+- Single-file procedural Canvas pixel art. No AI-generated PNG assets.
+- Robots: no animal themes; sci-fi / Terminator; red aggression lights.
+- Ground locomotion except T4/T5 hover. T1 = main-character height.
+- Five visually DISTINCT form factors per tier ladder (not scaled variants).
+- Scenery-compatible materials; creatures judged in-scene, not isolated.
+- Infected reuse the clean robot/sentry models EXCEPT amalgam (T5 boss = new model).
+- Infected differ in colour/attacks/aura/sprites/details/VFX/SFX; scarier than clean.
+- Some infected drop 1-2 T1 slimes, uncommonly.
+- Uninfected sentry boss is a dev-only secret (table-gated, no leak into normal play).
+- Complete bullet-hell SFX/GFX for every weapon/enemy.
+
+SLIMES
+------
+- Residue/trail never past the floor; trail only on motion/jump.
+- Respect floor/air physics. Attack-interval balancing with recuperation room.
+- T1 basic, T4 aggressive.
+
+WORLD / UI
+----------
+- Doors that close after entering = LARGE room-separating gates; seal ~10% into
+  the new room; fight starts on seal.
+- Cabin lift wiring = 2 lines at cabin MIDLINE top/bottom; side elevator tubes
+  are defined metal, not wires.
+- Pause -> Main Menu: ship enters from OFF-SCREEN.
+- HEII V21 menu system (section 4) is the standing default: main+pause unified,
+  one uncramped button column, shared background, settings only in Settings,
+  How to Play a menu button, Android/iPhone/PC friendly. Don't re-prompt menu basics.
+
+BUILD 64 SPECIFICS
+------------------
+- HP scale = option A (true maxHp 10, damage/heals doubled). NOT the half-cell
+  display variant.
+- Bottom HUD: enlarged + depth/harmony; ~5% gap above bottom edge; PWR and
+  Overheat aligned; HP/PWR/Overheat dynamic animated bars; no room number;
+  Coins + Threats Remaining in two separate mini-containers.
+
+BUILD 65 SPECIFICS
+------------------
+- Reward system = flyby drone + tier cases (slot machine retired by default).
+- Drone visually DISTINCT from enemies (teal/gold signal lights, never enemy
+  red); smooth animation; beautified, minimal / less-wordy UI.
+- Drone enters from left OR right; case lands at Aurel's current horizontal center.
+- Take ONE item per case. Bronze 1-3, Silver 2-3, Gold = FIELD KIT (PWR+HP) + 2
+  weapons. Bronze + Silver from enemies (balanced probability); Silver guaranteed
+  Room 3; Gold only after Room 5.
+- Jackpot bonus + coin re-spins retired; coins are score-only for now.
+
+BUILD 66 SPECIFICS
+------------------
+- A hit removes 1 HP (not 2) on the 10-cell bar; ten hits kill. Heals stay +2,
+  PWR loss -1, low-HP warning <=2. (maxHp 10 from B64 option A still stands.)
+
+BUILD 67 SPECIFICS
+------------------
+- Index reachable from BOTH main menu AND pause menu; catalogs ALL active enemies
+  (with stats) and ALL weapons (with stats).
+- Secrets locked/undiscovered in normal play, ALL revealed in Dev Mode (dev.on).
+- Adding menu buttons must NEVER overlap/touch the AUREL titlecard nor run
+  off-screen on phones (layout guard: pinned logo, height-budgeted flex column,
+  safe centering, short-screen shrink).
+- How to Play must be stylized / visually engaging — icons, visual framing, clean
+  hierarchy — not plain squares of text.
+
+BUILD 68 SPECIFICS
+------------------
+- Main-menu button column centres in the band BELOW the AUREL wordmark with EQUAL
+  space: logo-bottom -> first button == last button -> screen bottom edge. Buttons
+  must never jam the bottom edge nor overlap the wordmark (user vision).
+- No scrollbar artifact in the menus; pause buttons spaced with room (not cramped).
+- Pre-splash boot scene must reach the bottom screen edge on phones (no black bar).
+
+BUILD 69 SPECIFICS (Index design)
+---------------------------------
+- Index uses the main-menu background, with a margin on all sides; beautified, sized.
+- Three columns 15% / 35% / 50%: 15% = ENEMIES + WEAPONS bookmark tabs with icons;
+  35% = scrollable name buttons; 50% = animated enemy image.
+- Enemy detail shows ONLY threat level and HP — do NOT add enemy dimensions.
+- BACK button upper-right of the Index UI.
+
+BUILD 70 SPECIFICS (Index refinements)
+--------------------------------------
+- Outer Index UI margins 20% on each side (portrait phones: sides relax to 5vw for
+  column usability, top/bottom stay 20% — recorded deviation, user may override).
+- Enemy list arranged by TIER, then THREAT LEVEL within each tier (ascending).
+- The animated-image pane has its OWN inner UI with 20% margins each side (square
+  framed stage; image must not be huge).
+- Buttons/UI styled with depth (bevels, hard shadows, press travel); fonts pop
+  (dark outlines + colour glows).
+
+BUILD 76 SPECIFICS (unified phone/tablet dynamic scaling)
+--------------------------------------------------------
+- Bottom HUD must TOUCH the screen bottom edge (flush, bottom:0). Its top must leave
+  5% of screen height below the floor line and NEVER cross/cover the walkable floor.
+  Height is derived from the RENDERED floor (FLOOR * integer-zoom / dpr), one rule for
+  phones + tablets + desktop; clamp(40px,132px) keeps it usable on extreme aspects.
+- How to Play: on phones ALL 8 tiles fit inside 10% margins from every side (80% x 80%
+  panel); extended to tablets for unified scaling. Tiles scale to fit, no scrolling.
+- Main-menu buttons sit on the MIDLINE of the vertical rail (rail runs through the
+  button centres, not off the left edge). Whole menu centres on portrait phones.
+- The B75 icon/text right-shift (increased left padding) must NOT apply on phone form
+  factors — phones keep the compact pre-B75 position; desktop/tablet keep the shift.
+- PAUSED wordmark must be centred on the panel midline.
+- Pause/main menu + help scale dynamically with the viewport for phones AND tablets
+  (no flat pixel caps that look small on tablets).
+
+BUILD 77 SPECIFICS (one HUD one scale, menu rail direction)
+-----------------------------------------------------------
+- The bottom HUD must NEVER look squished on phones or stretched/too-wide on
+  tablets — it is ONE fixed-proportion module (design 640x100) scaled uniformly
+  (contain-fit, centred), internals in cqw. Do NOT reintroduce vh-clamped
+  internals, fill-the-band widths, or per-breakpoint HUD override blocks; that
+  model caused the recurring mismatch and is a dead end.
+- Main-menu vertical rail: the LINE stays at its original position and the
+  BUTTONS centre on it ("I wanted the buttons to line up the middle of the
+  line. Revert, and fix."). B76's line-behind-buttons placement is reversed in
+  direction; buttons stay clear of the ship; portrait phones stay centred.
+- HUD stays bottom-flush; 5% floor gap on tall screens, trimmed to <=8px on
+  short landscape phones (<=480px tall) so the module remains readable.
+
+BUILD 75 SPECIFICS (HUD rebuild, guide tiles, menu padding, infected spores)
+---------------------------------------------------------------------------
+- Bottom HUD = FOUR columns at 20% / 30% / 30% / 20%: (1) numeric HP readout, NO
+  bar segments — green heart icon normally, RED heart + visual GFX at 1 HP;
+  (2) PWR bar; (3) Overheat/Heat bar; (4) Coins + Threats Remaining stacked in two
+  rows, centered. (B76 supersedes the height/length rule: now floor-anchored, bottom
+  flush + 5% gap below floor; the 4-column layout + numeric HP + critical GFX stand.)
+- Fire and Dash buttons sit slightly INWARD from the screen edges (thumb reach).
+  Clean mobile scaling: zero overlap, zero edge clipping (landscape; portrait is
+  rotate-gated).
+- How to Play: proper tile UI; MOVE and JUMP combined into ONE tile; tiles extended
+  vertically; icon + text scaled/aligned cleanly inside each tile.
+- Main & pause menu buttons: icons/text shifted right (increased left padding) so
+  they never sit tight against the left edge. (B76: this shift is desktop/tablet ONLY;
+  phone form factors keep the compact pre-B75 position.)
+- The infected GLYPH RING presentation is REJECTED ("Its not for me") — do not
+  reintroduce rings/orbiting glyphs as the infected idle aura. Replacement = the
+  B75 spore-cloud + glitch-flicker treatment; infected must stay clearly readable
+  and visually distinct per enemy (B73 intent carries into the new medium).
+
+BUILD 74 SPECIFICS (glitch fixes & indicator cleanup)
+----------------------------------------------------
+- A CLOSED door blocks the dash completely (no penetration, no pass), even hugging it
+  and including the post-dash momentum slide. The B71 sealed-door walk-through failsafe
+  is WALKING only (gated !p.dash && launchTime===0); it must not let a dash phase through.
+- Enemy animation oscillators must use the STABLE per-instance artSeed, never a
+  position-derived seed (that caused frantic legs/bob/hum/scan while moving). Rivet legs
+  are movement-gated (planted idle). Don't regress clean units to position-seed.
+- Attack telegraphs/indicators (charge lanes, aim fans, lob arcs) are WINDUP tells only
+  and must vanish the instant the enemy begins executing the attack. None may linger.
+
+BUILD 73 SPECIFICS (per-enemy corruption halos — MEDIUM SUPERSEDED BY B75)
+-------------------------------------------------------------------------
+- INTENT STILL STANDS: infected auras must DIFFER per enemy (stable artSeed-driven);
+  same-tier infected must not read as copies. The halo/ring MEDIUM itself was
+  rejected in B75 — distinctness now lives in the spore-cloud/glitch aura.
+- Attack-windup telegraph rings keep the original shared look; per-enemy variety
+  applies to the idle corruption overlay only.
+
+BUILD 72 SPECIFICS (ring signatures, Index scale, pause fit)
+-----------------------------------------------------------
+- Rings keep FULL 360 coverage AND have direction variety (per-volley spin) plus
+  per-enemy VFX signatures: infected=spore, air=wisp, mech=shard, else orb, in the
+  foe's glow colour, with mote trail + muzzle ring-flash. Don't regress to uniform orbs.
+- Index outer margins now 13.7% (portrait sides 5vw, top/bottom 13.7vh); image stage
+  72.6cq. Supersedes B71's 17%/66cq numbers.
+- Pause-menu buttons must fully contain their 26px icons (heights 44-56px normal,
+  40-48px short screens). Title-menu buttons intentionally untouched.
+
+BUILD 71 SPECIFICS (combat & field fixes)
+-----------------------------------------
+- Index UI and its inner image UI each scaled +10% (B71: 17% margins — superseded by
+  B72's 13.7%; portrait sides still 5vw).
+- HP drop chance raised by 10 points (6%->16%) — pending user confirm on points-vs-relative.
+- Omnidirectional ring attacks must cover 360 degrees (NO player-facing safe gap).
+- Hanging slimes stay pinned to the ceiling when the field resizes/expands.
+- Charge-lane telegraph stays fixed at the dash-start origin (does not follow the robot).
+- Slimes burst from defeated enemies fling farther + away from Aurel (no close-combat clip).
+- Locked-out Aurel may WALK-phase through a SEALED entry door from the LEFT side only (B74: dashes never phase)
+  (anti-softlock precaution); exit doors stay solid, right-side approach blocked.
+- Dark-room blackout must reach the live floor (no bright bottom band after expansion).
+- (Superseded B75) The infected dotted-ring halo was intentional in B71/B73 but the
+  user rejected the ring presentation in B75 — replaced by the spore-cloud aura.
+
+LEGAL / IP (standing — all games)
+---------------------------------
+- Original or clearly-licensed assets only; no ripped sprites/music/SFX/fonts/code.
+  Procedural art + Web Audio is the house default (keeps asset copyright risk near zero).
+- Every borrowed asset: record source/author/license/changes and keep the license
+  text + copyright notice WITH the deliverable. Fonts must permit bundling; OFL
+  subsets are Modified Versions — rename + keep the OFL notice.
+- Keep the repo's upstream LICENSE/NOTICE; record the game's own copyright/license.
+- Original names/designs; inspiration only, never franchise names/logos/trade dress.
+- Local-only data by default; any telemetry/accounts/ads triggers privacy law.
+- Before public/commercial release, run playbooks/legal-and-ip.txt's readiness
+  checklist (trademark, license audit, privacy, minors, monetization/gambling, age
+  rating, platform ToS, accessibility, AI disclosure). General guidance, not legal
+  advice — lawyer for commercial/minors.
+
+BASELINES MUST STAY REACHABLE
+-----------------------------
+- ?reward=slot (original slot machine + jackpot + re-spins, pre-B65 default),
+  ?mobs=classic (Build 50 enemy look), ?hero=classic (Royal Cobalt hero),
+  ?ui=classic (pre-v44 UI). See baselines.txt.
+
+DEFERRED (not cancelled)
+------------------------
+- Bullet-pattern polish for tall-screen headroom. Playfield height stays dynamic.
+
+
+######## FILE: projects/aurel/current-state.txt ########
+
+AUREL — CURRENT STATE
+=====================
+Purpose : The volatile "where we are right now" note. Update every handoff.
+Updated : 2026-12-02 (Build 77)
+See     : overview.txt, deferred.txt, build-log.txt
+
+NOW
+---
+- Build: 77 ("ONE HUD, ONE SCALE").
+- Commit: b5d634f on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1088115 bytes, 14 parts.
+- Smokes: 242/242 (eldritch) + 181/181 (classic) green.
+- Harnesses: b77-ui, b76-ui (1 assert updated), b75-ui, b74-fixes, b71-fixes,
+  b72-ring ALL PASS, 0 page errors.
+
+JUST SHIPPED (Build 77) — the definitive HUD scaling fix + menu rail revert
+--------------------------------------------------------------------------
+User evidence: phone screenshot = HUD internals SQUISHED; tablet = TOO WIDE.
+"This has been a developing hurdle. The next prompt should kill this problem."
+Plus: "The line in main menu you made it midline behind the buttons. I wanted
+the buttons to line up the middle of the line. Revert, and fix."
+
+1. ROOT CAUSE (killed): HUD box width came from the band (vw-driven) while
+   every internal used vh clamps => short-wide phone = wide-flat plate with
+   tiny internals; tall tablet = over-long bars with big internals. Two
+   different shapes, not one HUD scaled. Per-band clamp patches could never
+   converge — the model itself was wrong.
+2. FIX — uniform-scale module (50-combat.js layoutHud + 00-head.html):
+   - Design box 640x100 (aspect 6.4). scale=min(bandW/640, availH/100, 1.3).
+     Plate = design*scale, centred in band, bottom:0 (flush).
+   - availH=clamp(cssH-floorCss-gap,36,132); gap = cssH<=480 ? min(5%,8px) : 5%
+     (short landscape phones trim the gap so the module stays readable;
+     never crosses the floor). floorCss=FLOOR*z/dpr as in B76.
+   - #hud container-type:inline-size; ALL internals cqw of the plate:
+     HP num 4.8cqw, heart 3.6cqw, PWR value 3cqw, credits 2.6cqw,
+     labels max(7px,1.5cqw), objective max(6px,1.4cqw), gaps/pads ~1-1.4cqw.
+   - Meters: px = hudH>=80?3:2; meterH=clamp(round(hudH*.12),4,13); PWR/HEAT
+     bar length fills the scaled column content box (old 36..220 clamp gone).
+   - DELETED the short-screen HUD override block (fixed heights/vh fonts/
+     horizontal grids) — only its D-pad rune rule remains.
+   - ?ui=classic clears inline width/height/bottom; segmented strip intact.
+3. MENU — buttons move to the line (70-world.js drawTitleScene + rail CSS):
+   - railX = baseCol - menuHalf - 14 (the line's ORIGINAL spot); column
+     centre = max(railX, cssW*.55+menuHalf+12) so buttons sit ON the rail,
+     clear of the ship nose. Portrait phones stay 50%.
+   - Rail ::before/::after extend +-30px past the stack: line visibly runs
+     THROUGH the buttons. Desk col centre 67.7% (was 76.6), phone-land 75.3.
+4. PROOF (b77-ui.mjs, shots b77-*.png): aspect ~6.4 all five viewports;
+   ratios 20/30/30/20; hpFont/width ~0.045 + heart/width ~0.034 CONSTANT
+   desk<->phone<->tablet (uniform scaling proven numerically); flush, noCross,
+   no Fire/Dash overlap. desk 653x102 gap5% | phoneLand 387x61 gap1.9% |
+   tabletLand 621x97 gap5% | phonePort 404x63 | tabletPort 784x123.
+   b76-ui phone-land gap assert updated >=1.5% (B77 trims by design).
+
+CARRIED FORWARD (still standing)
+--------------------------------
+- B76: How to Play inside 10% margins on touch (8 tiles, no scroll); phone
+  exempt from menu right-shift; pause width scales w/ height; PAUSED centred.
+- B75: HUD columns 20/30/30/20; numeric HP + 1-HP red heart GFX; stacked
+  coins/threats; inward Fire/Dash; MOVE+JUMP merged tile.
+- B74 door/dash/telegraph rules; B73 artSeed variety; B71 full 360 rings.
+- Baselines: ?mobs=classic ?hero=classic ?ui=classic ?reward=slot.
+- Legal posture: GOOD for free-itch/friends scope (see playbooks/legal-and-ip).
+
+OPEN / WATCH
+------------
+- User to confirm B77 HUD feel on real phone + tablet (the two screenshots).
+- B68 boot black-bar Android re-test still pending.
+- HP drop +10-points (.06->.16) confirm still pending.
+- Deferred bullet-pattern polish; touch tablets rotate-gated in portrait.
+- Legal to-dos: itch AI disclosure tick "Code"; Aurel Digits provenance note.
+
+NEXT
+----
+- Await device feedback on B77. If the phone plate still feels small, the
+  dial is the design-box aspect (640x100) or the 1.3 scale cap — NOT new
+  per-band clamps (dead end, see lessons/dead-ends.txt).
+
+
+######## FILE: projects/aurel/decisions.txt ########
+
+AUREL — DECISIONS
+=================
+Purpose : Consequential choices, once made, not re-litigated. Newest at top.
+Updated : 2026-12-02 (Build 77)
+See     : standing-constraints.txt, ../../templates/decision.txt
+
+B77 — One HUD, one scale + rail direction (user screenshots + revert). Choices:
+  - Killed the mixed-units HUD model (band-width box + vh internals) outright instead
+    of patching clamps again. ONE design box 640x100, contain-fitted with a single
+    scale=min(bandW/640, availH/100, 1.3); every internal in cqw of the plate
+    (container-type:inline-size). Uniformity is PROVEN by constant font/width and
+    heart/width ratios across 5 viewports (b77-ui.mjs), not by eyeballing bands.
+  - Short landscape phones (cssH<=480): floor gap trims to min(5%,8px) — a full 5%
+    of a 400px screen starved the module (49px tall). Tall screens keep exact 5%.
+    Trade accepted: phone gap 1.9% vs 5%, in exchange for a readable 61px plate.
+  - Scale cap 1.3 keeps desktop/tablet plates compact (653x102 desk) rather than
+    ballooning to the old 1024px-wide strip; centred in the band, bottom-flush.
+  - Meter px steps 2->3 at hudH>=80 keeps pixel-art bars crisp at both sizes; bar
+    length fills the scaled column (fixed 36..220-cell clamp deleted).
+  - Menu: buttons moved ONTO the rail's original x (railX=baseCol-menuHalf-14),
+    clamped clear of the ship nose (cssW*.55+menuHalf+12). Rail pseudo-elements
+    extend +-30px so the line visibly runs through the stack. B76's "line to the
+    buttons" is superseded in DIRECTION (user clarification), not in intent.
+
+B76 — Unified phone/tablet scaling (user proposal, 7 points). Choices:
+  - HUD anchored to the RENDERED floor (FLOOR*z/dpr), not a vh clamp or device breakpoint:
+    bottom flush + 5%-of-screen gap below floor, height clamp(40,132). This is the single
+    rule that unifies phones/tablets/desktop. Min/max clamps trade exact-5% for usability
+    on extreme aspects (gap shrinks on thin low-dpr bands, grows on tall tablets) — the
+    floor is never crossed. ?ui=classic keeps its own strip.
+  - How to Play 10% margins applied to ALL touch (phones+tablets) via 80vw/80dvh panel +
+    viewport-scaled tiles; portrait phones get a compact override so 2x4 fits. Desktop
+    keeps the 640px card. Chose viewport clamps over container queries (panel auto-height
+    makes container-type:size awkward).
+  - Main-menu rail moved to the button MIDLINE (user: "midline that vertical line"); the
+    column itself centres on portrait phones via the JS title scene (--col is set inline
+    each frame, so a CSS-only override would lose). Touch portrait is rotate-gated, so the
+    centring is seen on non-touch narrow portrait + the landscape menu keeps the rail midline.
+  - Phone icon/text padding reverted (B75 right-shift is desktop/tablet only) per user.
+  - PAUSED centred at the SOURCE (canvas mask origin 2->4), not a CSS margin hack.
+  - Did NOT add a tablet portrait rotate-gate exemption (out of scope; flagged in current-state).
+
+B75 — HUD rebuild, guide tiles & infected spores (user spec, four items). Choices:
+  - HUD: four grid columns 2fr/3fr/3fr/2fr (exact 20/30/30/20) instead of flex; HP is
+    numeric-only in v44 (#hpValue), segments canvas hidden but still drawn for
+    ?ui=classic. 1-HP state = .hp-critical class from syncHud (red heart + number
+    flash + plate pulse), not a canvas effect. HEAT promoted to its own column.
+    Meter widths derive from the narrower column box so PWR/HEAT always align.
+  - Mobile ergonomics: inward --edge-x/--edge-right insets (36/22, 34/20, 30/18 by
+    breakpoint) rather than shrinking the buttons; HUD max-width compacted; portrait
+    keeps a full-width band above the D-pad (portrait is rotate-gated anyway).
+  - Guide: MOVE+JUMP merged (8 tiles); rasterized pixel icons via GUIDE_SYMBOLS
+    (movejump added) — same guideIcon pipeline, no new asset type.
+  - Infected VFX: the glyph-ring presentation was REJECTED by the user ("Its not for
+    me") — replaced wholesale with a spore-cloud + glitch-flicker aura, NOT iterated.
+    B73 per-enemy distinctness intent preserved through artSeed-driven spore phases.
+    Attack telegraph rings intentionally untouched (tells, not the halo).
+
+B74 — Glitch fixes & indicator cleanup (user spec, four items). Choices:
+  - Closed-door dash: blocked at the dashTarget level (no sealed exception, no 14px
+    minimum, endpoint clamp) AND the barrier level (walk-phase gated !p.dash &&
+    launchTime===0). The post-dash momentum slide counts as dash, not walking, so it
+    can't phase either. B71 deliberate-walk anti-softlock preserved after recovery.
+  - Frantic motion: fixed at the SOURCE (eldPose stable artSeed for all enemies) rather
+    than per-draw patches; drawRivet additionally movement-gates its legs for idle plant.
+    Position-seed was the B61 "clean legion keep position-seed look" choice — reversed
+    now that it's reported as a glitch; per-instance artSeed keeps variety AND smoothness.
+  - Indicators: single-point early-return in drawMachineChargeLane (chargeTime>0) covers
+    all callers; sentry fan re-gated to intent only. Telegraphs are windup-only tells;
+    nothing may linger once the attack executes.
+
+B73 — Per-enemy corruption halos (user: "rings still constant ... same enemies"). Choices:
+  - The complaint targets the decorative HALO (B61 glyphRing in corruptionOverlay), not
+    the B72 bullet rings. Fixed the halo, left bullet-ring signatures as shipped.
+  - Variety keyed to the stable per-instance artSeed (already cached for B61 goo placement),
+    so each mob — even two of the same species — wears a distinct, stable halo.
+  - glyphRing style param is OPTIONAL; the 7 attack-windup telegraph callers omit it so
+    combat tells keep one shared readable look (variety is for the idle corruption halo only).
+  - Kept halo intensity/colour as before (species glow); only geometry/motion vary, so the
+    corruption identity stays intact while individuals become distinguishable.
+
+B72 — Ring signatures, Index scale, pause fit (user spec, three items). Choices made:
+  - Ring variety WITHOUT losing B71 360 coverage: per-volley rotation e.ringRot +/-0.42
+    rad (direction from artSeed parity so each foe spirals consistently; o.spin override).
+    Angle scatter only for organics (infected .14, other .07); machines stay precise.
+  - VFX signature keyed to roster flags, priority infected>air>mech>else: spore/wisp/
+    shard/orb in foe glow colour + ringSig twin-mote trail + muzzle ring-flash (reused
+    existing 'ring' particle renderer). Same eldRing signature serves all 13 call sites.
+  - Index "+another 10%" compounds on B71: margins 17->13.7 (frame 66%->72.6%), stage
+    66->72.6cq; portrait top/bottom 13.7vh, sides still 5vw. Stage 193->247px desk.
+  - Pause fix scoped to pause-v2 #pausePanel .holo only (user said pause menu; title
+    menu untouched): heights 44-56px normal / 40-48px short so the fixed 26px icons
+    keep >=7px clearance inside the stepped clip-path. holoFloat moves the whole
+    button, so containment is bob-stable; hidden-scrollbar scroll guards tiny screens.
+
+B71 — Combat & field fixes + Index scale (user spec, nine items). Choices made:
+  - Index +10% = frame margins 20->17 (60%->66%) AND image stage 60->66cq; the image's
+    absolute pixel growth compounds (~149->193 desk) since both frame and fraction grow.
+  - HP drop "+10%" read as +10 PERCENTAGE POINTS (.06->.16), not relative x1.1 (.066,
+    imperceptible). Flagged to user with the alternative; awaiting confirm.
+  - Rings: removed the player-aimed dodge wedge entirely (full 360) per "attack is
+    useless" report; bossRing i=1->i=0. Balance: rings now genuinely threaten up close.
+  - Hanging anchor: shiftGameY skips e.hanging (ceiling fixed at CEIL_Y=37).
+  - Charge lane: snapshot chargeLaneX at dash start; renderer freezes it during dash.
+  - Death fling: away-from-player bias + stronger vy/jumpVx + spawnGuard=.6 no-contact.
+  - Door phase: ONLY sealed entry doors, initiated from the LEFT, latched via p.phaseGate
+    until fully clear (per-frame edge test stalled mid-doorway). Exit doors never sealed
+    -> can't skip fights; from-right blocked. Matches user "only on the left side".
+  - Dark room: read live FLOOR (removed load-time ROOM_WALL_BOTTOM capture).
+  - Infected halo: confirmed INTENTIONAL (Build 61 glyphRing corruption kit), NOT a
+    glitch; left unchanged, offered remove/subtle. Answered user's question.
+
+B70 — Index refinements (user spec): outer margins 20% each side; enemies sorted by
+  tier then threat within tier; animated image gets its own inner UI with 20% inner
+  margins (image was too huge); buttons/UI depth + font pop. Choices made: threat =
+  derived 1-5 danger score (tier + behaviour flags + hp/1000 tie-break) since HP is
+  tier-shared; within-tier direction ASCENDING (difficulty ramp, gentlest first);
+  TIER n glowing group headers + per-row mini pips; inner stage square via CSS
+  container units min(60cqw,60cqh) so margins are >=20% every side and the sprite
+  never stretches; portrait <=760px relaxes ONLY side margin to 5vw (20vw crushes
+  the name column) while top/bottom stay 20vh; grid rows pinned minmax(0,1fr) +
+  max-height:480px compact chrome after landscape clipping was caught by the
+  infoFits probe. THREAT pips now show st.threat, not tier.
+
+B69 — Index redesign (user spec): framed master/detail over the main-menu scene,
+  margins all sides, columns EXACTLY 15/35/50. 15% = ENEMIES/WEAPONS bookmark tabs
+  with icons; 35% = scrollable name list (no pagination); 50% = LIVE animated enemy
+  sprite + THREAT pips + HP ONLY (NO dimensions — explicit). Weapons detail = icon +
+  type + DMG/RNG/RATE/HEAT. BACK upper-right. Enemy sprite animates via
+  renderIndexDetail() each frame (withContext + eldPose reads visualTime). indexOpen
+  flag renders the title backdrop (ship, no logo) for both main+pause origin. Secrets
+  locked ??? normal / revealed Dev. Data layer (enemyStats/weaponStats/speciesIcon)
+  unchanged so B67 smoke checks still pass. Controller still in 40-game.js.
+
+B68 — Main-menu spacing = user vision: centre the button column in the band BELOW
+  the AUREL wordmark, EQUAL gap logo->first button and last button->screen edge
+  (NOT full-viewport centring). Implemented via --logo-bottom from the title scene
+  + flex band justify-content:center. Grey bar was a horizontal scrollbar (skewed
+  holo overflow + overflow-y:auto=>overflow-x:auto); fix = no scroll container on
+  main menu, clip overflow-x + hide scrollbars on pause. Pause gaps raised 4px->
+  clamp(8,2.6vh,20). Boot black bar = gesture-nav strip; fix = #bootLayer 100lvh +
+  canvas sized from its client box. Boot fix awaits user DEVICE re-test (headless
+  can't repro the chrome strip). Diagnostic driver b68-diag.mjs runs scrollbars ON
+  and forces the 5-button RESUME state (b67-shot masked both).
+
+B67 — Index shipped. Shape: own fixed panel, ENEMIES/WEAPONS tabs, 8 entries/page
+  with prev/next pager; cards are informational (buttons inert, no tap-to-detail).
+  Enemy card = sprite thumb + name + T#/type/INFECTED + HP/size + THREAT pips;
+  weapon card = icon + name + type tag + trait + DMG/RNG/RATE/HEAT. Secrets ALL
+  revealed in Dev Mode (user confirmed), locked ??? otherwise; retired species
+  excluded. Controller lives in 40-game.js (shares closure, reads dev.on) NOT
+  70-world. Thumbnails baked offscreen via let g + withContext. How to Play = 9
+  procedural-icon holo cards (SLOTS->REWARDS). Menu layout guard placed AFTER
+  base pause-v2 CSS so it wins; short screens shrink logo+buttons, all six fit.
+  Main menu still has no How to Play button (pause-only) — left as-is this pass.
+
+B66 — Hit damage = 1 HP (user: "On hit reduces 1 not 2, HP"). Reverses the damage
+  half of B64 option A: maxHp stays 10, a hit chips one cell, ten hits kill. Heals
+  stay +2, PWR loss -1, low-HP warning <=2. (B64 option A's maxHp 10 still stands;
+  only the per-hit damage changed.)
+
+B65+ — Index feature (enemies + weapons with stats) reachable from BOTH main menu
+  and pause menu (user). How to Play reworked to a stylized icon-card GUI. Secrets
+  gated (locked ??? entries, Dev Mode reveals) — no leak into normal play. Adding
+  menu buttons must never overlap the AUREL titlecard or run off-screen on phones.
+
+B65 — Reward system = flyby drone + tier cases, REPLACING the slot machine by
+  default. Take ONE item per case (user chose take-one over take-all). Retire the
+  jackpot bonus and coin re-spins; coins are score-only (a sink may come later).
+  Drone must read visually distinct from enemies (teal/gold, never enemy red),
+  smooth animation, beautified + minimal/less-wordy UI. Case lands at Aurel's
+  current horizontal center; drone enters from left OR right. Bronze + Silver
+  drop from enemies on a balanced probability; Silver guaranteed Room 3; Gold
+  only after Room 5. Gold = PWR+HP combo (FIELD KIT) + 2 weapon choices.
+  Old machine kept reachable at ?reward=slot as the rollback baseline.
+
+B64 — HP scale = option A (user chose "A").
+  True maxHp 10; damage/heals doubled so hits-to-die is unchanged. Rejected the
+  5-internal/10-half-cell display variant. Pre-64 saves migrate to /10.
+
+B64 — HUD order: HUD first, then Aurel (user-approved plan). Final HUD shots
+  feature the new hero. PWR/Overheat unified as canvas meters to fix alignment.
+
+B63 — Full-frame playfield; dynamic height, no fixed cap. Bullet-pattern polish
+  deferred to a later pass (user: "let's polish the bullet patterns later").
+
+B62 — Letterbox: edge-to-edge integer scaling ("do what must be done the best
+  way, quick fix"). Crispness must be preserved in all later work.
+B62 — Dash defaults + order 4->2->3->1->5 approved via "start as you see fit".
+
+B61 — Infected sentries requested alongside 5-tier infected robots; uninfected
+  sentry column stays uninfected. Amalgam (T5 infected boss) must be a NEW model.
+
+B60 — Inter-room gates are LARGE separators; seal ~10% into the new room.
+  Cabin lift = 2 wires at midline; side tubes are metal. Pause->menu ship off-screen.
+
+V21 — HEII menu system is the standing default; don't re-prompt menu basics.
+  Full AUREL menu-compliance pass only on request.
+
+WORKING BASE — base-build50.html (Build 50) is the designated base; the B50 enemy
+  look stays reachable at ?mobs=classic.
+
+
+######## FILE: projects/aurel/build-log.txt ########
+
+AUREL — BUILD LOG
+=================
+Purpose : One line per build with its commit pin. Full detail in GAME_SPEC.md.
+Updated : 2026-12-02 (Build 77)
+See     : overview.txt, ../../playbooks/build-and-delivery.txt
+
+50  ........  working base (base-build50.html) — the designated starting artifact.
+51  162fa47  eldritch overhaul of all 15 mobs.
+52  f239045  goo ladder — 5 dark-purple slimes, one per tier.
+53  3a28c30  ceiling goo + liquid T4/T5 remodel.
+54  aaaea6e  volumetric goo matched to hull scenery depth.
+55  b52826d  floor-respecting goo trail + per-tier aggression temper.
+56  7794e76  goo spit projectile flies the telegraphed lob arc.
+57  be87098  STEEL LEGION: uninfected robot family T1-T5.
+57  d08c9e9  STEEL LEGION pt2: sentry family T1-T5 (uninfected watcher drones).
+58  72d2d21  FORM FACTORS: ground-robot variety (tracked turret + tripod siege).
+--  d369bc2  HEII V21: unified menu system + codify AUREL x playwright-mcp wins.
+59  974ae1d  POLISH BATCH: door sequencing, UNLI+PWR, HUD gutter, elevator, title.
+60  eeafdce  POLISH CORRECTIONS: gate seal, elevator midline wiring, off-screen ship.
+61  8c3443b  HOLLOW CHOIR: infected robot + sentry ladders T1-T5.
+61  d76c384  fix: stable infected art seed (frantic-eye glitch).
+62  61adb96  core rendering, dash overhaul & Dev Mode.
+62  d9a3c0e  fix: edge-to-edge integer scaling (remove bottom letterbox band).
+63  40a8675  full-frame playfield + menu art fills the expanded screen.
+--  6240dad  spec: defer bullet-pattern polish to a later pass (user).
+64  d59eeef  Aurel overhaul & bottom HUD redesign.
+65  e6af6e5  Flyby drone & reward cases; slot machine retired (?reward=slot baseline).
+66  8934237  Hit damage 1 HP (was 2) on the 10-cell bar; heals stay +2.
+67  d177836  Main/pause Index (enemies+weapons stats, secrets dev-gated) + stylized How to Play + menu layout guard.
+68  0b5d0bf  Logo-balanced main menu (equal gaps), grey scrollbar removed, roomier pause, edge-to-edge boot (100lvh).
+69  fb09e16  Index master/detail redesign: 15/35/50 bookmark rail + scrollable names + live animated sprite (THREAT+HP only).
+70  6185e93  Index 20% margins each side, tier->threat sort + tier headers, framed inner image stage (20% inner margins), depth + font pop.
+71  a51873b  Index +10% scale (17% margins), HP drop +10pts, full 360 rings, hanging anchor, charge-lane freeze, farther death fling, sealed-door left phase, dark-room floor fix.
+72  6318597  Ring direction variety (per-volley spin) + per-enemy VFX signatures (spore/wisp/shard/orb + mote trail + ring-flash), Index +10% again (13.7% margins, 72.6cq stage), taller pause buttons so icons fit.
+73  c464936  Per-enemy infected corruption halos: artSeed drives spin dir/speed+wobble, glyph count, motif (dots/crosses/dashes), radius, squash, anchor offset — infected no longer read as copies. Telegraph rings unchanged.
+74  1d6978c  Closed-door dash block (no sealed exception, no 14px floor, walk-phase gated to !dash && launchTime===0), smooth Rivet/clean-unit animation via stable artSeed + movement-gated legs, charge lanes + sentry aim fans hidden on attack execution.
+75  0038206  Four-column HUD 20/30/30/20 (numeric HP + 1-HP red-heart GFX, PWR/HEAT columns, stacked coins/threats), taller-but-shorter plate + inward Fire/Dash, How to Play tile grid w/ combined MOVE & JUMP, menu left padding, infected glyph-ring replaced by spore-cloud/glitch aura.
+76  0e7ddbc  Floor-anchored HUD (bottom flush + 5% gap below floor, unified phone/tablet/desktop via real floor pos), How to Play inside 10% margins (80%x80% panel, scaled tiles), main-menu midline rail + portrait centring, phone icon/text padding revert, pause width scales w/ height, PAUSED centred on canvas.
+77  b5d634f  ONE HUD, ONE SCALE: fixed-proportion HUD module (640x100, contain-fitted, centred, cqw internals) kills phone-squish/tablet-stretch; short-phone gap trims to <=8px; short-screen HUD overrides deleted; menu buttons moved ONTO the rail's original line (B76 direction reverted), rail extends past the stack.
+
+NOTE
+----
+Earlier builds (pre-51) live in git history / GAME_SPEC.md. The working base is
+Build 50; ?mobs=classic keeps its enemy look reachable.
+
+
+######## FILE: projects/aurel/baselines.txt ########
+
+AUREL — BASELINES & ROLLBACK
+============================
+Purpose : Known-good looks that must stay reachable. Rollback never depends on
+          memory. Keep these until the user asks to retire them.
+Updated : 2026-12-02 (Build 75)
+See     : standing-constraints.txt, ../../reference/dev-knobs.txt
+
+?reward=slot   — the original slot machine + jackpot + coin re-spins (pre-B65
+                 default). The drone + case system is the new default.
+?mobs=classic  — Build 50 enemy look + movesets (the working base's mobs).
+?hero=classic  — the original Royal Cobalt hero (pre-Build-64 default).
+?hero=ice      — Ice Scout palette exploration.
+?hero=d        — the 48px "model D" hero exploration.
+?ui=classic    — pre-v44 interface (before the unified HUD/menu styling). Since
+                 B75 this also preserves the SEGMENTED HP bar + inline PWR/HEAT
+                 strip (the v44 default is the 4-column numeric-HP HUD).
+                 Re-verified on B75: segments visible, numeric hidden.
+
+WORKING BASE FILE
+-----------------
+aurel/base-build50.html — byte-exact Build 50, kept in src history.
+
+RULE
+----
+Before any redesign of a visible system, record the baseline in GAME_SPEC.md and
+keep the old look reachable via a knob. Leave it available until the user retires it.
+
+
+######## FILE: projects/aurel/deferred.txt ########
+
+AUREL — DEFERRED
+================
+Purpose : Work the user postponed, not cancelled. Pick these up when asked.
+Updated : 2026-12-01 (Build 64)
+See     : current-state.txt, decisions.txt
+
+- Bullet-pattern polish for tall-screen headroom. Because the playfield height
+  follows the screen (Build 63), tall displays give enemy fire more vertical air;
+  the bullet-hell patterns need tuning/rebalancing for the expanded headroom.
+  The dynamic playfield stays as shipped (no fixed-height cap). [user, Build 63]
+
+- (optional) More contrast on the hero's visor/core/belt accents at small phone
+  zoom — they read best at desktop scale. [assistant suggestion, Build 64]
+
+
+######## FILE: lessons/dead-ends.txt ########
+
+LESSONS — DEAD ENDS (don't retry)
+=================================
+Purpose : Approaches that failed and why, so a new conversation doesn't burn a
+          build rediscovering them. Append new lessons as you learn them.
+Updated : 2026-12-02 (Build 77)
+See     : ../playbooks/verification-path.txt, ../templates/lesson.txt
+
+RENDERING / VISUAL
+------------------
+- HUD scaling by per-band clamps (B51..B76): DEAD END, killed in B77. A box whose
+  width follows the band (vw) with internals in vh clamps produces DIFFERENT
+  SHAPES per device (phone squished, tablet stretched) — no amount of breakpoint
+  patching converges. The fix is one fixed-proportion design box contain-fitted
+  with a single scale factor + container-query internals (see decisions B77).
+  Never reintroduce vh-font HUD internals or fill-the-band HUD widths.
+- Stretching/repeating the scene's last pixel row to fill tall screens: REJECTED.
+  A flat dark ground-edge colour still reads as a band. Use full-frame relayout.
+- z = ceil(canvas.height/BASE_H) crop-to-fill: UNSAFE. Crops the floor at
+  960x540. Keep floor() zoom (edge-to-edge integer scaling, Build 62).
+- Integer-zoom blit breaks pointer aim unless EVERY CSS->scene mapping uses
+  (client*dpr - ox)/z. mouseScene was fixed in B62; keep it consistent.
+- Static dash proof frames undersell motion VFX. Dash correctness is proven by
+  smoke checks; don't iterate stills for it.
+
+VERIFICATION / HARNESS
+----------------------
+- Headless canvas readback can be STALE in @sparticuz/chromium; compositor
+  filmstrip times out. Use static real-browser shots + numeric probes.
+- Both filmstrip approaches are dead; don't retry them.
+- pkill -f 'chrome.*--headless' can kill its own bash (exit -1). Verify cleanup
+  separately.
+- Chained `grep && grep` stops at the first no-match. Separate independent greps
+  with `;`.
+- A crop-math glitch-check failed repeatedly; numeric eye-offset INFO is the
+  authoritative check, not a cropped image.
+
+CODE / DATA
+-----------
+- eldSeed position-as-angle bug: use artSeed (stable per-entity), and any render
+  code using a seed as an angle must be infected-only or use e.artSeed.
+  B74 BROADENED THIS: ALL enemy animation oscillators (legs, bob, hum, scan,
+  breath, twitch) must use the stable per-instance artSeed — a position-derived
+  seed jumps ~14 rad/px moved and reads as frantic glitching. eldPose now seeds
+  every enemy from artSeed; never regress clean units to position-seed.
+- A wrapper drawGriefHusk collided with the classic fn; renamed drawHuskCantor.
+  Watch for name collisions when wrapping classic renderers.
+- RAINBOW is referenced by some death FX; confirm it's defined before use.
+- Build-log byte count != wc/gh size. Trust wc -c and the remote size.
+- The serve root IS aurel/; the correct URL is /AUREL.html (not /aurel/AUREL.html).
+
+PROCESS
+-------
+- b61-shot.mjs hardcoded p.y/spawn y; wrong on tall scenes. Derive the live floor
+  (player.y + player.h) instead of hardcoding Y.
+- Removing a HUD/DOM element: grep ALL writers (ui.<el>) across every src part,
+  not just the obvious one. A missed ui.sector writer crashed the lift sequence
+  in Build 64 until caught.
+
+GAME-STATE / HARNESS TRAPS (B71-B75, cost real debugging time)
+--------------------------------------------------------------
+- NEVER call __AUREL__.update(dt,{}) manually to drive gameplay — it NaN-cascades
+  (B71). Drive the real rAF loop and page.keyboard/page.mouse instead.
+- An EMPTY room auto-clears and RE-OPENS its gate (B74). Door/dash tests must keep
+  a live guard enemy (awareness 0, attackTimer 999) + cleared=false, and do the
+  setup + dash in ONE page.evaluate so the clear can't race between them.
+- The touch fullscreen gate AUTO-PAUSES the first touch transition (B75): after
+  toggling body.touch-device, mode flips to paused and #hud/#touchControls hide.
+  Fix: navigator.standalone=true via evaluateOnNewDocument (gate never fires), or
+  re-assert setMode('playing') + unhide after the toggle. Don't just re-toggle.
+- A HIDDEN button's rect is 0,0 — its right=0/left=0 fakes overlap results (B75).
+  Guard width===0 before overlap math, and use a 2D rect test: portrait stacks
+  the HUD ABOVE the fire button, so horizontal-only checks false-negative.
+- ?harness=1&boot=0 does NOT unhide #hud; setMode('paused') does NOT stop the rAF
+  loop; RESUME needs localStorage 'aurel.run' to exist.
+- Settings capture: openSettings is guarded by menuClock<4 — sleep >=4300ms after
+  boot before clicking; pause-menu measures need >=1300ms settle.
+- serve.mjs is no-store, but check game-state side effects (auto-pause, auto-clear)
+  BEFORE suspecting a stale build.
+- edit_file context misses after drift: re-read the exact lines and re-grep before
+  retrying; chained `grep &&` stops at the first no-match — use `;`.
+- TOUCH + PORTRAIT freezes the canvas title scene (B76): bootStageNow() returns 'rotate'
+  for any touch-device in portrait (no tablet exemption), so the frame loop runs
+  updateBoot instead of drawWorld -> drawTitleScene never runs -> the JS-driven --col
+  menu column FROZES at its last landscape value and #titleMenu never gets the 'in'
+  class. The pause/help PANEL is DOM and still lays out (measure it fine), but for a
+  clean portrait-help SCREENSHOT hide #bootLayer. To verify the portrait menu centring,
+  test NON-touch portrait (touch phones are rotate-gated and use the landscape menu).
+  Don't chase a "stale --col" CSS bug — it's the gate skipping the canvas scene.
+- The main-menu column position is set INLINE by drawTitleScene every frame (--col),
+  so a CSS media-query override of --col LOSES to the inline style. Change the JS
+  (portraitPhone branch) instead; CSS can still set width.
+
+
+######## FILE: playbooks/verification-path.txt ########
+
+PLAYBOOK — VERIFICATION PATH (standing)
+=======================================
+Purpose : The cheap, reused visual + behaviour path. Set up once, reuse every
+          build; never re-litigate it. (HEII section 2.)
+Updated : 2026-12-02 (Build 75)
+See     : build-and-delivery.txt, ../reference/dev-knobs.txt
+
+TOOLS (in the game repo, aurel/tools/)
+--------------------------------------
+- serve.mjs ......... static server for the preview (root = aurel/).
+- smoke.mjs ......... behaviour suite. `node aurel/tools/smoke.mjs` (eldritch,
+                      242 checks) and `--classic` (181 checks) as of Build 75.
+                      Includes the Build 65 "reward cases" section (contents,
+                      flyby, take-one, Room 3/5 guarantees). Counts grow with
+                      the roster/features — trust the run output, not this note.
+- shot.mjs / shot-game.mjs ... real-browser frame capture.
+- SCREENSHOTS.md .... the one-time browser setup, documented once.
+- split.mjs ......... source split helper (run once; don't re-run).
+
+THE LOOP
+--------
+1. Behaviour: run the smoke suite(s); extend the ONE script, don't rebuild it.
+   Tests read the game's own tables and assert relationships, not hard-coded
+   tuning numbers. Force random branches; don't widen tolerances to pass.
+2. Appearance: capture real-browser frames at gameplay scale via the Playwright
+   browser already in the repo. Read the frame; judge art IN THE SCENE; compare
+   against the recorded baseline in aurel/shots/.
+3. Geometry: assert generated layout numerically (seams, baselines, no overlap/
+   float). Procedural art fails silently; eyeballing misses phase slips.
+4. Label evidence honestly: syntax/data vs mock vs real-browser visual vs device
+   playtest. None proves the others.
+
+AUREL-SPECIFIC PROBES (scratch, git-ignored)
+--------------------------------------------
+- HUD geometry probe: four columns 20/30/30/20, numeric HP, bars aligned, bottom flush
+  + 5% gap below the rendered floor + never crosses it, no overlap with Fire/Dash (2D
+  rect test), no edge clipping (b75-ui.mjs / b76-ui.mjs). Floor CSS pos = FLOOR*z/dpr,
+  computable in-page from #game canvas height + devicePixelRatio (no export needed).
+- Hero portrait/action probes: poses + muzzle + VFX, 0 page errors.
+- Resize probe: floor tracks scene height; player stays grounded.
+(These live in .scratch/ and are regenerated as needed; the standing tools above
+are the committed path. Scratch scripts MUST live in aurel/.scratch/ — the
+puppeteer/chromium deps resolve locally there; /tmp gives ERR_MODULE_NOT_FOUND.)
+
+FIX-PASS REGRESSION HARNESSES (standing since B71)
+--------------------------------------------------
+Every fix pass ships a bNN-*.mjs proof harness in aurel/.scratch/ that asserts
+its fixes numerically in a real browser. Before handoff, re-run the recent ones
+as regressions — they are the cheap behaviour net beyond the smokes:
+- b71-fixes.mjs ... 360 rings, HP drop, hanging anchor, door phase, dark floor.
+- b72-ring.mjs .... bullet signatures + ring spin variety.
+- b72-ui.mjs ...... Index margins/stage + pause icon containment.
+- b74-fixes.mjs ... closed-door dash block, stable artSeed, indicator hide.
+- b75-ui.mjs ...... HUD columns/1-HP GFX, guide tiles, menu padding, insets (B76 updated
+                      its portrait-overlap + touch-help thresholds).
+- b76-ui.mjs ...... floor-anchored HUD (flush + gap + noCross) across phone/tablet/
+                      desktop @dpr2, help 10% margins + no-scroll, menu rail +
+                      portrait centring, phone padding revert, PAUSED pixel centre.
+                      (B77 updated its phone-land gap assert to >=1.5% by design.)
+- b77-ui.mjs ...... UNIFORM HUD scaling: aspect ~6.4 + constant hpFont/width and
+                      heart/width ratios across 5 viewports (the numeric proof
+                      that phone/tablet/desktop are one module scaled), flush +
+                      noCross + no Fire/Dash overlap, menu railAtMid + column
+                      centre moved onto the rail (desk <74%).
+Browser setup (once per sandbox): @sparticuz/chromium + LD_LIBRARY_PATH=
+/tmp/al2023/lib, FONTCONFIG_PATH=/tmp/fonts; see aurel/tools/SCREENSHOTS.md.
+Harness gotchas that cost real time live in lessons/dead-ends.txt — read it
+before writing a new probe.
+
+RULES
+-----
+- No new browser/OS-library installs for routine checks; reuse what's recorded.
+- A headless canvas readback can be stale; prefer real rasterized frames.
+- Don't tune art blind and rely on the user to catch every visual miss.
+
+
+######## FILE: playbooks/build-and-delivery.txt ########
+
+PLAYBOOK — BUILD & DELIVERY
+===========================
+Purpose : From edited source to a playable, honestly-labelled handoff.
+Updated : 2026-12-01 (Build 64)
+See     : verification-path.txt, ../01-APEX-FLOW.txt
+
+BUILD
+-----
+1. Edit aurel/src/NN-*.js parts (authoring source).
+2. Bump the single BUILD constant (aurel/src/10-core.js). It drives every label.
+3. `node aurel/build.mjs` -> concatenates sorted NN- parts into aurel/AUREL.html.
+   Trust `wc -c` / the remote size, not the build log's byte count (they differ).
+4. Verify (see verification-path). Update GAME_SPEC.md. Retire stale text.
+
+DELIVER
+-------
+- Commit + push to the WORKING BRANCH only (never switch/create branches).
+- Verify the remote artifact:
+  gh api repos/OWNER/REPO/contents/aurel/AUREL.html?ref=<sha> --jq .size
+  and confirm it matches local wc -c.
+- Give a commit-pinned raw download link:
+  https://github.com/OWNER/REPO/raw/<commit>/<path>?download=1
+  (fallback: the GitHub file page -> "Download raw file").
+- Keep the live preview URL and the download URL SEPARATE. The *.e2b.app preview
+  may need an injected traffic token; it is NOT a public download. Restart the
+  preview as the FIRST action of a delivery turn.
+
+HANDOFF (brief, honest)
+-----------------------
+- What changed (1-2 lines per item for big lists; detail goes to GAME_SPEC.md).
+- Verified / Unverified: one line each; name the unverified quality + a useful
+  optional next check. Never make a screenshot the required way to close it.
+- Stage [X/5 - Name]; Recommended Next (one highest-leverage step).
+- List any defaults you chose so the user can change them.
+
