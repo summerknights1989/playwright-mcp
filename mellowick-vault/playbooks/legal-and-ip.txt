@@ -1,0 +1,99 @@
+PLAYBOOK — LEGAL & IP PRECAUTIONS (standing, all games)
+======================================================
+Purpose : Keep every Mellowick game legally clean while developing and ready to
+          distribute. Read at concept + before any public/commercial release.
+Updated : 2026-12-02 (AUREL Build 76)
+See     : ../00-START-HERE.txt, new-game-checklist.txt,
+          ../projects/aurel/overview.txt, ../studio/heii-v21.txt
+
+DISCLAIMER
+----------
+General engineering hygiene, NOT legal advice. Laws vary by country and change.
+For anything commercial, monetized, or aimed at minors, consult a qualified lawyer
+in the relevant jurisdiction before release. When in doubt, don't ship it yet.
+
+WHILE DEVELOPING (standing precautions)
+---------------------------------------
+[ ] Original or clearly-licensed assets ONLY. No ripped sprites/music/SFX/fonts/
+    code. Procedural art + Web Audio (the house default) sidesteps most asset
+    copyright risk — keep it that way unless a licensed asset is justified.
+[ ] Every borrowed asset gets a provenance record: source URL, author, license,
+    and what was changed. Keep the license text + copyright notice WITH the
+    deliverable (e.g. an HTML comment), not just in a repo file.
+[ ] Fonts: embed only fonts whose license permits bundling (OFL/Apache/MIT).
+    Retain copyright + full license. A subset/derivative is a "Modified Version"
+    under OFL: rename it (never reuse a Reserved Font Name) and keep the OFL notice.
+[ ] Third-party code/libs: check the license before adding. MIT/Apache/BSD are
+    permissive (keep notices; Apache also grants a patent license). GPL/AGPL can
+    force the whole work open — avoid unless intended. Keep the shipped game
+    dependency-free where possible; dev-only tools don't ship.
+[ ] Respect the repo's existing LICENSE/NOTICE (don't strip upstream copyright).
+    Decide and record the game's OWN copyright + license separately.
+[ ] Names/characters/designs: inspiration is fine; do NOT copy franchise names,
+    logos, distinctive character designs, or trade dress. Keep names original.
+[ ] Keep provenance: git history + build-log + this vault are the authorship
+    record (useful to prove originality / answer a takedown). Don't squash it away.
+[ ] Data minimization: default to local-only storage, no telemetry/network. If you
+    add analytics/ads/accounts/leaderboards, that triggers privacy law (below).
+[ ] AI-assisted code/content: the human is the author of record and directs the
+    work. Some jurisdictions/platforms treat purely-AI-generated material as not
+    copyrightable and/or require AI disclosure — keep human authorship evidence
+    and check the target platform's AI-content policy before release.
+
+BEFORE PUBLIC / COMMERCIAL RELEASE (distribution-readiness checklist)
+--------------------------------------------------------------------
+[ ] Trademark clearance search on the game title + studio name (a quick web search
+    is NOT a formal clearance; use a trademark database / lawyer for commercial).
+[ ] Asset audit: every non-procedural asset has a compatible license + retained
+    notice; no orphaned/unknown-provenance files (incl. font subsets).
+[ ] License decision: pick the game's license (all-rights-reserved vs open) and add
+    a copyright notice. If the game lives in a differently-licensed repo, clarify
+    the boundary so the intended license actually applies to the game files.
+[ ] Privacy: if ANY personal data leaves the device (analytics, ads, accounts,
+    crash reports, cloud saves), add a privacy policy + lawful basis/consent
+    (GDPR/UK-GDPR, CCPA, etc.). Pure-local storage usually needs none, but say so.
+[ ] Minors: if the audience includes children, COPPA (US) / age-appropriate-design
+    (UK) / GDPR-K apply — no behavioral ads, minimal data, parental consent flows.
+[ ] Monetization: real-money purchases need Terms of Service, refund/withdrawal
+    policy, consumer-protection compliance, app-store payment rules, and tax
+    handling. Loot boxes / gacha / slot mechanics are regulated as gambling in
+    some jurisdictions (and for minors) — review BEFORE monetizing or shipping
+    simulated-gambling content to young audiences.
+[ ] Age rating: store/portal distribution may require IARC/ESRB/PEGI (violence,
+    horror, gambling themes). Answer the content questionnaire honestly.
+[ ] Platform ToS: read the host/store terms (GitHub Pages, itch.io, App Store,
+    Play Store, Steam) — content rules, revenue share, refund obligations.
+[ ] Accessibility: increasingly a legal expectation for digital products (e.g.
+    European Accessibility Act / ADA). Colorblind-safe cues, remappable input,
+    readable text, subtitles for audio cues — good practice and risk reduction.
+[ ] Export/sanctions + consumer law: minor for a free web game, relevant once you
+    sell across borders. Lawyer territory.
+
+AUREL — CURRENT POSTURE (grounded, Build 76)
+--------------------------------------------
+GOOD:
+- 100% procedural pixel art + Web Audio; no third-party media; no AI-generated PNGs
+  (standing constraint). No ripped assets.
+- Pixelify Sans embedded base64 with FULL OFL-1.1 text + copyright notice in the
+  HTML head comment (00-head.html ~lines 11-90). Compliant.
+- No network calls / analytics / ads / cookies. Only localStorage (mute prefs in
+  30-audio.js + run save in 40-game.js). Data stays on-device.
+- Original enemy/weapon/character names; "Terminator-flavoured" is theme only, no
+  franchise names/logos/designs used.
+- Strong authorship provenance: git history + GAME_SPEC.md + this vault.
+
+OPEN / WATCH:
+- "Aurel Digits" (digits-only U+0030-0039 WOFF2) has NO provenance note. Confirm its
+  origin; if it is a Pixelify Sans subset it is an OFL Modified Version (already
+  renamed, which is correct) — add a derivation + OFL notice next to it. Do not
+  guess the provenance; verify, then document.
+- Repo is a branch of Microsoft @playwright/mcp (Apache-2.0; LICENSE + package.json
+  author Microsoft). AUREL is the user's original addition. Decide AUREL's own
+  copyright/license and keep the upstream LICENSE/NOTICE. Don't relicense upstream.
+- ?reward=slot baseline is a simulated slot machine. Fine as a free, non-monetized
+  baseline today; if ever monetized or shipped to minors, review gambling/loot-box
+  regulation first (coins are score-only right now).
+- Trademark clearance on "AUREL" / "Mellowick Productions" before commercial release.
+- AI-assisted code: keep human authorship record; check target platform AI policy.
+- No age rating / ToS / privacy policy yet — none needed for the current free,
+  local-only web build; revisit at any store/monetized release.

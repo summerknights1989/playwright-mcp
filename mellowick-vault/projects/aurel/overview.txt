@@ -4,7 +4,8 @@ Purpose : Stable identity + links for project one. For live status see
           current-state.txt; for full detail see the repo's GAME_SPEC.md.
 Updated : 2026-12-02 (Build 76)
 See     : current-state.txt, standing-constraints.txt, build-log.txt,
-          baselines.txt, ../../reference/species-table.txt
+          baselines.txt, ../../reference/species-table.txt,
+          ../../playbooks/legal-and-ip.txt (legal posture + release checklist)
 
 WHAT IT IS
 ----------
@@ -45,6 +46,8 @@ CURRENT SHAPE (as of B76 — details in current-state.txt / GAME_SPEC.md)
   glyph-ring halo was rejected by the user — do not reintroduce).
 - Combat: dash never phases a closed door; sealed-entry walk-phase is left-side
   only; ring attacks cover full 360; telegraphs vanish when attacks execute.
+- Legal posture: procedural art/audio, OFL font attributed, local-only data (no
+  telemetry). Open items + release checklist live in playbooks/legal-and-ip.txt.
 
 WHERE THINGS LIVE (repo)
 ------------------------

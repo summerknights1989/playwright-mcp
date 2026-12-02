@@ -176,6 +176,21 @@ BUILD 71 SPECIFICS (combat & field fixes)
 - (Superseded B75) The infected dotted-ring halo was intentional in B71/B73 but the
   user rejected the ring presentation in B75 — replaced by the spore-cloud aura.
 
+LEGAL / IP (standing — all games)
+---------------------------------
+- Original or clearly-licensed assets only; no ripped sprites/music/SFX/fonts/code.
+  Procedural art + Web Audio is the house default (keeps asset copyright risk near zero).
+- Every borrowed asset: record source/author/license/changes and keep the license
+  text + copyright notice WITH the deliverable. Fonts must permit bundling; OFL
+  subsets are Modified Versions — rename + keep the OFL notice.
+- Keep the repo's upstream LICENSE/NOTICE; record the game's own copyright/license.
+- Original names/designs; inspiration only, never franchise names/logos/trade dress.
+- Local-only data by default; any telemetry/accounts/ads triggers privacy law.
+- Before public/commercial release, run playbooks/legal-and-ip.txt's readiness
+  checklist (trademark, license audit, privacy, minors, monetization/gambling, age
+  rating, platform ToS, accessibility, AI disclosure). General guidance, not legal
+  advice — lawyer for commercial/minors.
+
 BASELINES MUST STAY REACHABLE
 -----------------------------
 - ?reward=slot (original slot machine + jackpot + re-spins, pre-B65 default),

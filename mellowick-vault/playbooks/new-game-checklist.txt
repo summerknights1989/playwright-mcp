@@ -1,8 +1,8 @@
 PLAYBOOK — NEW GAME CHECKLIST
 =============================
 Purpose : Stand up a new Mellowick game under HEII without re-deriving the loop.
-Updated : 2026-12-01
-See     : ../studio/heii-v21.txt (sections 0-4), ../01-APEX-FLOW.txt
+Updated : 2026-12-02
+See     : ../studio/heii-v21.txt (sections 0-4), ../01-APEX-FLOW.txt, legal-and-ip.txt
 
 STAGE 0 — CONCEPT CHAT (no code yet)
 ------------------------------------
@@ -10,6 +10,8 @@ STAGE 0 — CONCEPT CHAT (no code yet)
 [ ] Six-line Game Blueprint: Title; Genre/Hook; Orientation; Controls; Style/
     Setting/Palette; Stage 1 Scope. Ask "tweak or build it?".
 [ ] Quick name-conflict search (say it's not a trademark check).
+[ ] Legal posture from day one: original/licensed assets only, record provenance,
+    keep the deliverable dependency-free + local-only data. See legal-and-ip.txt.
 
 STAGE 1 — CORE LOOP GREYBOX
 ---------------------------
@@ -36,6 +38,14 @@ STAGE 5 — SHIP POLISH
 ---------------------
 [ ] Menu/pause/ending/game-over/save/reset; touch/keyboard/controller polish.
 [ ] Baselines reachable; honest handoff; commit-pinned download.
+
+STAGE 6 — LEGAL & DISTRIBUTION READINESS (before public/commercial release)
+-------------------------------------------------------------------------
+[ ] Run the distribution-readiness checklist in legal-and-ip.txt: trademark
+    clearance, asset/font license audit + retained notices, the game's own
+    copyright/license, privacy policy if any data leaves the device, minors/COPPA,
+    monetization/consumer law + simulated-gambling review, age rating, platform ToS,
+    accessibility, AI-content disclosure. Not legal advice — lawyer for commercial.
 
 NEW CONTENT IS WHOLE (every weapon/enemy/pickup/hazard)
 -------------------------------------------------------

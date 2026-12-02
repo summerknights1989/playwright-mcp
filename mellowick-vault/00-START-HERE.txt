@@ -3,7 +3,7 @@ MELLOWICK PRODUCTIONS — SECOND BRAIN
 Purpose : The portable memory of the studio. HEII says HOW we work; this vault
           holds WHAT we decided, built, and learned. Carry the whole folder into
           any new conversation and the apex flow resumes unchanged.
-Updated : 2026-12-01 (AUREL Build 65)
+Updated : 2026-12-02 (AUREL Build 76)
 
 HOW TO USE IN A NEW CONVERSATION
 --------------------------------
@@ -34,7 +34,7 @@ studio/ ................... identity + HEII (constitution + changelog)
 projects/aurel/ ........... project one: overview, state, constraints, log,
                             decisions, baselines, deferred
 playbooks/ ................ reusable across all games: bootstrap, verification,
-                            build & delivery, new-game checklist
+                            build & delivery, new-game checklist, legal & IP
 reference/ ................ pixel art, palette/materials, audio, species, knobs
 lessons/ .................. dead ends — don't retry, here's why
 templates/ ................ blank forms: project, decision, handoff, lesson
