@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-02 (Build 73)
+Updated : 2026-12-02 (Build 74)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -96,6 +96,17 @@ BUILD 70 SPECIFICS (Index refinements)
 - Buttons/UI styled with depth (bevels, hard shadows, press travel); fonts pop
   (dark outlines + colour glows).
 
+BUILD 74 SPECIFICS (glitch fixes & indicator cleanup)
+----------------------------------------------------
+- A CLOSED door blocks the dash completely (no penetration, no pass), even hugging it
+  and including the post-dash momentum slide. The B71 sealed-door walk-through failsafe
+  is WALKING only (gated !p.dash && launchTime===0); it must not let a dash phase through.
+- Enemy animation oscillators must use the STABLE per-instance artSeed, never a
+  position-derived seed (that caused frantic legs/bob/hum/scan while moving). Rivet legs
+  are movement-gated (planted idle). Don't regress clean units to position-seed.
+- Attack telegraphs/indicators (charge lanes, aim fans, lob arcs) are WINDUP tells only
+  and must vanish the instant the enemy begins executing the attack. None may linger.
+
 BUILD 73 SPECIFICS (per-enemy corruption halos)
 ----------------------------------------------
 - The infected corruption halo must DIFFER per enemy (artSeed-driven spin dir/speed,
@@ -123,7 +134,7 @@ BUILD 71 SPECIFICS (combat & field fixes)
 - Hanging slimes stay pinned to the ceiling when the field resizes/expands.
 - Charge-lane telegraph stays fixed at the dash-start origin (does not follow the robot).
 - Slimes burst from defeated enemies fling farther + away from Aurel (no close-combat clip).
-- Locked-out Aurel may phase through a SEALED entry door from the LEFT side only
+- Locked-out Aurel may WALK-phase through a SEALED entry door from the LEFT side only (B74: dashes never phase)
   (anti-softlock precaution); exit doors stay solid, right-side approach blocked.
 - Dark-room blackout must reach the live floor (no bright bottom band after expansion).
 - Infected dotted-ring halo is INTENTIONAL design (not a glitch) — kept, and per-enemy varied since B73.

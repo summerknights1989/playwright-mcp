@@ -1,7 +1,7 @@
 AUREL — BUILD LOG
 =================
 Purpose : One line per build with its commit pin. Full detail in GAME_SPEC.md.
-Updated : 2026-12-02 (Build 73)
+Updated : 2026-12-02 (Build 74)
 See     : overview.txt, ../../playbooks/build-and-delivery.txt
 
 50  ........  working base (base-build50.html) — the designated starting artifact.
@@ -33,6 +33,7 @@ See     : overview.txt, ../../playbooks/build-and-delivery.txt
 71  a51873b  Index +10% scale (17% margins), HP drop +10pts, full 360 rings, hanging anchor, charge-lane freeze, farther death fling, sealed-door left phase, dark-room floor fix.
 72  6318597  Ring direction variety (per-volley spin) + per-enemy VFX signatures (spore/wisp/shard/orb + mote trail + ring-flash), Index +10% again (13.7% margins, 72.6cq stage), taller pause buttons so icons fit.
 73  c464936  Per-enemy infected corruption halos: artSeed drives spin dir/speed+wobble, glyph count, motif (dots/crosses/dashes), radius, squash, anchor offset — infected no longer read as copies. Telegraph rings unchanged.
+74  1d6978c  Closed-door dash block (no sealed exception, no 14px floor, walk-phase gated to !dash && launchTime===0), smooth Rivet/clean-unit animation via stable artSeed + movement-gated legs, charge lanes + sentry aim fans hidden on attack execution.
 
 NOTE
 ----

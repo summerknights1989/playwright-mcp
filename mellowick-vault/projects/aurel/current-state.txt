@@ -1,18 +1,48 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-02 (Build 73)
+Updated : 2026-12-02 (Build 74)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 73 ("PER-ENEMY CORRUPTION HALOS").
-- Commit: c464936 on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1072157 bytes, 14 parts. Local == remote verified.
+- Build: 74 ("GLITCH FIXES & ATTACK-INDICATOR CLEANUP").
+- Commit: 1d6978c on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1073902 bytes, 14 parts. Local == remote verified.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/c464936/aurel/AUREL.html?download=1
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/1d6978c/aurel/AUREL.html?download=1
 
-JUST SHIPPED (Build 73) — per-enemy infected halos
+JUST SHIPPED (Build 74) — glitch fixes & indicator cleanup
+---------------------------------------------------------
+1. Closed-door dash block (incl. hugging + post-dash slide):
+   - dashTarget (40-game.js): removed B71 sealed-door dash exception; any closed
+     gate clamps reach. Removed Math.max(14,reach) floor -> Math.max(0,reach) +
+     hard endpoint clamp ex=min(ex, gt.x-p.w/2-1) vs closed gates ahead of centre.
+   - barrier loop (60-enemies.js): walk-phase failsafe gated !p.dash && launchTime===0
+     so neither dash nor its 0.34s momentum slide phases a closed door. Deliberate
+     walk after recovery still phases a sealed entry door (B71 kept).
+   - Verified: dash at 4px gap + 0.5px hug (sealed) + hug (non-sealed exit) all stop
+     flush right-edge==gate.x; walk-phase regression still passes.
+2. Rivet legs + all clean-unit motion smooth:
+   - Root cause: eldPose gave clean legion/sentry a POSITION seed (x*13.7+y*7.3) so
+     every +seed oscillator jumped ~14rad/px moved -> frantic. Now eldPose uses stable
+     artSeed for ALL enemies. drawRivet also gates leg swing/bob on |mvx|>6 with a
+     stable t*9+artSeed phase (planted idle, smooth walk). Fixes Piston hum/scan,
+     Bulwark stomp, Regent/Marshal + 5 sentry hover bobs, breath/twitch too.
+3. Attack indicators hidden on execution:
+   - drawMachineChargeLane (80-actors.js) early-returns when chargeTime>0 (windup tell
+     only; covers all 7 classic+eld callers).
+   - classic sentry aim fan was gated intent||volley>0 (volley persists while firing)
+     -> now intent only. Eld telegraphs already intent-gated.
+   - Verified: charge lane + sentry fan present in windup, absent while attacking.
+4. Audited: all eld telegraphs/lob arcs intent-gated (vanish on fire); stable-seed fix
+   removes remaining frantic-motion sources.
+- Verified: b74-fixes.mjs ALL B74 CHECKS PASS; b71-fixes regression green (dash-block
+  expectation updated); 0 errors. Proofs: aurel/shots/b74-*.png (8).
+- TEST GOTCHA: an empty room auto-clears and RE-OPENS its gate; door tests must keep a
+  live guard enemy (awareness 0, attackTimer 999) + cleared=false so the gate stays shut.
+
+PRIOR PASS (Build 73) — per-enemy infected halos
 -------------------------------------------------
 User: "rings still constant, same position as all infected mobs ... people will
 assume they are the same enemies." This is the decorative HALO (B61 glyphRing in
@@ -53,7 +83,9 @@ PRIOR PASS (Build 72) — three fixes
 
 VERIFIED
 --------
-- b73-halo.mjs: ALL HALO CHECKS PASS, 0 errors; 6/6 species + 3/3 husk instances
+- b74-fixes.mjs: ALL B74 CHECKS PASS, 0 errors (door dash block x3, walk-phase, rivet
+  stable seed, charge + sentry indicator hide). b71-fixes regression green.
+- (B73, still valid) b73-halo.mjs: ALL HALO CHECKS PASS, 0 errors; 6/6 species + 3/3 husk instances
   distinct signatures. b71-fixes + b72-ring regressions re-run green on B73.
 - (B72, still valid) b72-ring.mjs: ALL RING CHECKS PASS, 0 errors. foreman=shard, sentry=wisp,
   dirge=spore, nullCantor=orb (20 bullets, wail double ring); all ringSig;

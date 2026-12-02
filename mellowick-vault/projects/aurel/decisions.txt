@@ -1,8 +1,21 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-02 (Build 73)
+Updated : 2026-12-02 (Build 74)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B74 — Glitch fixes & indicator cleanup (user spec, four items). Choices:
+  - Closed-door dash: blocked at the dashTarget level (no sealed exception, no 14px
+    minimum, endpoint clamp) AND the barrier level (walk-phase gated !p.dash &&
+    launchTime===0). The post-dash momentum slide counts as dash, not walking, so it
+    can't phase either. B71 deliberate-walk anti-softlock preserved after recovery.
+  - Frantic motion: fixed at the SOURCE (eldPose stable artSeed for all enemies) rather
+    than per-draw patches; drawRivet additionally movement-gates its legs for idle plant.
+    Position-seed was the B61 "clean legion keep position-seed look" choice — reversed
+    now that it's reported as a glitch; per-instance artSeed keeps variety AND smoothness.
+  - Indicators: single-point early-return in drawMachineChargeLane (chargeTime>0) covers
+    all callers; sentry fan re-gated to intent only. Telegraphs are windup-only tells;
+    nothing may linger once the attack executes.
 
 B73 — Per-enemy corruption halos (user: "rings still constant ... same enemies"). Choices:
   - The complaint targets the decorative HALO (B61 glyphRing in corruptionOverlay), not
