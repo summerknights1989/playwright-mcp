@@ -7,7 +7,7 @@ concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives
   hull scenery's art style, on top of Build 53 "CEILING GOO")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
-- **House style:** HEII V16.6 (`HEII_V18.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
+- **House style:** HEII V20 (`HEII_V20.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
 
 ## Build 54 — volumetric goo, matched to the scenery (this pass)
 
