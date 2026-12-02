@@ -3,7 +3,14 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 67 — "MAIN MENU INDEX & STYLIZED HOW TO PLAY" (a player-facing **Index** reachable from both
+- **Current build:** 68 — "MENU SPACING & EDGE-TO-EDGE BOOT" (layout polish on Build 67: the main-menu button
+  column now centres in the band **below the AUREL wordmark** with an **equal gap** from the logo to the first
+  button and from the last button to the screen edge, so the five-button RESUME state lifts off the bottom;
+  the stray **grey horizontal scrollbar** in both menus is gone — the skewed holo buttons overflowed sideways
+  and `overflow-y:auto` had silently enabled `overflow-x:auto`; the pause buttons get **roomier even gaps**
+  instead of clumping; and the pre-splash **boot layer covers the whole screen** (`100lvh` + canvas sized to its
+  own box) so the scene reaches the bottom edge on phones with no gesture-nav black bar. On top of Build 67
+  "MAIN MENU INDEX & STYLIZED HOW TO PLAY" — a player-facing **Index** reachable from both
   the main menu and the pause menu catalogs every active enemy and weapon with stats — real procedural sprite
   thumbnails, tier/type, HP/size and a threat bar for enemies; icon, type tag, trait and DMG/RNG/RATE/HEAT for
   guns. Secret guns and dev-only bosses are gated as locked `???` entries in normal play and **all revealed in
@@ -42,7 +49,39 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 67 — MAIN MENU INDEX & STYLIZED HOW TO PLAY (this pass)
+## Build 68 — MENU SPACING & EDGE-TO-EDGE BOOT (this pass)
+
+User (with phone screenshots): the main-menu EXIT GAME button touches the bottom edge in the five-button RESUME
+state; a grey bar artifact sits in both menus; the pause buttons are cramped despite spare space; and the
+pre-splash boot screens leave a black bar at the bottom. Vision: *"move the 5 buttons up… give the bottom screen
+and the lower part of AUREL equal space."*
+
+1. **Main menu — logo-balanced column.** The title scene now exposes the wordmark's bottom edge as `--logo-bottom`
+   (CSS px) each frame. `#titleMenu` is a flex band from `--logo-bottom` to the screen edge with
+   `justify-content:center`, so the button column centres with an **equal gap** above the first button (below the
+   logo) and below the last button (above the screen edge). Verified by probe at 844×390 (gap 43/45), 390×844
+   (155/157) and 1280×720 (76/78) — no logo overlap, nothing off-screen, in both the 4-button START and 5-button
+   RESUME states. Settings re-anchors to centre its rows in the same band. Proof: `shots/b68fix-land-main-resume.png`,
+   `shots/b68fix-port-main-resume.png`, `shots/b68fix-desk-main-resume.png`, `shots/b68fix-land-main-settings.png`.
+2. **Grey bar removed.** The skewed/animated holo buttons overflow horizontally (~155px); the B67 `overflow-y:auto`
+   computed `overflow-x:auto`, drawing a horizontal scrollbar (hidden in earlier proofs by `--hide-scrollbars`).
+   The main menu is no longer a scroll container (`overflow:visible`, buttons fit by centring); the pause view keeps
+   vertical scroll for How to Play but clips horizontal overflow and hides scrollbars (`overflow-x:hidden`,
+   `scrollbar-width:none`, `::-webkit-scrollbar{display:none}`).
+3. **Pause — roomier gaps.** Pause-list gap raised to `clamp(8px,2.6vh,20px)` (short screens `clamp(7px,2.2vh,14px)`),
+   replacing the old 4px clamp. Probe gaps went from `[4,4,5,5,4]` to `[8,9,9,9,9]` on phone landscape and ~20px on
+   portrait/desktop. Proof: `shots/b68fix-land-pause.png`, `shots/b68fix-port-pause.png`.
+4. **Edge-to-edge boot.** `#bootLayer` uses `100lvh` (large viewport) so it covers the full screen incl. the
+   gesture-nav strip, and `sizeBootCanvas` sizes from the canvas's own client box (not `innerHeight`) so the scene
+   stays aspect-correct and reaches the bottom edge — no black bar on the pre-splash rotate/fullscreen screens.
+   (Headless can't reproduce the device chrome strip; verified the scene still fills with 0 errors, device re-test
+   pending.)
+
+Verified: smokes **242/242 + 181/181**; real-browser frames 0 page errors at phone portrait, short landscape and
+desktop, scrollbars ON; Index + How to Play unchanged (`shots/b68reg-how-to-play.png`). The boot black-bar fix is
+the standard large-viewport remedy and awaits the user's on-device confirmation.
+
+## Build 67 — MAIN MENU INDEX & STYLIZED HOW TO PLAY (previous pass)
 
 User: *"Add an Index to the main menu cataloging all enemies (with stats) and all weapons (with stats). Rework
 How to Play to be stylized and visually engaging — icons, visual framing, clean hierarchy — not plain squares of

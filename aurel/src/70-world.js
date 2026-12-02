@@ -1464,8 +1464,10 @@
         drawBoot(dt);
       }
       function sizeBootCanvas(short) {
-        const w = Math.max(1, window.innerWidth || 1);
-        const h = Math.max(1, window.innerHeight || 1);
+        // Build 68: size from the canvas's actual displayed box (the 100lvh boot layer), not innerHeight, so the
+        // scene matches the full-screen layer incl. the gesture-nav strip — no bottom black bar on phones.
+        const w = Math.max(1, bootCanvas.clientWidth || window.innerWidth || 1);
+        const h = Math.max(1, bootCanvas.clientHeight || window.innerHeight || 1);
         const W = Math.round(w >= h ? short * w / h : short);
         const H = Math.round(w >= h ? short : short * h / w);
         if (bootCanvas.width === W && bootCanvas.height === H) return;
@@ -2561,6 +2563,11 @@
         const colPx = Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
         const column = `${(colPx / Math.max(1, cssW) * 100).toFixed(2)}%`;
         if (ui.titleMenu.style.getPropertyValue?.('--col') !== column) ui.titleMenu.style.setProperty('--col', column);
+        // Build 68: expose the wordmark's bottom edge (CSS px) so the button column can centre in the band
+        // below it — equal gap from the logo to the first button and from the last button to the screen edge.
+        const logoBottomCss = (cy + 11 * logoScale + 4) / scene.height * cssH;
+        const lb = `${logoBottomCss.toFixed(1)}px`;
+        if (ui.titleMenu.style.getPropertyValue?.('--logo-bottom') !== lb) ui.titleMenu.style.setProperty('--logo-bottom', lb);
         let k = mode === 'splash' ? clamp(titleT / .8, 0, 1) : clamp((menuClock - 2.5) / .5, 0, 1);
         if (mode === 'launch') k = clamp(1 - titleT / .45, 0, 1);
         if (mode === 'paused') k = 0;

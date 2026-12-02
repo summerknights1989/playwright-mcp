@@ -1316,7 +1316,9 @@
     body.compact-touch #toast span { font-size: 10px; }
     body.compact-touch #roomTag { top: 20%; padding: 3px 8px; font-size: 11px; }
     /* Boot layer: rotate / fullscreen prompts and the studio splash, in the title's holo style. */
-    #bootLayer { position: fixed; z-index: 40; inset: 0; overflow: hidden; background: #060a1c; touch-action: none; user-select: none; -webkit-user-select: none; }
+    /* Build 68: 100lvh (large viewport) covers the whole screen incl. the gesture-nav strip, so the pre-splash
+       scene reaches the bottom edge on phones (no black bar). Falls back to 100vh / inset on older browsers. */
+    #bootLayer { position: fixed; z-index: 40; inset: 0; height: 100vh; height: 100lvh; overflow: hidden; background: #060a1c; touch-action: none; user-select: none; -webkit-user-select: none; }
     #bootLayer[hidden] { display: none; }
     #bootCanvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
     .boot-panel { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 7px; max-width: 470px; }
@@ -1396,25 +1398,45 @@
     body.pause-v2 #pausePanel:has(#pauseViewHelp:not([hidden])) .pause-list { width: min(100%, 300px); margin: 0 auto; }
     @media (orientation: landscape) { body.pause-v2 #pausePanel .pause-guide { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-    /* ---------- Build 67: menu layout guard (logo pinned, buttons never overlap or run off-screen) ----------
-       Placed AFTER the base pause-v2 rules so these win. The panel is a height-budgeted flex column: the
-       logo is pinned (flex:none) and only the button list scrolls if space is tight; safe centering keeps
-       the top from clipping; short screens shrink the logo + buttons so all six fit without scrolling. */
+    /* ---------- Build 68: menu layout (logo-balanced main column, roomy pause, no scrollbar artifact) ----------
+       Placed AFTER the base menu rules so these win. */
     #overlay { place-items: safe center; }
+
+    /* MAIN MENU: centre the button column in the band BELOW the AUREL wordmark. --logo-bottom is the logo's
+       bottom edge in CSS px (set by the title scene each frame). The column is a flex band from there to the
+       screen edge; justify-content:center gives an EQUAL gap above the first button and below the last, so the
+       five RESUME-state buttons lift off the bottom edge. No scroll container => no stray horizontal scrollbar. */
+    #titleMenu {
+      top: var(--logo-bottom, 52%);
+      bottom: 0;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 0;
+      max-height: none;
+      overflow: visible;
+    }
+    #titleMenu .menu-page { max-height: none; overflow: visible; }
+    #titleMenu .main-page { width: 100%; }
+    /* Settings overlay centres its rows in the same band (replaces the old vh-based lift). */
+    #titleMenu .settings-page { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+
+    /* PAUSE: pinned logo + a roomier, evenly spaced button list. The view still scrolls for the long How to
+       Play list, but scrollbars are hidden and horizontal overflow is clipped (kills the grey bar artifact). */
     body.pause-v2 #pausePanel { display: flex; flex-direction: column; max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
     body.pause-v2 #pausePanel #pauseLogo { flex: none; }
-    body.pause-v2 #pausePanel .pause-view { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow-y: auto; }
-    body.pause-v2 #pausePanel .pause-view .pause-list { flex: none; }
+    body.pause-v2 #pausePanel .pause-view { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+    body.pause-v2 #pausePanel .pause-view::-webkit-scrollbar { display: none; }
+    body.pause-v2 #pausePanel .pause-view .pause-list { flex: none; gap: clamp(8px, 2.6vh, 20px); }
     body.pause-v2 #pausePanel .legend { flex: none; }
     @media (max-height: 480px) {
       body.pause-v2 #pausePanel #pauseLogo { width: min(40vw, 168px); margin-bottom: 6px; }
       body.pause-v2 #pausePanel .holo { height: clamp(26px, 6.4vh, 34px); font-size: clamp(11px, 3vh, 14px); }
-      body.pause-v2 #pausePanel .pause-list { gap: 4px; }
+      body.pause-v2 #pausePanel .pause-view .pause-list { gap: clamp(7px, 2.2vh, 14px); }
       body.pause-v2 #pausePanel .legend { display: none; }
       body.pause-v2 #pausePanel .pause-status { margin-bottom: 4px; }
     }
-    #titleMenu { max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
-    #titleMenu .menu-page { max-height: calc(100dvh - 150px); overflow-y: auto; }
     @keyframes holoIn { from { opacity: 0; transform: translateX(64px) skewX(-10deg); } to { opacity: 1; transform: none; } }
     /* Build 44: tactile pixel-tech controls and a denser, modular bottom readout.
        ?ui=classic leaves the supplied Build 43 HUD and touch controls untouched. */
@@ -2165,7 +2187,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 67;
+      const BUILD = 68;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -11816,8 +11838,10 @@
         drawBoot(dt);
       }
       function sizeBootCanvas(short) {
-        const w = Math.max(1, window.innerWidth || 1);
-        const h = Math.max(1, window.innerHeight || 1);
+        // Build 68: size from the canvas's actual displayed box (the 100lvh boot layer), not innerHeight, so the
+        // scene matches the full-screen layer incl. the gesture-nav strip — no bottom black bar on phones.
+        const w = Math.max(1, bootCanvas.clientWidth || window.innerWidth || 1);
+        const h = Math.max(1, bootCanvas.clientHeight || window.innerHeight || 1);
         const W = Math.round(w >= h ? short * w / h : short);
         const H = Math.round(w >= h ? short : short * h / w);
         if (bootCanvas.width === W && bootCanvas.height === H) return;
@@ -12913,6 +12937,11 @@
         const colPx = Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
         const column = `${(colPx / Math.max(1, cssW) * 100).toFixed(2)}%`;
         if (ui.titleMenu.style.getPropertyValue?.('--col') !== column) ui.titleMenu.style.setProperty('--col', column);
+        // Build 68: expose the wordmark's bottom edge (CSS px) so the button column can centre in the band
+        // below it — equal gap from the logo to the first button and from the last button to the screen edge.
+        const logoBottomCss = (cy + 11 * logoScale + 4) / scene.height * cssH;
+        const lb = `${logoBottomCss.toFixed(1)}px`;
+        if (ui.titleMenu.style.getPropertyValue?.('--logo-bottom') !== lb) ui.titleMenu.style.setProperty('--logo-bottom', lb);
         let k = mode === 'splash' ? clamp(titleT / .8, 0, 1) : clamp((menuClock - 2.5) / .5, 0, 1);
         if (mode === 'launch') k = clamp(1 - titleT / .45, 0, 1);
         if (mode === 'paused') k = 0;
