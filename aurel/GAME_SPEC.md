@@ -3,7 +3,14 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 68 — "MENU SPACING & EDGE-TO-EDGE BOOT" (layout polish on Build 67: the main-menu button
+- **Current build:** 69 — "INDEX MASTER/DETAIL REDESIGN" (the Index is rebuilt from a bare card grid into a
+  framed **master/detail browser over the main-menu scene**, inset with margins on all sides. Three columns
+  **15% / 35% / 50%**: a bookmark-style tab rail (ENEMIES / WEAPONS with pixel icons), a scrollable name list,
+  and a detail stage showing the **live animated enemy sprite** (drawn each frame from the in-game art, so it
+  breathes/glows) or a floating weapon icon. Enemy detail shows **only THREAT and HP — no dimensions**; weapons
+  show their type tag + DMG/RNG/RATE/HEAT. BACK sits upper-right. Secrets stay locked `???` in normal play and
+  reveal in Dev Mode. Reachable from main + pause; both render the clean menu backdrop with no logo clash. On
+  top of Build 68 "MENU SPACING & EDGE-TO-EDGE BOOT" — the main-menu button
   column now centres in the band **below the AUREL wordmark** with an **equal gap** from the logo to the first
   button and from the last button to the screen edge, so the five-button RESUME state lifts off the bottom;
   the stray **grey horizontal scrollbar** in both menus is gone — the skewed holo buttons overflowed sideways
@@ -49,7 +56,35 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 68 — MENU SPACING & EDGE-TO-EDGE BOOT (this pass)
+## Build 69 — INDEX MASTER/DETAIL REDESIGN (this pass)
+
+User: the Index is bare; rebuild it over the main-menu background with margins, beautified and appropriately
+sized. Divide the UI **15% / 35% / 50%**: 15% = ENEMIES + WEAPONS bookmark tabs with icons; 35% = scrollable name
+buttons; 50% = the animated enemy image with **only threat level and HP (no dimensions)**. BACK upper-right.
+
+1. **Framed master/detail over the scene.** `#indexPanel` is inset by `clamp(12px,3vmin,30px)` + safe-area on all
+   sides; `.index-frame` is a semi-transparent holo-bordered panel so the main-menu space scene shows through the
+   margins. `indexOpen` makes `drawWorld` render the title backdrop (ship at rest, **no logo**) for both main- and
+   pause-origin, so the Index always sits on the clean menu background.
+2. **15% bookmark rail.** Vertical ENEMIES / WEAPONS tabs styled as notched bookmark ribbons with procedural pixel
+   icons (`guideIcon('foe')` skull, `guideIcon('guns')`). Selected tab glows teal. Labels hide on narrow screens.
+3. **35% scrollable names.** A single scrollable list of all entries (no pagination), colour-coded by species/gun
+   glow with a tier tag; the selected row is highlighted and keyboard selection scrolls into view. Locked secrets
+   show `???`.
+4. **50% animated detail.** Enemies render **live** into `#indexDetailCanvas` each frame via `renderIndexDetail()`
+   (`withContext` + `eldPose`, which reads `visualTime`) — the sprite breathes/twitches/glows exactly as in-game.
+   Detail shows name, `T# · TYPE [· INFECTED]`, and **THREAT pips + HP only**. Weapons show a floating glowing icon
+   (`weaponIcon`) + type tag + DMG/RNG/RATE/HEAT. Locked entries show a dashed `?` placeholder + "Reveal in Dev Mode".
+5. **BACK upper-right**, Esc/Backspace close, Tab/←/→ switch category, ↑/↓ move selection.
+
+Verified: smokes **242/242 + 181/181** (data layer unchanged); real-browser probes at 1280×720, 390×844, 844×390
+confirm columns exactly **15/35/50**, equal margins, scrollable 26-entry list, BACK upper-right, **detail canvas
+actually painted** (animated), nothing off-screen, **0 page errors**, from both main and pause. Dev Mode reveals
+the secret guns. Proofs: `shots/b69-desk-index-enemies.png`, `b69-desk-index-enemies-detail.png`,
+`b69-desk-index-weapons.png`, `b69-port-index-enemies.png`, `b69-land-index-enemies.png`,
+`b69-dev-index-weapons.png`, `b69-desk-index-from-pause.png`.
+
+## Build 68 — MENU SPACING & EDGE-TO-EDGE BOOT (previous pass)
 
 User (with phone screenshots): the main-menu EXIT GAME button touches the bottom edge in the five-button RESUME
 state; a grey bar artifact sits in both menus; the pause buttons are cramped despite spare space; and the

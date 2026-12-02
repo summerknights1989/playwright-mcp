@@ -1149,11 +1149,12 @@
         worldLabels.length = 0;
         g.save();
         const pauseTitleBg = mode === 'paused' && urlParams.get('ui') !== 'classic';
-        if (mode === 'catalog' || TITLE_MODES.has(mode) || mode === 'lift' || pauseTitleBg) {
+        const indexBg = indexOpen && urlParams.get('ui') !== 'classic';
+        if (mode === 'catalog' || TITLE_MODES.has(mode) || mode === 'lift' || pauseTitleBg || indexBg) {
           if (mode === 'catalog') (mobCatalog && ELDRITCH.catalog ? ELDRITCH.catalog : heroCatalog ? drawHeroCatalog : uiCatalog ? drawUiCatalog : drawCatalog)();
           else if (mode === 'lift') drawLiftScene();
-          else if (pauseTitleBg) {
-            // Build 41-42: pause shows the main-menu backdrop (space, planet, Aurel's ship at rest), no logo.
+          else if (pauseTitleBg || indexBg) {
+            // Build 41-42/69: pause + Index show the main-menu backdrop (space, planet, ship at rest), no logo.
             const savedClock = menuClock;
             menuClock = 3;
             drawTitleScene();
@@ -1342,6 +1343,7 @@
             if (TITLE_MODES.has(mode)) drawLogo(visualTime);
             if (mode === 'paused') drawPauseLogo(visualTime);
             drawWorld();
+            if (indexOpen) renderIndexDetail();
             if (!ui.hud.hidden) drawHudMeters(dt);
           }
           Sound.update(dt, boot.phase !== 'done' ? 'off' : musicState());

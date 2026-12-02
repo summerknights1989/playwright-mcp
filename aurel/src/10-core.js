@@ -24,7 +24,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 68;
+      const BUILD = 69;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -385,7 +385,8 @@
         guns: ['...........', '........a..', '.......aa..', '..aaaaaaaa.', '..aaaaaaaa.', '.......aa..', '........a..', '...........', '...........', '...........', '...........'],
         rewards: ['...........', '..ggggggg..', '..g.....g..', '..ggggggg..', '..g..w..g..', '..g..w..g..', '..g.....g..', '..ggggggg..', '...........', '...........', '...........'],
         coins: ['....ggg....', '...ggggg...', '..ggwwwgg..', '..ggw.wgg..', '..ggwwwgg..', '...ggggg...', '....ggg....', '...........', '...........', '...........', '...........'],
-        objective: ['..aaaaaaa..', '..a.....a..', '..a.....a..', '..a.....a..', '..aaaaaaa..', '..a........', '..a........', '..a........', '..a........', '...........', '...........']
+        objective: ['..aaaaaaa..', '..a.....a..', '..a.....a..', '..a.....a..', '..aaaaaaa..', '..a........', '..a........', '..a........', '..a........', '...........', '...........'],
+        foe: ['...........', '..aaaaaaa..', '.aaaaaaaaa.', '.arr.a.rra.', '.arr.a.rra.', '.aaaaaaaaa.', '.aa.aaa.aa.', '.a.a.a.a.a.', '..aaaaaaa..', '...........', '...........']
       };
       const guideIconCache = new Map();
       function guideIcon(name) {

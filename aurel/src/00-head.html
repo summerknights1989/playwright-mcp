@@ -871,57 +871,82 @@
 
     /* ---------- Build 67: Index panel ---------- */
     .holo-ico.index { filter: drop-shadow(0 0 4px rgba(127, 240, 224, .45)); }
+    /* ---------- Build 69: Index — framed master/detail over the main-menu scene ---------- */
     #indexPanel {
-      position: fixed; inset: 0; z-index: 18; display: flex; flex-direction: column; color: #fff6dc;
-      padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
-      background: radial-gradient(ellipse at 50% 38%, rgba(12, 20, 52, .97), rgba(4, 7, 20, .99));
+      position: fixed; inset: 0; z-index: 18; display: flex; color: #fff6dc;
+      padding: calc(clamp(12px, 3vmin, 30px) + env(safe-area-inset-top)) calc(clamp(12px, 3vmin, 30px) + env(safe-area-inset-right)) calc(clamp(12px, 3vmin, 30px) + env(safe-area-inset-bottom)) calc(clamp(12px, 3vmin, 30px) + env(safe-area-inset-left));
     }
     #indexPanel[hidden] { display: none; }
-    .index-head { display: flex; align-items: center; gap: 12px; flex: none; margin-bottom: 10px; }
-    #indexTitle { margin: 0; font-size: clamp(18px, 4.5vh, 26px); letter-spacing: .18em; color: #7ff0e0; text-shadow: 2px 2px 0 #0b0814, 0 0 12px rgba(127, 240, 224, .3); }
+    .index-frame {
+      flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border: 2px solid transparent;
+      background: linear-gradient(180deg, rgba(8, 13, 34, .84), rgba(4, 7, 20, .9)) padding-box, linear-gradient(135deg, #8ff7e8, #5ab4ff 45%, #4f72f2) border-box;
+      box-shadow: 0 6px 0 rgba(3, 6, 18, .7), 0 0 40px rgba(8, 14, 40, .55), inset 0 0 60px rgba(10, 20, 56, .35);
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    }
+    .index-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 9px 14px; border-bottom: 1px solid rgba(127, 240, 224, .25); }
+    #indexTitle { margin: 0; font-size: clamp(15px, 3.2vh, 23px); letter-spacing: .22em; color: #7ff0e0; text-shadow: 2px 2px 0 #0b0814, 0 0 12px rgba(127, 240, 224, .3); }
     .index-back {
-      flex: none; padding: 7px 14px; border: 2px solid transparent; cursor: pointer; color: #c8d4ff; font: inherit; font-weight: 800; letter-spacing: .1em;
+      margin-left: auto; flex: none; padding: 7px 16px; border: 2px solid transparent; cursor: pointer; color: #c8d4ff; font: inherit; font-weight: 800; letter-spacing: .12em;
       background: linear-gradient(180deg, rgba(18, 26, 52, .92), rgba(8, 12, 30, .95)) padding-box, linear-gradient(135deg, #a9c0ff, #4f72f2 60%, #33465d) border-box;
       clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
     }
     .index-back span { margin-right: 4px; }
-    .index-tabs { display: flex; gap: 6px; margin-left: auto; }
-    .index-tab {
-      padding: 7px 16px; border: 2px solid transparent; cursor: pointer; color: #a9c0ff; font: inherit; font-weight: 800; letter-spacing: .1em;
-      background: linear-gradient(180deg, rgba(14, 20, 44, .9), rgba(6, 10, 26, .95)) padding-box, linear-gradient(135deg, #3a4a6a, #23304a) border-box;
-      clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    .index-back:active { transform: translateY(2px); }
+    .index-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 15% 35% 50%; }
+    /* 15% — bookmark rail */
+    .index-rail { display: flex; flex-direction: column; gap: 12px; padding: 16px 8px; border-right: 1px solid rgba(127, 240, 224, .18); }
+    .index-bookmark {
+      display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 13px 4px 18px; border: 0; cursor: pointer; color: #a9c0ff; font: inherit; font-weight: 800; letter-spacing: .08em;
+      background: linear-gradient(180deg, rgba(16, 24, 52, .9), rgba(8, 12, 30, .92));
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%);
+      box-shadow: inset 0 0 0 1px rgba(169, 192, 255, .25); transition: filter .12s ease, color .12s ease;
     }
-    .index-tab[aria-selected="true"] { color: #fff6dc; background: linear-gradient(180deg, rgba(20, 34, 82, .95), rgba(10, 16, 44, .98)) padding-box, linear-gradient(100deg, #8ff7e8, #5ab4ff 40%, #4f72f2) border-box; }
-    .index-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; align-content: start; padding: 4px 2px; }
-    .index-entry {
-      --gun: #4f72f2; --gun-light: #a9c0ff; --gun-dark: #33465d;
-      display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 2px; align-items: center;
-      min-height: 88px; padding: 10px; border: 2px solid transparent; color: #fff6dc; font: inherit; text-align: left; cursor: pointer;
-      background: linear-gradient(180deg, rgba(20, 34, 82, .9), rgba(8, 14, 40, .95)) padding-box, linear-gradient(135deg, var(--gun-light), var(--gun) 50%, var(--gun-dark)) border-box;
-      box-shadow: 0 3px 0 rgba(3, 6, 18, .8), inset 0 0 18px color-mix(in srgb, var(--gun) 16%, transparent);
-      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-      transition: transform .12s ease, filter .12s ease;
+    .index-bookmark .bm-ico { width: clamp(22px, 4.4vh, 34px); height: clamp(22px, 4.4vh, 34px); image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(1px 1px 0 #0b0814); }
+    .index-bookmark .bm-label { font-size: clamp(8px, 1.7vh, 11px); }
+    .index-bookmark[aria-selected="true"] { color: #fff6dc; background: linear-gradient(180deg, rgba(28, 48, 104, .96), rgba(12, 20, 52, .98)); box-shadow: inset 0 0 0 1px #7ff0e0, inset 0 0 16px rgba(127, 240, 224, .25); }
+    .index-bookmark[aria-selected="true"] .bm-ico { filter: drop-shadow(0 0 5px rgba(127, 240, 224, .5)); }
+    /* 35% — scrollable names */
+    .index-list { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #4f72f2 rgba(8, 12, 30, .6); display: flex; flex-direction: column; gap: 6px; padding: 12px 10px; border-right: 1px solid rgba(127, 240, 224, .18); }
+    .index-list::-webkit-scrollbar { width: 8px; }
+    .index-list::-webkit-scrollbar-thumb { background: #4f72f2; }
+    .index-list::-webkit-scrollbar-track { background: rgba(8, 12, 30, .6); }
+    .index-name-btn {
+      --gun: #4f72f2; --gun-light: #a9c0ff;
+      flex: none; display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 11px; border: 1px solid transparent; cursor: pointer; color: #dbe4ff; font: inherit; text-align: left; letter-spacing: .04em;
+      background: linear-gradient(180deg, rgba(16, 24, 52, .8), rgba(8, 12, 30, .85));
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); transition: filter .12s ease, transform .12s ease;
     }
-    .index-entry:active { transform: translateY(2px); filter: brightness(1.15); }
-    @media (hover: hover) and (pointer: fine) { .index-entry:hover { transform: translateY(-2px); filter: brightness(1.15); } }
-    .index-sprite { grid-row: 1 / span 3; width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(2px 2px 0 #0b0814); }
-    .index-icon { grid-row: 1 / span 3; width: 48px; height: 48px; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(2px 2px 0 #0b0814) drop-shadow(0 0 6px var(--gun)); }
-    .index-name { align-self: end; font-weight: 800; font-size: clamp(12px, 3vh, 15px); letter-spacing: .05em; color: var(--gun-light); text-shadow: 1px 1px 0 #0b0814; }
-    .index-sub { font-size: 11px; color: #7ff0e0; letter-spacing: .1em; }
-    .index-stats, .index-line { font-size: 11px; color: #c8d4ff; line-height: 1.25; }
-    .index-statrow { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 10px; color: #a9c0ff; letter-spacing: .04em; }
-    .index-statrow b { color: #fff6dc; font-weight: 700; }
-    .index-pips { display: inline-flex; gap: 2px; vertical-align: middle; }
-    .index-pips i { width: 6px; height: 6px; background: #22304a; }
-    .index-pips i.on { background: var(--gun); box-shadow: 0 0 4px color-mix(in srgb, var(--gun) 60%, transparent); }
-    .index-tag { display: inline-block; padding: 1px 6px; border: 1px solid var(--gun); color: var(--gun-light); font-size: 9px; letter-spacing: .12em; }
-    .index-entry.locked { cursor: default; opacity: .85; }
-    .index-entry.locked .index-sprite { display: grid; place-items: center; width: 64px; height: 64px; font-size: 30px; font-weight: 800; color: #52617d; background: rgba(4, 8, 20, .6); border: 1px dashed #33465d; }
-    .index-foot { flex: none; display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 10px; }
-    .index-page { width: 42px; height: 34px; border: 2px solid transparent; cursor: pointer; color: #c8d4ff; font: inherit; font-size: 18px; font-weight: 800; background: linear-gradient(180deg, rgba(18, 26, 52, .92), rgba(8, 12, 30, .95)) padding-box, linear-gradient(135deg, #a9c0ff, #4f72f2 60%, #33465d) border-box; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
-    .index-page[disabled] { opacity: .4; cursor: default; }
-    .index-pageno { letter-spacing: .14em; color: #a9c0ff; font-size: 13px; }
-    @media (max-width: 620px) { .index-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .index-head { flex-wrap: wrap; } .index-tabs { margin-left: 0; } }
+    .index-name-btn .nb-name { font-weight: 800; font-size: clamp(11px, 2.3vh, 14px); color: var(--gun-light); text-shadow: 1px 1px 0 #0b0814; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .index-name-btn .nb-tier { margin-left: auto; flex: none; font-size: 10px; color: #7ff0e0; letter-spacing: .08em; }
+    .index-name-btn[aria-selected="true"] { color: #fff6dc; background: linear-gradient(180deg, rgba(28, 48, 104, .95), rgba(12, 20, 52, .98)) padding-box, linear-gradient(135deg, var(--gun-light), var(--gun)) border-box; box-shadow: inset 0 0 14px color-mix(in srgb, var(--gun) 22%, transparent); }
+    .index-name-btn:active { transform: translateY(1px); }
+    @media (hover: hover) and (pointer: fine) { .index-name-btn:hover { filter: brightness(1.18); } }
+    .index-name-btn.locked { opacity: .7; }
+    .index-name-btn.locked .nb-name { color: #6b7a99; }
+    /* 50% — animated detail */
+    .index-detail { --gun: #4f72f2; --gun-light: #a9c0ff; min-height: 0; display: flex; flex-direction: column; padding: 14px 16px; }
+    .index-stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; position: relative; }
+    #indexDetailCanvas { width: min(100%, 52vh); height: min(100%, 52vh); image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(3px 4px 0 rgba(3, 6, 18, .6)); }
+    .index-detail-icon { width: min(70%, 34vh); height: min(70%, 34vh); image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(2px 2px 0 #0b0814) drop-shadow(0 0 12px var(--gun)); animation: indexFloat 3s ease-in-out infinite; }
+    @keyframes indexFloat { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
+    .index-locked { display: grid; place-items: center; width: min(50%, 22vh); height: min(50%, 22vh); font-size: clamp(40px, 12vh, 80px); font-weight: 800; color: #52617d; background: rgba(4, 8, 20, .6); border: 2px dashed #33465d; }
+    .index-detail-info { flex: none; text-align: center; padding-top: 10px; border-top: 1px solid rgba(127, 240, 224, .2); margin-top: 10px; }
+    #indexDetailName { margin: 0 0 4px; font-size: clamp(15px, 3.2vh, 22px); letter-spacing: .08em; color: #fff6dc; text-shadow: 2px 2px 0 #0b0814; }
+    .index-detail-sub { font-size: clamp(10px, 2vh, 13px); color: #7ff0e0; letter-spacing: .12em; margin-bottom: 8px; min-height: 1em; }
+    .index-detail-stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 22px; font-size: clamp(11px, 2.2vh, 14px); color: #c8d4ff; letter-spacing: .06em; }
+    .index-detail-stats .ds { display: inline-flex; align-items: center; gap: 7px; }
+    .index-detail-stats .ds b { color: #fff6dc; font-weight: 800; }
+    .index-detail-stats .index-pips { display: inline-flex; gap: 3px; }
+    .index-detail-stats .index-pips i { width: 8px; height: 8px; background: #22304a; }
+    .index-detail-stats .index-pips i.on { background: var(--gun); box-shadow: 0 0 5px color-mix(in srgb, var(--gun) 60%, transparent); }
+    .index-detail-stats .index-tag { display: inline-block; padding: 1px 7px; border: 1px solid var(--gun); color: var(--gun-light); font-size: 10px; letter-spacing: .12em; }
+    @media (max-width: 620px) {
+      .index-bookmark .bm-label { display: none; }
+      .index-rail { padding: 12px 5px; }
+      .index-detail { padding: 10px; }
+      .index-list { padding: 10px 7px; }
+      .index-detail-stats { gap: 6px 14px; }
+    }
 
     /* ---------- Build 67: stylized How to Play icon cards ---------- */
     .pause-guide div { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 9px; row-gap: 1px; align-items: center; padding: 8px 10px 8px 8px; border: 1px solid transparent; border-radius: 0;
@@ -2081,19 +2106,30 @@
     </div>
   </nav>
   <section id="indexPanel" class="index-card" aria-labelledby="indexTitle" hidden>
-    <div class="index-head">
-      <button id="indexBack" class="index-back" type="button" aria-label="Back"><span aria-hidden="true">&#8249;</span> BACK</button>
-      <h2 id="indexTitle">INDEX</h2>
-      <div class="index-tabs" role="tablist" aria-label="Index category">
-        <button id="indexTabEnemies" class="index-tab" role="tab" aria-selected="true" type="button">ENEMIES</button>
-        <button id="indexTabWeapons" class="index-tab" role="tab" aria-selected="false" type="button">WEAPONS</button>
+    <div class="index-frame">
+      <header class="index-top">
+        <h2 id="indexTitle">INDEX</h2>
+        <button id="indexBack" class="index-back" type="button" aria-label="Back"><span aria-hidden="true">&#8249;</span> BACK</button>
+      </header>
+      <div class="index-body">
+        <nav class="index-rail" role="tablist" aria-label="Index category">
+          <button id="indexTabEnemies" class="index-bookmark" role="tab" aria-selected="true" type="button"><img class="bm-ico" data-bm="foe" alt=""><span class="bm-label">ENEMIES</span></button>
+          <button id="indexTabWeapons" class="index-bookmark" role="tab" aria-selected="false" type="button"><img class="bm-ico" data-bm="guns" alt=""><span class="bm-label">WEAPONS</span></button>
+        </nav>
+        <div id="indexList" class="index-list" role="listbox" aria-label="Entries"></div>
+        <div class="index-detail">
+          <div class="index-stage">
+            <canvas id="indexDetailCanvas" width="240" height="240" aria-hidden="true"></canvas>
+            <img id="indexDetailIcon" class="index-detail-icon" alt="" hidden>
+            <div id="indexDetailLocked" class="index-locked" hidden>?</div>
+          </div>
+          <div class="index-detail-info">
+            <h3 id="indexDetailName">&#8212;</h3>
+            <div id="indexDetailSub" class="index-detail-sub"></div>
+            <div id="indexDetailStats" class="index-detail-stats"></div>
+          </div>
+        </div>
       </div>
-    </div>
-    <div id="indexGrid" class="index-grid"></div>
-    <div class="index-foot">
-      <button id="indexPrev" class="index-page" type="button" aria-label="Previous page">&#8249;</button>
-      <span id="indexPage" class="index-pageno">1 / 1</span>
-      <button id="indexNext" class="index-page" type="button" aria-label="Next page">&#8250;</button>
     </div>
   </section>
 

@@ -2552,7 +2552,7 @@
         const arrive = clamp(menuClock / 2.6, 0, 1);
         const thrust = mode === 'launch' ? 1 + titleT * 2.5 : .22 + Math.sin(t * 3) * .05 + (1 - arrive) * .3;
         const bob = Math.sin(t * Math.PI / 2) * 2 * s * smooth01(arrive);
-        if (mode !== 'splash' && mode !== 'paused') drawTitleShip(nose, Math.round(140 + bob), s, t, thrust);
+        if ((mode !== 'splash' && mode !== 'paused') || indexOpen) drawTitleShip(nose, Math.round(140 + bob), s, t, thrust);
         const leftBound = rest - 36 * s;
         const room = W - 8 - leftBound;
         const logoScale = mode === 'splash' ? clamp(Math.floor((W - 24) / 66), 2, 4) : clamp(Math.floor(room / 66), 2, 4);
@@ -2570,7 +2570,7 @@
         if (ui.titleMenu.style.getPropertyValue?.('--logo-bottom') !== lb) ui.titleMenu.style.setProperty('--logo-bottom', lb);
         let k = mode === 'splash' ? clamp(titleT / .8, 0, 1) : clamp((menuClock - 2.5) / .5, 0, 1);
         if (mode === 'launch') k = clamp(1 - titleT / .45, 0, 1);
-        if (mode === 'paused') k = 0;
+        if (mode === 'paused' || indexOpen) k = 0;
         if (k > 0) {
           const scale = mode === 'splash' ? logoScale : logoScale + (1 - (1 - Math.pow(1 - k, 3))) * .9;
           const w = Math.round(64 * scale);

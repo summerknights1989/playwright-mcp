@@ -489,76 +489,96 @@
       });
 
       // ---------- Build 67: Index (enemies + weapons with stats), reachable from main + pause ----------
-      const INDEX_PER_PAGE = 8;
-      let indexTab = 'enemies', indexPageNo = 0, indexReturn = 'title';
+      // Build 69: Index is a master/detail browser — bookmark rail (enemies/weapons), a scrollable name list,
+      // and an animated detail stage (enemy sprite drawn live each frame; weapon icon floats). indexOpen drives
+      // the main-menu backdrop; indexTab/indexSel are read by renderIndexDetail() in the render layer.
+      let indexTab = 'enemies', indexSel = null, indexReturn = 'title', indexOpen = false;
       const indexKeys = () => indexTab === 'enemies' ? indexEnemyKeys() : indexWeaponKeys();
-      const indexPages = () => Math.max(1, Math.ceil(indexKeys().length / INDEX_PER_PAGE));
       const pips = (n, max = 5) => { let s = '<span class="index-pips">'; for (let i = 0; i < max; i++) s += `<i class="${i < n ? 'on' : ''}"></i>`; return s + '</span>'; };
+      const indexLocked = key => { const st = indexTab === 'enemies' ? enemyStats(key) : weaponStats(key); return st.secret && !dev.on; };
+      function updateDetail() {
+        const key = indexSel; if (!key) return;
+        const d = ui.indexDetail, locked = indexLocked(key);
+        ui.indexDetailCanvas.hidden = !(indexTab === 'enemies' && !locked);
+        ui.indexDetailIcon.hidden = !(indexTab === 'weapons' && !locked);
+        ui.indexDetailLocked.hidden = !locked;
+        if (locked) {
+          d.style.setProperty('--gun', '#52617d'); d.style.setProperty('--gun-light', '#8a99bd');
+          ui.indexDetailName.textContent = '???';
+          ui.indexDetailSub.textContent = 'UNDISCOVERED';
+          ui.indexDetailStats.innerHTML = '<span class="ds">Reveal in Dev Mode</span>';
+          return;
+        }
+        if (indexTab === 'enemies') {
+          const st = enemyStats(key);
+          d.style.setProperty('--gun', st.glow); d.style.setProperty('--gun-light', st.glow);
+          ui.indexDetailName.textContent = st.name;
+          ui.indexDetailSub.textContent = `T${st.tier} · ${st.type}${st.infected ? ' · INFECTED' : ''}`;
+          // Only THREAT + HP — no dimensions (user).
+          ui.indexDetailStats.innerHTML = `<span class="ds">THREAT ${pips(st.tier)}</span><span class="ds">HP <b>${st.hp}</b></span>`;
+        } else {
+          const st = weaponStats(key);
+          d.style.setProperty('--gun', st.color); d.style.setProperty('--gun-light', st.light);
+          ui.indexDetailIcon.src = weaponIcon(key);
+          ui.indexDetailName.textContent = st.name;
+          ui.indexDetailSub.innerHTML = `<span class="index-tag">${st.type}</span>`;
+          const rate = st.beam ? '<b>BEAM</b>' : pips(st.rate);
+          const heat = st.beam ? '<b>FLOW</b>' : pips(Math.max(1, Math.round(st.heat)));
+          ui.indexDetailStats.innerHTML = `<span class="ds">DMG <b>×${st.dmg.toFixed(2)}</b></span><span class="ds">RNG ${pips(Math.round(st.range * 5))}</span><span class="ds">RATE ${rate}</span><span class="ds">HEAT ${heat}</span>`;
+        }
+      }
+      function selectIndex(key, focus) {
+        indexSel = key;
+        [...ui.indexList.children].forEach(b => b.setAttribute('aria-selected', String(b.dataset.key === key)));
+        updateDetail();
+        if (focus) { const el = ui.indexList.querySelector(`[data-key="${key}"]`); el?.focus(); el?.scrollIntoView({ block: 'nearest' }); }
+      }
       function buildIndex() {
-        const keys = indexKeys(), pages = indexPages(), reveal = dev.on;
-        indexPageNo = clamp(indexPageNo, 0, pages - 1);
-        const pageKeys = keys.slice(indexPageNo * INDEX_PER_PAGE, (indexPageNo + 1) * INDEX_PER_PAGE);
+        const keys = indexKeys(), reveal = dev.on;
         ui.indexTabEnemies.setAttribute('aria-selected', String(indexTab === 'enemies'));
         ui.indexTabWeapons.setAttribute('aria-selected', String(indexTab === 'weapons'));
-        ui.indexGrid.innerHTML = '';
-        const lockedCard = card => {
-          card.classList.add('locked');
-          card.innerHTML = '<span class="index-sprite">?</span><span class="index-name">???</span><span class="index-sub">UNDISCOVERED</span><span class="index-stats">Reveal in Dev Mode</span>';
-        };
-        pageKeys.forEach(key => {
-          const card = document.createElement('button');
-          card.type = 'button'; card.className = 'index-entry';
-          if (indexTab === 'enemies') {
-            const st = enemyStats(key);
-            if (st.secret && !reveal) lockedCard(card);
-            else {
-              card.style.setProperty('--gun', st.glow); card.style.setProperty('--gun-light', st.glow); card.style.setProperty('--gun-dark', '#33465d');
-              card.innerHTML = `<img class="index-sprite" src="${speciesIcon(key)}" alt=""><span class="index-name">${st.name}</span><span class="index-sub">T${st.tier} · ${st.type}${st.infected ? ' · INFECTED' : ''}</span><span class="index-stats">HP ${st.hp} · ${st.w}×${st.h}</span><span class="index-statrow"><span>THREAT ${pips(st.tier)}</span></span>`;
-            }
-          } else {
-            const st = weaponStats(key);
-            if (st.secret && !reveal) lockedCard(card);
-            else {
-              card.style.setProperty('--gun', st.color); card.style.setProperty('--gun-light', st.light); card.style.setProperty('--gun-dark', st.dark);
-              const rate = st.beam ? '<b>BEAM</b>' : pips(st.rate);
-              const heat = st.beam ? '<b>FLOW</b>' : pips(Math.max(1, Math.round(st.heat)));
-              card.innerHTML = `<img class="index-icon" src="${weaponIcon(key)}" alt=""><span class="index-name">${st.name}</span><span class="index-sub"><span class="index-tag">${st.type}</span></span><span class="index-line">${st.line}</span><span class="index-statrow"><span>DMG <b>×${st.dmg.toFixed(2)}</b></span><span>RNG ${pips(Math.round(st.range * 5))}</span><span>RATE ${rate}</span><span>HEAT ${heat}</span></span>`;
-            }
-          }
-          ui.indexGrid.appendChild(card);
+        ui.indexList.innerHTML = '';
+        keys.forEach(key => {
+          const st = indexTab === 'enemies' ? enemyStats(key) : weaponStats(key);
+          const locked = st.secret && !reveal;
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'index-name-btn' + (locked ? ' locked' : ''); btn.dataset.key = key;
+          btn.setAttribute('role', 'option');
+          btn.style.setProperty('--gun', indexTab === 'enemies' ? st.glow : st.color);
+          btn.style.setProperty('--gun-light', indexTab === 'enemies' ? st.glow : st.light);
+          const tier = indexTab === 'enemies' && !locked ? `<span class="nb-tier">T${st.tier}</span>` : '';
+          btn.innerHTML = `<span class="nb-name">${locked ? '???' : st.name}</span>${tier}`;
+          btn.addEventListener('click', () => { selectIndex(key); Sound.sfx('uiSelect'); });
+          ui.indexList.appendChild(btn);
         });
-        ui.indexPage.textContent = `${indexPageNo + 1} / ${pages}`;
-        ui.indexPrev.disabled = indexPageNo <= 0;
-        ui.indexNext.disabled = indexPageNo >= pages - 1;
+        selectIndex(keys.includes(indexSel) ? indexSel : keys[0]);
       }
       function openIndex(from) {
-        indexReturn = from; indexPageNo = 0;
+        indexReturn = from; indexOpen = true; indexSel = null;
         buildIndex();
         ui.titleMenu.hidden = true; ui.pause.hidden = true;
         ui.indexPanel.hidden = false;
         Sound.sfx('uiSelect');
-        if (document.body.classList.contains('kbd')) setTimeout(() => ui.indexGrid.firstElementChild?.focus(), 60);
+        if (document.body.classList.contains('kbd')) setTimeout(() => ui.indexList.firstElementChild?.focus(), 60);
       }
       function closeIndex() {
+        indexOpen = false;
         ui.indexPanel.hidden = true;
         if (indexReturn === 'pause') ui.pause.hidden = false; else ui.titleMenu.hidden = false;
         Sound.sfx('uiBack');
       }
       function indexKey(e) {
-        const code = e.code, cards = [...ui.indexGrid.children], at = cards.indexOf(document.activeElement);
+        const code = e.code, btns = [...ui.indexList.children], at = btns.findIndex(b => b.dataset.key === indexSel);
         if (code === 'Escape' || code === 'Backspace') { e.preventDefault(); if (!e.repeat) closeIndex(); return; }
-        if (code === 'Tab') { e.preventDefault(); indexTab = indexTab === 'enemies' ? 'weapons' : 'enemies'; indexPageNo = 0; buildIndex(); ui.indexGrid.firstElementChild?.focus(); return; }
-        if (code === 'ArrowLeft') { e.preventDefault(); if (indexPageNo > 0) { indexPageNo--; buildIndex(); } return; }
-        if (code === 'ArrowRight') { e.preventDefault(); if (indexPageNo < indexPages() - 1) { indexPageNo++; buildIndex(); } return; }
-        if (code === 'ArrowUp' || code === 'ArrowDown') { e.preventDefault(); document.body.classList.add('kbd'); const next = at < 0 ? 0 : (at + (code === 'ArrowDown' ? 1 : -1) + cards.length) % cards.length; cards[next]?.focus(); }
+        if (code === 'Tab' || code === 'ArrowLeft' || code === 'ArrowRight') { e.preventDefault(); indexTab = indexTab === 'enemies' ? 'weapons' : 'enemies'; indexSel = null; buildIndex(); ui.indexList.firstElementChild?.focus(); return; }
+        if (code === 'ArrowUp' || code === 'ArrowDown') { e.preventDefault(); document.body.classList.add('kbd'); const next = at < 0 ? 0 : (at + (code === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length; const key = btns[next]?.dataset.key; if (key) selectIndex(key, true); }
       }
       ui.titleIndex.addEventListener('click', () => openIndex('title'));
       ui.pauseIndexButton.addEventListener('click', () => openIndex('pause'));
       ui.indexBack.addEventListener('click', closeIndex);
-      ui.indexTabEnemies.addEventListener('click', () => { indexTab = 'enemies'; indexPageNo = 0; buildIndex(); Sound.sfx('uiSelect'); });
-      ui.indexTabWeapons.addEventListener('click', () => { indexTab = 'weapons'; indexPageNo = 0; buildIndex(); Sound.sfx('uiSelect'); });
-      ui.indexPrev.addEventListener('click', () => { if (indexPageNo > 0) { indexPageNo--; buildIndex(); Sound.sfx('uiHover'); } });
-      ui.indexNext.addEventListener('click', () => { if (indexPageNo < indexPages() - 1) { indexPageNo++; buildIndex(); Sound.sfx('uiHover'); } });
+      ui.indexTabEnemies.addEventListener('click', () => { indexTab = 'enemies'; indexSel = null; buildIndex(); Sound.sfx('uiSelect'); });
+      ui.indexTabWeapons.addEventListener('click', () => { indexTab = 'weapons'; indexSel = null; buildIndex(); Sound.sfx('uiSelect'); });
+      document.querySelectorAll('.bm-ico').forEach(img => { const n = img.dataset.bm; if (n) img.src = guideIcon(n); });
       document.querySelectorAll('.guide-ico').forEach(img => { const n = img.dataset.guide; if (n) img.src = guideIcon(n); });
 
       window.addEventListener('keydown', e => {

@@ -1195,3 +1195,28 @@
         const w = WEAPONS[key], s = WEAPON_INDEX[key] || {};
         return { name: w.name, line: w.line, color: w.color, light: w.light, dark: w.dark, type: s.type || 'GUN', dmg: s.dmg ?? 1, range: s.range ?? 1, rate: s.rate ?? 3, heat: s.heat ?? 1, beam: !!s.beam, secret: weaponSecret(w) };
       }
+      // Build 69: draw the selected enemy LIVE into the Index detail canvas each frame. eldPose reads visualTime,
+      // so the sprite breathes/twitches/glows exactly as in-game. Reads the controller's indexTab/indexSel.
+      let indexMock = null, indexMockKey = null;
+      function renderIndexDetail() {
+        if (indexTab !== 'enemies' || !indexSel) return;
+        const cv = document.getElementById('indexDetailCanvas');
+        if (!cv || cv.hidden) return;
+        const sp = SPECIES[indexSel];
+        if (!sp || (enemySecret(sp) && !dev.on)) return;
+        const ctx = cv.getContext('2d');
+        const W = cv.width, H = cv.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.imageSmoothingEnabled = false;
+        if (indexMockKey !== indexSel) { indexMock = eldCatalogMock(indexSel); indexMockKey = indexSel; }
+        const sc = Math.min((W - 24) / sp.w, (H - 28) / sp.h, 7);
+        indexMock.x = 0; indexMock.y = -sp.h;
+        const p = eldPose(indexMock, 0); p.face = 1;
+        withContext(ctx, () => {
+          ctx.save();
+          ctx.translate(W / 2, H - 14);
+          ctx.scale(sc, sc);
+          (ELD_DRAW[indexSel] || drawPaleAugur)(indexMock, 0, p);
+          ctx.restore();
+        });
+      }
