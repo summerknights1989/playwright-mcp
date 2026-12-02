@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-01 (Build 64)
+Updated : 2026-12-01 (Build 65)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -43,9 +43,21 @@ BUILD 64 SPECIFICS
   Overheat aligned; HP/PWR/Overheat dynamic animated bars; no room number;
   Coins + Threats Remaining in two separate mini-containers.
 
+BUILD 65 SPECIFICS
+------------------
+- Reward system = flyby drone + tier cases (slot machine retired by default).
+- Drone visually DISTINCT from enemies (teal/gold signal lights, never enemy
+  red); smooth animation; beautified, minimal / less-wordy UI.
+- Drone enters from left OR right; case lands at Aurel's current horizontal center.
+- Take ONE item per case. Bronze 1-3, Silver 2-3, Gold = FIELD KIT (PWR+HP) + 2
+  weapons. Bronze + Silver from enemies (balanced probability); Silver guaranteed
+  Room 3; Gold only after Room 5.
+- Jackpot bonus + coin re-spins retired; coins are score-only for now.
+
 BASELINES MUST STAY REACHABLE
 -----------------------------
-- ?mobs=classic (Build 50 enemy look), ?hero=classic (Royal Cobalt hero),
+- ?reward=slot (original slot machine + jackpot + re-spins, pre-B65 default),
+  ?mobs=classic (Build 50 enemy look), ?hero=classic (Royal Cobalt hero),
   ?ui=classic (pre-v44 UI). See baselines.txt.
 
 DEFERRED (not cancelled)

@@ -1,11 +1,13 @@
 REFERENCE — DEV KNOBS (AUREL URL params)
 ========================================
 Purpose : The ?query knobs for dev/verification/baselines. Append to AUREL.html.
-Updated : 2026-12-01 (Build 64)
+Updated : 2026-12-01 (Build 65)
 See     : ../projects/aurel/baselines.txt, ../playbooks/verification-path.txt
 
 BASELINES / LOOK
 ----------------
+?reward=slot .... original slot machine + jackpot + re-spins (pre-B65 default).
+?silverchance=X . enemy case-drop silver share, 0..1 (default 0.30; else bronze).
 ?mobs=classic ... Build 50 enemy look + movesets.
 ?hero=classic ... Royal Cobalt hero (pre-B64). ?hero=ice / ?hero=d ... explorations.
 ?ui=classic ..... pre-v44 interface.

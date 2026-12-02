@@ -2,14 +2,16 @@ PLAYBOOK — VERIFICATION PATH (standing)
 =======================================
 Purpose : The cheap, reused visual + behaviour path. Set up once, reuse every
           build; never re-litigate it. (HEII section 2.)
-Updated : 2026-12-01 (Build 64)
+Updated : 2026-12-01 (Build 65)
 See     : build-and-delivery.txt, ../reference/dev-knobs.txt
 
 TOOLS (in the game repo, aurel/tools/)
 --------------------------------------
 - serve.mjs ......... static server for the preview (root = aurel/).
 - smoke.mjs ......... behaviour suite. `node aurel/tools/smoke.mjs` (eldritch,
-                      205 checks) and `--classic` (144 checks).
+                      231 checks) and `--classic` (170 checks). Includes the
+                      Build 65 "reward cases" section (contents, flyby, take-one,
+                      Room 3/5 guarantees).
 - shot.mjs / shot-game.mjs ... real-browser frame capture.
 - SCREENSHOTS.md .... the one-time browser setup, documented once.
 - split.mjs ......... source split helper (run once; don't re-run).

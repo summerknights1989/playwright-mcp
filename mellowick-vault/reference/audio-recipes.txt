@@ -23,6 +23,10 @@ AUREL HERO SFX (30-audio.js)
 - land: sine thud + lowpass noise + a highpass cape/fabric rustle (Build 64).
 - heal: warm rising two-note chime + shimmer (Build 64).
 - skid: short bandpass shoe-scrape + sine (Build 64 turn skid).
+- droneIn: rising saw whir + bandpass air (Build 65 courier approach).
+- droneLock: two-note triangle ping (880 -> 1175) on lock-over-player.
+- caseRelease: square drop + highpass tick (claw let-go).
+- caseLand: sine thud + lowpass noise + a soft triangle ping (crate touchdown).
 - dash / dashStart / dashEnd: whoosh bracketed by a startup tick + recovery thud.
 
 PATTERN

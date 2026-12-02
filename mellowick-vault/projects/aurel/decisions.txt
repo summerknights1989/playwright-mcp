@@ -1,8 +1,18 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-01 (Build 64)
+Updated : 2026-12-01 (Build 65)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B65 — Reward system = flyby drone + tier cases, REPLACING the slot machine by
+  default. Take ONE item per case (user chose take-one over take-all). Retire the
+  jackpot bonus and coin re-spins; coins are score-only (a sink may come later).
+  Drone must read visually distinct from enemies (teal/gold, never enemy red),
+  smooth animation, beautified + minimal/less-wordy UI. Case lands at Aurel's
+  current horizontal center; drone enters from left OR right. Bronze + Silver
+  drop from enemies on a balanced probability; Silver guaranteed Room 3; Gold
+  only after Room 5. Gold = PWR+HP combo (FIELD KIT) + 2 weapon choices.
+  Old machine kept reachable at ?reward=slot as the rollback baseline.
 
 B64 — HP scale = option A (user chose "A").
   True maxHp 10; damage/heals doubled so hits-to-die is unchanged. Rejected the

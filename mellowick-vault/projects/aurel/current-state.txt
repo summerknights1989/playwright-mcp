@@ -1,25 +1,31 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-01 (Build 64)
+Updated : 2026-12-01 (Build 65)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 64 ("AUREL OVERHAUL & BOTTOM HUD REDESIGN").
-- Commit: d59eeef on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1014838 bytes, 14 parts. Local == remote verified.
-- Smokes: 205/205 (eldritch) + 144/144 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/d59eeef/aurel/AUREL.html?download=1
+- Build: 65 ("FLYBY DRONE & REWARD CASES").
+- Commit: e6af6e5 on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1028841 bytes, 14 parts. Local == remote verified.
+- Smokes: 231/231 (eldritch) + 170/170 (classic) green (incl. new reward section).
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/e6af6e5/aurel/AUREL.html?download=1
 
-JUST SHIPPED (Build 64)
+JUST SHIPPED (Build 65)
 -----------------------
-- Bottom HUD redesign: enlarged, ~5% bottom gap, PWR/Overheat aligned canvas
-  meters, dynamic animated bars, HP 10-cell, room number removed, Coins + Threats
-  in two mini-containers.
-- Aurel overhaul: sharpened default hero + anim/VFX/SFX; ?hero=classic baseline.
+- Slot machine retired by default. Aurel's courier drone (teal/gold, never enemy
+  red) flies in from a screen edge, locks over her x, drops a tier case, exits.
+- Cases: Bronze 1-3 items, Silver 2-3, Gold = FIELD KIT (PWR+HP combo) + 2 weapons.
+  Minimal take-one panel ("Take one." + SKIP); no reels/coins/roll-again.
+- Drops: enemy mini token rolls bronze/silver (?silverchance, default 0.30);
+  Room 3 guarantees silver, Room 5 guarantees gold.
+- Jackpot + coin re-spins retired; coins are score-only.
+- Rollback baseline: ?reward=slot keeps the original machine fully reachable.
+- Proofs: aurel/shots/b65-clean-*.png, b65-phone-*.png, b65-slot-baseline.png.
 
 NEXT / OPEN
 -----------
 - Deferred: bullet-pattern polish for tall-screen headroom (see deferred.txt).
 - Optional: more contrast on hero visor/core accents at phone zoom.
+- Possible later: a coin sink (coins are score-only for now).

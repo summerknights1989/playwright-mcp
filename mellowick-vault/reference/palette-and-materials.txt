@@ -20,6 +20,12 @@ HERO PALETTES
   (suitLight/goldLight/gunLight), brighter teal tech-glow (#86ffe8), visor
   sensor, pulsing chest core, gold belt, sculpted pauldrons, boot vents.
 - ice: Ice Scout exploration (pale armour, navy suit, violet glow).
+- courier drone (Build 65): teal hull (#16324a/#2a5a74) + teal visor (#7ff0e0),
+  gold belly beacon (#ffd36c). Friendly signal palette — NEVER the enemy red.
+- reward cases (Build 65), tier read by look not label: bronze warm (#8a5a2b /
+  #d9a066), silver cool steel (#8a9db1 / #dfe9f2), gold radiant (#c9962a /
+  #ffd36c). Lit lid band, recessed emblem panel, lit corners/latches, contact
+  shadow, tier glow; lid lifts with a glow spill while the offer is open.
 
 MATERIAL LANGUAGE
 -----------------

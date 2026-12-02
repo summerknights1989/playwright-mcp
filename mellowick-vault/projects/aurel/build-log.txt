@@ -1,7 +1,7 @@
 AUREL — BUILD LOG
 =================
 Purpose : One line per build with its commit pin. Full detail in GAME_SPEC.md.
-Updated : 2026-12-01 (Build 64)
+Updated : 2026-12-01 (Build 65)
 See     : overview.txt, ../../playbooks/build-and-delivery.txt
 
 50  ........  working base (base-build50.html) — the designated starting artifact.
@@ -24,6 +24,7 @@ See     : overview.txt, ../../playbooks/build-and-delivery.txt
 63  40a8675  full-frame playfield + menu art fills the expanded screen.
 --  6240dad  spec: defer bullet-pattern polish to a later pass (user).
 64  d59eeef  Aurel overhaul & bottom HUD redesign.
+65  e6af6e5  Flyby drone & reward cases; slot machine retired (?reward=slot baseline).
 
 NOTE
 ----
