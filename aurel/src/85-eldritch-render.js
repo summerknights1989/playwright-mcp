@@ -723,57 +723,87 @@
           mechLight(11 - recoil, -17 + cy, 1, k);
         });
       }
-      // T2 — PISTON MK.II: medium assault frame, twin shoulder pistons, visor slit, arm rifle.
+      // T2 — PISTON MK.II: low TRACKED assault chassis with a turret torso — no legs. Wide, planted,
+      // a different form factor from the biped: scrolling tread links, road wheels, sloped glacis hull,
+      // a turret that scans when calm and elevates its barrel on the windup.
       function drawPiston(e, cam, p) {
-        const { feet, t, wind, seed } = p, d = p.d, b = d.body, k = mechAggro(e);
-        const bob = e.grounded ? Math.abs(Math.sin(t * 8 + seed)) * 1.2 : 0;
-        const recoil = e.volley > 0 ? 1.5 : 0;
+        const { feet, t, wind, seed, face } = p, d = p.d, b = d.body, k = mechAggro(e);
+        const moving = Math.abs(e.mvx || 0) > 6;
+        const roll = ((Math.round(e.x * face * .8) % 4) + 4) % 4;
+        const hum = moving ? Math.sin(t * 26 + seed) * .5 : 0;
+        const recoil = e.volley > 0 ? 2 : 0;
+        const elev = (e.intent === 'fan' || e.intent === 'burst') ? -Math.round(wind * 2) : 0;
         artFrame(p, feet, () => {
-          const cy = -bob;
-          for (const [lx, ph] of [[-6, 0], [6, Math.PI]]) {
-            const sw = e.grounded ? Math.sin(t * 8 + seed + ph) * 2.5 : 0;
-            mechPiston(lx, -13 + cy, lx + sw, -2, 3, b);
-            rect(lx + sw - 3, -2, 6, 2, b[0]); rect(lx + sw - 3, -2, 6, 1, b[2]);
-          }
-          mechBox(-7, -16 + cy, 14, 4, b);
-          mechBox(-9, -27 + cy, 18, 12, b);
-          mechGlint(-8, -26 + cy, 8);
-          for (let i = 0; i < 3; i++) mechRivet(-7 + i * 6, -22 + cy, b);
-          mechLight(0, -21 + cy, 2, k);
-          mechBox(-12, -28 + cy, 4, 7, b); mechBox(8, -28 + cy, 4, 7, b);
-          mechLight(-10, -26 + cy, 1, k); mechLight(10, -26 + cy, 1, k);
-          mechBox(-5, -32 + cy, 10, 6, b);
-          rect(-3, -29 + cy, 7, 2, k < .45 ? '#40181c' : MECH_RED);
-          if (k >= .45) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.globalAlpha = k * .6; g.drawImage(lightSprite(MECH_RED), -6, -32 + cy, 12, 8); g.restore(); g.imageSmoothingEnabled = false; }
-          mechBox(6 - recoil, -24 + cy, 9, 4, b); rect(14 - recoil, -23 + cy, 3, 2, b[0]);
-          mechLight(16 - recoil, -22 + cy, 1, k);
+          const cy = hum;
+          // track unit (stays planted; only the hull hums)
+          rect(-13, -8, 26, 8, b[0]); rect(-12, -7, 24, 6, b[1]);
+          for (let i = 0; i < 6; i++) { const lx = -12 + ((i * 4 + roll) % 24); rect(lx, -8, 2, 1, b[3]); rect(lx, -1, 2, 1, b[0]); }
+          for (const wx of [-8, -1, 6]) { pixelCircle(wx, -4, 2, b[0]); rect(wx - 1, -5, 1, 1, b[2]); rect(wx - 1 + (roll % 2), -4, 1, 1, b[3]); }
+          rect(-13, -8, 2, 8, b[0]); rect(11, -8, 2, 8, b[0]);
+          // sloped glacis hull
+          fillPoly([[-11, -8 + cy], [-9, -15 + cy], [10, -15 + cy], [12, -8 + cy]], b[0]);
+          fillPoly([[-9, -9 + cy], [-8, -14 + cy], [9, -14 + cy], [10, -9 + cy]], b[1]);
+          rect(-8, -14 + cy, 12, 1, b[2]); mechGlint(-7, -13 + cy, 6);
+          mechRivet(-7, -11 + cy, b); mechRivet(5, -11 + cy, b);
+          mechLight(8, -11 + cy, 1, k);
+          // rear exhaust stack
+          rect(-11, -18 + cy, 2, 4, b[0]); rect(-11, -19 + cy, 2, 1, k > .5 ? MECH_RED : b[2]);
+          // turret torso
+          fillPoly([[-7, -16 + cy], [-6, -26 + cy], [6, -26 + cy], [8, -16 + cy]], b[0]);
+          fillPoly([[-5, -17 + cy], [-4, -25 + cy], [5, -25 + cy], [6, -17 + cy]], b[1]);
+          rect(-4, -25 + cy, 9, 1, b[2]); mechGlint(-3, -24 + cy, 4);
+          mechLight(-1, -20 + cy, 2, k);
+          const scan = k < .45 ? Math.round(Math.sin(t * 2 + seed)) : 0;
+          rect(-3 + scan, -23 + cy, 6, 2, k < .45 ? '#40181c' : MECH_RED);
+          if (k >= .45) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.globalAlpha = k * .6; g.drawImage(lightSprite(MECH_RED), -6, -26 + cy, 12, 8); g.restore(); g.imageSmoothingEnabled = false; }
+          // mantlet + barrel (elevates on windup, kicks on volley)
+          mechBox(6, -23 + cy + elev, 4, 4, b);
+          rect(9 - recoil, -22 + cy + elev, 7, 2, b[0]); rect(9 - recoil, -22 + cy + elev, 7, 1, b[2]);
+          mechLight(15 - recoil, -21 + cy + elev, 1, k);
+          pixelLine(-5, -26 + cy, -6, -30 + cy, b[2], 1); rect(-6, -31 + cy, 1, 2, k > .5 ? MECH_RED : MECH_CYAN);
         });
       }
-      // T3 — BULWARK MK.III: heavy armored slab, big shoulder plates, recessed head, shield arm.
+      // T3 — BULWARK MK.III: heavy TRIPOD siege walker — two braced side legs + a rear center leg carry
+      // an elevated armored casemate with an angled mortar and a tall frontal shield slab (its frontal
+      // armor, made visible). Legs stomp in a slow cycle; the body squats on the charge windup.
       function drawBulwark(e, cam, p) {
         const { feet, t, wind, seed } = p, d = p.d, b = d.body, k = mechAggro(e);
-        const crouch = e.intent === 'gnash' ? wind * 3 : e.chargeTime > 0 ? 3 : 0;
-        const bob = e.grounded ? Math.abs(Math.sin(t * 6 + seed)) : 0;
+        const crouch = e.intent === 'gnash' ? wind * 3 : e.chargeTime > 0 ? 4 : 0;
+        const step = e.grounded && Math.abs(e.mvx || 0) > 4 ? Math.sin(t * 6 + seed) : 0;
         artFrame(p, feet, () => {
-          const cy = -crouch - bob;
-          for (const lx of [-9, 9]) {
-            const sw = e.grounded ? Math.sin(t * 6 + seed + (lx > 0 ? Math.PI : 0)) * 2 : 0;
-            mechBox(lx - 4 + sw, -10 + cy, 8, 10, b);
-            rect(lx - 5 + sw, -2, 10, 2, b[0]); rect(lx - 5 + sw, -2, 10, 1, b[2]);
+          const cy = -crouch + Math.abs(step) * .8;
+          // rear center leg (dark, behind the pair)
+          pixelLine(0, -21 + cy, 3, -10 + cy * .5, b[0], 3);
+          pixelLine(3, -10 + cy * .5, 1, -2, b[0], 3);
+          rect(-1, -2, 5, 2, b[0]);
+          // braced side legs: hip -> knee out -> planted foot
+          for (const s of [-1, 1]) {
+            const lift = (s > 0 ? Math.max(0, step) : Math.max(0, -step)) * 2;
+            const hipX = s * 6, kneeX = s * 13, footX = s * 11;
+            const kneeY = -12 + cy - lift * .5;
+            pixelLine(hipX, -22 + cy, kneeX, kneeY, b[0], 3); pixelLine(hipX, -22 + cy, kneeX, kneeY, b[2], 1);
+            pixelLine(kneeX, kneeY, footX, -2 - lift, b[0], 3); pixelLine(kneeX, kneeY, footX, -2 - lift, b[1], 1);
+            rect(footX - 3, -2 - lift, 7, 2, b[0]); rect(footX - 3, -2 - lift, 7, 1, b[2]);
+            mechLight(kneeX, kneeY, 1, k);
           }
-          fillPoly([[-15, -12 + cy], [-14, -36 + cy], [14, -36 + cy], [15, -12 + cy]], b[0]);
-          fillPoly([[-12, -14 + cy], [-11, -34 + cy], [11, -34 + cy], [12, -14 + cy]], b[1]);
-          fillPoly([[-11, -34 + cy], [11, -34 + cy], [10, -32 + cy], [-10, -32 + cy]], b[2]);
-          mechGlint(-10, -33 + cy, 9);
-          for (let i = 0; i < 3; i++) { rect(-11, -30 + i * 7 + cy, 22, 1, b[0]); mechRivet(-10, -28 + i * 7 + cy, b); mechRivet(9, -28 + i * 7 + cy, b); }
-          mechLight(0, -24 + cy, 3, k);
-          mechBox(-18, -36 + cy, 6, 10, b); mechBox(12, -36 + cy, 6, 10, b);
-          mechLight(-15, -32 + cy, 1, k); mechLight(15, -32 + cy, 1, k);
-          mechBox(-4, -40 + cy, 8, 5, b);
-          mechLight(0, -38 + cy, 2, k);
+          // elevated armored casemate
+          fillPoly([[-14, -22 + cy], [-12, -36 + cy], [12, -36 + cy], [14, -22 + cy]], b[0]);
+          fillPoly([[-12, -23 + cy], [-10, -34 + cy], [10, -34 + cy], [12, -23 + cy]], b[1]);
+          fillPoly([[-10, -34 + cy], [10, -34 + cy], [8, -32 + cy], [-8, -32 + cy]], b[2]);
+          mechGlint(-8, -33 + cy, 8);
+          for (let i = 0; i < 2; i++) { rect(-11, -29 + i * 5 + cy, 22, 1, b[0]); mechRivet(-10, -27 + i * 5 + cy, b); mechRivet(9, -27 + i * 5 + cy, b); }
+          mechLight(0, -28 + cy, 3, k);
+          // recessed sensor dome
+          mechBox(-3, -39 + cy, 8, 4, b); mechLight(1, -37 + cy, 1, k);
+          // angled siege mortar
+          pixelLine(6, -36 + cy, 12, -42 + cy, b[0], 4); pixelLine(6, -36 + cy, 12, -42 + cy, b[2], 2);
+          rect(11, -44 + cy, 3, 3, b[0]); mechLight(12, -43 + cy, 1, k);
+          // tall frontal shield slab (raises on the burst windup)
           const raise = e.intent === 'burst' ? wind * 2 : 0;
-          mechBox(13, -30 + cy - raise, 5, 16, b); rect(17, -28 + cy - raise, 1, 12, b[3]);
-          mechLight(15, -22 + cy - raise, 1, k);
+          mechBox(13, -34 + cy - raise, 5, 18, b); rect(17, -32 + cy - raise, 1, 14, b[3]);
+          mechLight(15, -25 + cy - raise, 1, k);
+          // rear heat vents
+          rect(-16, -32 + cy, 2, 8, b[0]); rect(-16, -30 + cy, 1, 5, k > .5 ? MECH_RED : b[2]);
         });
       }
       // T4 — REGENT MK.IV: elite hover frame, thruster legs, heat-sink fins, crown sensors, dual cannons.

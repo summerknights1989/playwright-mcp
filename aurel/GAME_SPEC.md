@@ -3,8 +3,8 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 57 — "STEEL LEGION" (uninfected robot + sentry families T1–T5 overhauled into sci-fi
-  terminator chassis / watcher drones; on top of Build 56 "TRUE ARC")
+- **Current build:** 58 — "FORM FACTORS" (ground-robot variety pass: tracked turret + tripod siege walker;
+  on top of Build 57 "STEEL LEGION")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V20 (`HEII_V20.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -23,7 +23,31 @@ pass). Sentries are NOT infected; `infectedSentry` belongs to the infected-robot
 | T4 | SPINE THRONE | **HALO MK.IV** (new) | **REGENT MK.IV** (hover) | (later) |
 | T5 | MOTHER BELOW | **PANOPTICON MK.V** (new, dev-only) | **MARSHAL MK.V** (hover) | (later) |
 
-## Build 57 — STEEL LEGION: uninfected robot + sentry families (this pass)
+## Build 58 — FORM FACTORS: ground-robot variety pass (this pass)
+
+Direction (user feedback on Build 57): the ground robots read as *"scaled and added a few details"* — they
+wanted genuinely different **forms, shapes and form factors**, especially on the ground tiers.
+
+### What changed (render-only; hitboxes, HP, sizes, movesets, balance untouched)
+- **T2 PISTON MK.II** — rebuilt from a biped into a **low tracked assault chassis with a turret torso**:
+  no legs; scrolling tread links + road wheels (tread roll follows actual travel), sloped glacis hull,
+  rear exhaust stack, a turret whose visor scans when calm and whose barrel elevates on the windup and
+  kicks on the volley.
+- **T3 BULWARK MK.III** — rebuilt from a slab biped into a **heavy tripod siege walker**: two braced side
+  legs (hip → outward knee → planted foot, slow stomp cycle) plus a rear center leg, an elevated armored
+  casemate, an angled siege mortar, rear heat vents, and a tall frontal shield slab that raises on the
+  burst windup — its frontal-armor mechanic made visible.
+- **T1 RIVET** stays the light biped scout (the simple baseline).
+
+The robot ladder now spans five distinct chassis types: **biped → tracked turret → tripod siege →
+hover-jet (T4) → hover-capital (T5)**.
+
+### Verification
+- Real headless-Chromium frames read back: the family shot (`aurel/shots/robot-family.png`) shows all five
+  distinct silhouettes with red aggression lamps; idle tracked form in `robot-ladder.png`.
+- Smoke unchanged and green: **143/143 eld + 100/100 classic ALL GREEN** (render-only pass).
+
+## Build 57 — STEEL LEGION: uninfected robot + sentry families
 
 Direction (user): *"Overhaul the 5 uninfected robot mobs. One for each tier. All ground units except T4/T5
 which can have a hover skill using thrusters. All 5 scale in size, T1 as tall as the MC. Different looks
@@ -344,7 +368,7 @@ and every attack telegraphs.
 ### Verification
 - `node tools/smoke.mjs` — runs the full IIFE in a recording DOM/Audio stub; asserts load, 20 species,
   geometry/HP tables, per-species spawn→attack→render→death, telegraph floors, and that every eldritch
-  SFX voice synthesizes audio nodes. `--classic` runs the baseline path. Build 57: **143/143 eld + 100/100
+  SFX voice synthesizes audio nodes. `--classic` runs the baseline path. Build 58: **143/143 eld + 100/100
   classic ALL GREEN** (adds "steel legion" robot-family + "sentry family" checks: family flags, size ladders,
   T1 = MC height, T4/T5 robot hover vs T1–T3 ground, sentries are air, enforcer/sentry2 attack, REGENT hover
   lift, PANOPTICON holds altitude + is dev-only and never leaks into floor generation, mechThrust voice).
@@ -356,11 +380,12 @@ and every attack telegraphs.
   remain user-verified.
 
 ### Feature truth
-- Build 57 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
+- Build 58 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
   Active eld roster = 19 (CHOIR OF ONE retired; +enforcer, sentry2/3/4, sentryBoss). Goo family T1–T5
   volumetric with floor-respecting trail, per-tier temper, true-arc spit. **Uninfected robot family T1–T5**
-  (RIVET / PISTON / BULWARK / REGENT / MARSHAL): sci-fi terminator chassis, size ladder (T1 = MC height), red
-  aggression lamps, T4/T5 thruster-hover. **Sentry family T1–T5** (OCULUS / VECTOR / PRISM / HALO /
+  (RIVET / PISTON / BULWARK / REGENT / MARSHAL): five distinct form factors — biped scout, tracked turret,
+  tripod siege walker, hover-jet, hover-capital — size ladder (T1 = MC height), red aggression lamps,
+  T4/T5 thruster-hover. **Sentry family T1–T5** (OCULUS / VECTOR / PRISM / HALO /
   PANOPTICON): uninfected watcher drones, size ladder, red optics, hover at all tiers; PANOPTICON is a
   dev-only secret boss. Infected-robot column is the next pass.
 - Baseline Build 50 mobs: **reachable** via `?mobs=classic` (15 species incl. the ceiling slime); classic
