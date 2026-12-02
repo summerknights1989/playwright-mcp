@@ -268,6 +268,11 @@
           jackpot() { chime([784, 988, 1175, 1568, 1976], .07, 'square', .3, .03); tone(at + .4, sfxBus, 'triangle', 1568, 1568, .6, .03); },
           pickGun() { chime([523, 784, 1047], .05, 'triangle', .2, .04); noise(at, sfxBus, .2, .03, 'highpass', 3000, 6000); },
           discard() { tone(at, sfxBus, 'triangle', 520, 180, .25, .03); noise(at, sfxBus, .25, .025, 'lowpass', 900, 200); },
+          // Build 65 courier: a swift teal whir on approach, a two-note lock, a claw release, a soft crate thud.
+          droneIn() { tone(at, sfxBus, 'sawtooth', 180, 430, .5, .018, .5); noise(at, sfxBus, .5, .028, 'bandpass', 900, 2400, 1.2); },
+          droneLock() { tone(at, sfxBus, 'triangle', 880, 880, .08, .03); tone(at + .07, sfxBus, 'triangle', 1175, 1175, .1, .025); },
+          caseRelease() { tone(at, sfxBus, 'square', 300, 140, .08, .03); noise(at, sfxBus, .06, .03, 'highpass', 2000, 4000); },
+          caseLand() { tone(at, sfxBus, 'sine', 120, 50, .16, .06); noise(at, sfxBus, .12, .05, 'lowpass', 700, 200); tone(at + .02, sfxBus, 'triangle', 520, 520, .1, .02); },
           // Heat Gun: rising whine while charging, a ping at full charge, a thump that grows with the charge.
           heatCharge() { tone(at, sfxBus, 'sawtooth', 160, 520, .8, .016, .7); },
           heatReady() { tone(at, sfxBus, 'triangle', 1320, 1320, .12, .03); tone(at + .06, sfxBus, 'triangle', 1760, 1760, .14, .025); },

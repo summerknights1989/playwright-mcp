@@ -774,6 +774,15 @@
     #slotPanel[hidden] { display: none; }
     #slotPanel.bronze { --holo: #d9a066; background: repeating-linear-gradient(180deg, rgba(217, 160, 102, .04) 0 2px, transparent 2px 4px), linear-gradient(180deg, rgba(40, 28, 22, .9), rgba(20, 12, 10, .95)) padding-box, linear-gradient(100deg, #f0c090, #b5703a 40%, #7a4a26 70%, #4a2c16) border-box; }
     #slotPanel.bronze #slotTitle { color: #e0a070; }
+    #slotPanel.silver { --holo: #cfe8f2; background: repeating-linear-gradient(180deg, rgba(207, 232, 242, .04) 0 2px, transparent 2px 4px), linear-gradient(180deg, rgba(28, 36, 52, .9), rgba(12, 18, 30, .95)) padding-box, linear-gradient(100deg, #ffffff, #cfe8f2 35%, #8a9db1 65%, #3d4f64) border-box; }
+    #slotPanel.silver #slotTitle { color: #dfe9f2; }
+    #slotPanel.case .slot-reels { display: none; }
+    #slotPanel.case #slotSub { letter-spacing: .18em; }
+    /* Narrow windows: stack the take-one cards so names and stat lines never clip. */
+    @media (max-width: 600px) {
+      #slotPanel.case .slot-cards { grid-template-columns: 1fr; }
+      #slotPanel.case .slot-card { min-height: 54px; }
+    }
     #slotPanel.golden { --holo: #ffd36c; background: repeating-linear-gradient(180deg, rgba(255, 211, 108, .04) 0 2px, transparent 2px 4px), linear-gradient(180deg, rgba(30, 24, 44, .9), rgba(14, 10, 28, .95)) padding-box, linear-gradient(100deg, #fff1b8, #ffd36c 35%, #f4c24f 65%, #b5832e) border-box; box-shadow: 0 4px 0 rgba(3, 6, 18, .8), 0 0 28px rgba(255, 211, 108, .18); }
     @keyframes slotIn { from { opacity: 0; translate: 0 18px; scale: .96 1; } to { opacity: 1; translate: 0 0; scale: 1 1; } }
     @keyframes slotFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }

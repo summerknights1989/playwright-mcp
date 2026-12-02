@@ -774,6 +774,15 @@
     #slotPanel[hidden] { display: none; }
     #slotPanel.bronze { --holo: #d9a066; background: repeating-linear-gradient(180deg, rgba(217, 160, 102, .04) 0 2px, transparent 2px 4px), linear-gradient(180deg, rgba(40, 28, 22, .9), rgba(20, 12, 10, .95)) padding-box, linear-gradient(100deg, #f0c090, #b5703a 40%, #7a4a26 70%, #4a2c16) border-box; }
     #slotPanel.bronze #slotTitle { color: #e0a070; }
+    #slotPanel.silver { --holo: #cfe8f2; background: repeating-linear-gradient(180deg, rgba(207, 232, 242, .04) 0 2px, transparent 2px 4px), linear-gradient(180deg, rgba(28, 36, 52, .9), rgba(12, 18, 30, .95)) padding-box, linear-gradient(100deg, #ffffff, #cfe8f2 35%, #8a9db1 65%, #3d4f64) border-box; }
+    #slotPanel.silver #slotTitle { color: #dfe9f2; }
+    #slotPanel.case .slot-reels { display: none; }
+    #slotPanel.case #slotSub { letter-spacing: .18em; }
+    /* Narrow windows: stack the take-one cards so names and stat lines never clip. */
+    @media (max-width: 600px) {
+      #slotPanel.case .slot-cards { grid-template-columns: 1fr; }
+      #slotPanel.case .slot-card { min-height: 54px; }
+    }
     #slotPanel.golden { --holo: #ffd36c; background: repeating-linear-gradient(180deg, rgba(255, 211, 108, .04) 0 2px, transparent 2px 4px), linear-gradient(180deg, rgba(30, 24, 44, .9), rgba(14, 10, 28, .95)) padding-box, linear-gradient(100deg, #fff1b8, #ffd36c 35%, #f4c24f 65%, #b5832e) border-box; box-shadow: 0 4px 0 rgba(3, 6, 18, .8), 0 0 28px rgba(255, 211, 108, .18); }
     @keyframes slotIn { from { opacity: 0; translate: 0 18px; scale: .96 1; } to { opacity: 1; translate: 0 0; scale: 1 1; } }
     @keyframes slotFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
@@ -2051,7 +2060,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 64;
+      const BUILD = 65;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -2231,6 +2240,12 @@
       const HERO_MODEL = heroParam === 'classic' ? 'classic' : heroParam === 'ice' ? 'ice' : heroParam === 'd' ? 'd' : 'aurel';
       const RANGER = HERO_PALETTES[HERO_MODEL === 'ice' || HERO_MODEL === 'd' ? 'ice' : 'classic'];
       const AUREL = HERO_PALETTES.aurel;
+      // Build 65: Aurel's flyby drone + reward cases replace the slot machine by default.
+      // ?reward=slot keeps the original machine reachable as the rollback baseline.
+      const REWARD_MODE = new URLSearchParams(location.search).get('reward') === 'slot' ? 'slot' : 'case';
+      // Enemy case-drop balance: a mini token rolls bronze (common) or silver (rarer). Room 3 still
+      // guarantees silver; Room 5 guarantees gold. ?silverchance=X overrides the silver share.
+      const CASE_SILVER_CHANCE = Math.max(0, Math.min(1, parseFloat(new URLSearchParams(location.search).get('silverchance')) || .3));
       const ROOMS = ['WEST HANGAR', 'SERVICE CONCOURSE', 'REACTOR WING'];
       let ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
       let stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
@@ -2356,6 +2371,7 @@
       const SLOT_ITEMS = {
         hp: { name: '+2 HP', short: '+2 HP', line: 'Repairs two health cells.', color: '#5fe38a', light: '#c8ffd8', dark: '#2f8a52', bonus: true },
         pwr: { name: '+1 PWR', short: '+1 PWR', line: 'One more power for any gun.', color: '#ef746f', light: '#ffd2bd', dark: '#9b2f45', bonus: true },
+        both: { name: 'FIELD KIT', short: 'KIT', line: '+2 HP and +1 PWR.', color: '#ffd36c', light: '#fff1b8', dark: '#b5832e', bonus: true },
         none: { name: '', short: '', line: '', color: '#3d4f64', light: '#52617d', dark: '#1b2d43', blank: true }
       };
       const slotItem = key => WEAPONS[key] || SLOT_ITEMS[key];
@@ -2364,6 +2380,7 @@
         hp: ['...kkk...', '..kabak..', 'kkkabakkk', 'kabbwbbak', 'kabbwbbak', 'kkkabakkk', '..kabak..', '...kkk...', '.........'],
         none: ['.........', '.........', '.........', '..kkkkk..', '..kaaak..', '..kkkkk..', '.........', '.........', '.........'],
         pwr: ['....kkk..', '...kbak..', '..kbak...', '.kbbakkk.', 'kbbwwaak.', '.kkkaak..', '...kak...', '..kak....', '..kk.....'],
+        both: ['kkkkkkkkk', 'kaaaaaaak', 'kaawwwaak', 'kaawbwaak', 'kwwbwbwwk', 'kaawbwaak', 'kaawwwaak', 'kaaaaaaak', 'kkkkkkkkk'],
         red: ['......kk.', '.....kwak', '....kwak.', '...kwak..', '..kwak...', '.kwak....', 'kwak.....', 'kaak.....', '.kk......'],
         heat: ['....k....', '...kak...', '...kbak..', '..kabak..', '.kabwbak.', '.kabwbak.', '.kcabbak.', '..kcaak..', '...kkk...'],
         spark: ['.......kk', '.....kkbk', '...kkbak.', 'kkkbaak..', 'kaaak....', 'kkkbaak..', '...kkbak.', '.....kkbk', '.......kk'],
@@ -2833,6 +2850,8 @@
         if (carry) Object.assign(made.player, { hp: carry.hp, maxHp: carry.maxHp, power: carry.power, weapon: carry.weapon });
         if (floor) made.floor.slot = null;
         if (floor) made.floor.orbs = [];
+        if (floor) made.floor.drones = [];
+        if (floor) made.floor.cases = [];
         if (floor) made.floor.puddles = [];
         if (floor) made.floor.corpses = [];
         if (floor) made.floor.beams = [];
@@ -3221,6 +3240,11 @@
           jackpot() { chime([784, 988, 1175, 1568, 1976], .07, 'square', .3, .03); tone(at + .4, sfxBus, 'triangle', 1568, 1568, .6, .03); },
           pickGun() { chime([523, 784, 1047], .05, 'triangle', .2, .04); noise(at, sfxBus, .2, .03, 'highpass', 3000, 6000); },
           discard() { tone(at, sfxBus, 'triangle', 520, 180, .25, .03); noise(at, sfxBus, .25, .025, 'lowpass', 900, 200); },
+          // Build 65 courier: a swift teal whir on approach, a two-note lock, a claw release, a soft crate thud.
+          droneIn() { tone(at, sfxBus, 'sawtooth', 180, 430, .5, .018, .5); noise(at, sfxBus, .5, .028, 'bandpass', 900, 2400, 1.2); },
+          droneLock() { tone(at, sfxBus, 'triangle', 880, 880, .08, .03); tone(at + .07, sfxBus, 'triangle', 1175, 1175, .1, .025); },
+          caseRelease() { tone(at, sfxBus, 'square', 300, 140, .08, .03); noise(at, sfxBus, .06, .03, 'highpass', 2000, 4000); },
+          caseLand() { tone(at, sfxBus, 'sine', 120, 50, .16, .06); noise(at, sfxBus, .12, .05, 'lowpass', 700, 200); tone(at + .02, sfxBus, 'triangle', 520, 520, .1, .02); },
           // Heat Gun: rising whine while charging, a ping at full charge, a thump that grows with the charge.
           heatCharge() { tone(at, sfxBus, 'sawtooth', 160, 520, .8, .016, .7); },
           heatReady() { tone(at, sfxBus, 'triangle', 1320, 1320, .12, .03); tone(at + .06, sfxBus, 'triangle', 1760, 1760, .14, .025); },
@@ -5020,7 +5044,11 @@
             f.parkedSlot = null;
           } else if (s.state === 'idle') s.hintCd = Math.max(0, s.hintCd - dt);
         }
-        // Weapon orbs fly from the machine to Aurel on a short arc.
+        updateRewardOrbs(dt);
+      }
+      // Weapon orbs fly from the reward (machine or case) to Aurel on a short arc, then apply.
+      function updateRewardOrbs(dt) {
+        const f = game.floor;
         const p = game.player;
         for (let i = f.orbs.length - 1; i >= 0; i--) {
           const o = f.orbs[i];
@@ -5050,6 +5078,12 @@
           p.hp = Math.min(p.maxHp, p.hp + n);
           popHead(`+${n} HP`, '#7dff9a');
           Sound.sfx('heal');
+        } else if (key === 'both') {
+          // Gold-case FIELD KIT: the PWR+HP combo choice.
+          p.hp = Math.min(p.maxHp, p.hp + 2);
+          p.power = Math.min(POWER_MAX, p.power + 1);
+          popHead('+2 HP  +1 PWR', '#ffd36c');
+          Sound.sfx('heal');
         } else if (key === 'pwr' || key === p.weapon) {
           // +PWR card, or the gun already in hand: power instead of a duplicate.
           const n = key === 'pwr' ? 1 : jackpot ? 2 : 1;
@@ -5072,20 +5106,23 @@
         const guns = s.jackpot ? [s.reels[0]] : [...new Set(s.reels)].filter(k => k !== 'none');
         ui.slotPanel.classList.toggle('golden', s.golden);
         ui.slotPanel.classList.toggle('bronze', s.tier === 'bronze');
-        ui.slotTitle.textContent = s.jackpot ? 'JACKPOT' : '';
-        ui.slotTitle.hidden = !s.jackpot;
+        const isCase = !!s.case;
+        ui.slotPanel.classList.toggle('case', isCase);
         ui.slotPanel.classList.toggle('silver', s.tier === 'silver');
+        ui.slotTitle.textContent = isCase ? `${s.tier.toUpperCase()} CASE` : s.jackpot ? 'JACKPOT' : '';
+        ui.slotTitle.hidden = !(isCase || s.jackpot);
         const bonusText = s.bonus === 'both' ? '+2 HP and +1 PWR' : s.bonus === 'hp' ? '+2 HP' : '+1 PWR';
         const jackpotText = key => key === p.weapon ? `${WEAPONS[key].name} held: +2 PWR, ${bonusText}` : `${WEAPONS[key].name} with ${bonusText}`;
-        ui.slotSub.textContent = s.jackpot ? jackpotText(guns[0]) : s.tier !== 'gold' ? 'One spin. Take one, or discard.' : 'Take one or discard. Press DOWN to roll again.';
+        ui.slotSub.textContent = isCase ? 'Take one.' : s.jackpot ? jackpotText(guns[0]) : s.tier !== 'gold' ? 'One spin. Take one, or discard.' : 'Take one or discard. Press DOWN to roll again.';
         ui.slotCards.style.setProperty('--n', String(guns.length));
         ui.slotCards.innerHTML = '';
         ui.slotPanel.classList.toggle('jackpot', !!s.jackpot);
         ui.slotCoins.textContent = String(run.credits);
-        ui.slotReels.innerHTML = s.reels.map(key => `<i style="background-image:url(${weaponIcon(key)})"></i>`).join('');
-        ui.slotCoins.hidden = s.tier !== 'gold';
-        ui.slotDiscard.innerHTML = 'DISCARD <small>keep current gun</small>';
-        ui.slotRoll.hidden = s.tier !== 'gold';
+        ui.slotReels.hidden = isCase;
+        ui.slotReels.innerHTML = isCase ? '' : s.reels.map(key => `<i style="background-image:url(${weaponIcon(key)})"></i>`).join('');
+        ui.slotCoins.hidden = isCase || s.tier !== 'gold';
+        ui.slotDiscard.innerHTML = isCase ? 'SKIP' : 'DISCARD <small>keep current gun</small>';
+        ui.slotRoll.hidden = isCase || s.tier !== 'gold';
         ui.slotRoll.disabled = run.credits < SPIN_COST;
         const shortOnCoins = run.credits < SPIN_COST;
         ui.slotRoll.innerHTML = `ROLL AGAIN <small>${SPIN_COST} COINS · DOWN${shortOnCoins ? ' · SHORT' : ''}</small>`;
@@ -5101,7 +5138,8 @@
           card.style.setProperty('--gun-light', w.light);
           card.style.setProperty('--gun-dark', w.dark);
           const held = gun === p.weapon;
-          const line = held ? 'Already in hand: take +1 power instead.' : w.line;
+          const statLine = gun === 'hp' ? '+2 HP' : gun === 'pwr' ? '+1 PWR' : gun === 'both' ? '+2 HP · +1 PWR' : null;
+          const line = isCase ? (held ? '+1 PWR (held)' : statLine || w.line) : held ? 'Already in hand: take +1 power instead.' : w.line;
           const tag = s.jackpot ? `<em class="slot-tag jackpot">JACKPOT ${bonusText}</em>` : held ? '<em class="slot-tag">HELD: +1 PWR</em>' : '';
           card.innerHTML = `<i class="slot-icon" style="background-image:url(${weaponIcon(gun)})"></i><b class="slot-name">${w.name}</b><span class="slot-line">${line}</span>${tag}`;
           card.setAttribute('aria-label', `${i + 1}: ${w.name}. ${line}`);
@@ -5116,7 +5154,8 @@
       function closeSlot(state) {
         const s = game.floor.slot;
         if (s) {
-          s.state = s.tier !== 'gold' ? 'leave' : state;
+          // Cases always depart; only the gold machine can return to an idle parked state.
+          s.state = s.case || s.tier !== 'gold' ? 'leave' : state;
           s.t = 0;
         }
         setMode('playing');
@@ -5124,25 +5163,103 @@
       function pickSlot(gun) {
         if (mode !== 'slot') return;
         const s = game.floor.slot;
-        game.floor.orbs.push({ gun, jackpot: !!s?.jackpot, bonus: s?.bonus, t: 0, sx: s ? s.x : game.player.x, sy: FLOOR - 40, x: s ? s.x : game.player.x, y: FLOOR - 40 });
+        const sy = s && s.case ? s.y : FLOOR - 40;
+        game.floor.orbs.push({ gun, jackpot: !!s?.jackpot, bonus: s?.bonus, t: 0, sx: s ? s.x : game.player.x, sy, x: s ? s.x : game.player.x, y: sy });
         closeSlot('idle');
-        Sound.sfx('uiSelect');
+        Sound.sfx(s && s.case ? 'pickGun' : 'uiSelect');
       }
       function discardSlot() {
         if (mode !== 'slot') return;
         closeSlot('idle');
         Sound.sfx('discard');
       }
-      // ROLL AGAIN from the vault: drop this offer and spin straight away (gold only, 5 coins).
+      // ROLL AGAIN from the vault: drop this offer and spin straight away (gold machine only, 5 coins).
       function rerollSlot() {
         if (mode !== 'slot') return;
         const s = game.floor.slot;
-        if (!s || s.tier !== 'gold' || run.credits < SPIN_COST) return;
+        if (!s || s.case || s.tier !== 'gold' || run.credits < SPIN_COST) return;
         closeSlot('idle');
         trySpin();
       }
+      // ---------- Build 65: flyby drone + reward cases (default; ?reward=slot keeps the machine) ----------
+      // A reward is delivered by Aurel's personal drone: it flies in from a screen edge, locks above her
+      // current x, releases a tier case onto the floor, and exits. The case auto-opens into the shared
+      // take-one choice panel. Contents: bronze 1-3 options, silver 2-3, gold = FIELD KIT + 2 weapons.
+      function spawnReward(tier, atX = null) {
+        if (REWARD_MODE === 'slot') spawnSlot(tier, atX);
+        else spawnCase(tier);
+      }
+      function updateReward(dt) {
+        if (REWARD_MODE === 'slot') updateSlot(dt);
+        else updateCase(dt);
+      }
+      function caseContents(tier) {
+        const p = game.player;
+        const roll = game.lootRand || Math.random;
+        const guns = Object.keys(WEAPONS).filter(k => WEAPONS[k].ready && !WEAPONS[k].secret && k !== p.weapon);
+        const pick = ex => { const pool = guns.filter(k => k !== ex); return pool[Math.floor(roll() * pool.length)]; };
+        const wA = pick(null), wB = pick(wA);
+        if (tier === 'gold') return ['both', wA, wB];
+        const pool = ['hp', 'pwr', wA, wB];
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+        const n = tier === 'silver' ? 2 + Math.floor(roll() * 2) : 1 + Math.floor(roll() * 3);
+        return pool.slice(0, n);
+      }
+      function spawnCase(tier = 'bronze') {
+        const f = game.floor, p = game.player;
+        const roomStart = f.active * ROOM_W, gateX = f.rooms[f.active].gate.x;
+        const targetX = clamp(p.x + p.w / 2, roomStart + 50, gateX - 50);
+        const roll = game.lootRand || Math.random;
+        const side = roll() < .5 ? -1 : 1;
+        const startX = side < 0 ? camera - 50 : camera + scene.width + 50;
+        const hoverY = FLOOR - 80;
+        f.drones.push({ x: startX, y: hoverY, hoverY, targetX, tier, contents: caseContents(tier), state: 'enter', t: 0, side, bob: roll() * 6, exitDir: side });
+        Sound.sfx('droneIn');
+      }
+      function updateCase(dt) {
+        const f = game.floor;
+        for (let i = f.drones.length - 1; i >= 0; i--) {
+          const d = f.drones[i];
+          d.t += dt;
+          if (d.state === 'enter') {
+            const dir = Math.sign(d.targetX - d.x);
+            d.x += dir * 340 * dt;
+            d.y = d.hoverY + Math.sin(visualTime * 6 + d.bob) * 2;
+            if (Math.abs(d.x - d.targetX) < 6) { d.x = d.targetX; d.state = 'lock'; d.t = 0; Sound.sfx('droneLock'); }
+          } else if (d.state === 'lock') {
+            d.y = d.hoverY + Math.sin(visualTime * 8 + d.bob) * 1.5;
+            if (d.t >= .28) {
+              f.cases.push({ x: d.targetX, y: d.y + 10, vy: 30, tier: d.tier, golden: d.tier === 'gold', reels: d.contents, state: 'fall', t: 0, jackpot: false, case: true, room: f.active });
+              Sound.sfx('caseRelease');
+              d.state = 'exit'; d.t = 0;
+            }
+          } else {
+            d.x += d.exitDir * 440 * dt; d.y -= 130 * dt;
+            if (d.x < camera - 70 || d.x > camera + scene.width + 70 || d.y < -50) f.drones.splice(i, 1);
+          }
+        }
+        for (let i = f.cases.length - 1; i >= 0; i--) {
+          const c = f.cases[i];
+          c.t += dt;
+          if (c.state === 'fall') {
+            c.vy += 640 * dt; c.y += c.vy * dt;
+            if (c.y >= FLOOR - 12) {
+              c.y = FLOOR - 12; c.state = 'landed'; c.t = 0;
+              game.particles.push({ type: 'ring', x: c.x, y: FLOOR, vx: 0, vy: 0, life: .22, maxLife: .22, color: '#9fb2c8', size: 12 });
+              burst(c.x, FLOOR, '#8293a1', 5, 26);
+              Sound.sfx('caseLand');
+            }
+          } else if (c.state === 'landed') {
+            if (c.t >= .5 && mode === 'playing') { f.slot = c; c.state = 'offer'; openSlotPanel(c); }
+          } else if (c.state === 'leave') {
+            if (c.t >= .45) { if (f.slot === c) f.slot = null; f.cases.splice(i, 1); }
+          }
+        }
+        updateRewardOrbs(dt);
+      }
       // The SPIN button appears near an idle gold machine; tap it or press Down / Enter / E.
       function syncSpinPrompt() {
+        if (REWARD_MODE !== 'slot') { ui.spinPrompt.hidden = true; return; }
         const s = game?.floor?.slot;
         const p = game?.player;
         const near = !!s && s.state === 'idle' && s.tier === 'gold' && mode === 'playing' && Math.abs(p.x + p.w / 2 - s.x) < 70;
@@ -5164,9 +5281,105 @@
           cards[next]?.focus();
         } else if ((code === 'Enter' || code === 'Space') && at < 0) cards[0]?.click();
       }
+      // ---------- Build 65 art: reward cases + the flyby drone ----------
+      // Tier materials read by look, not label: warm bronze, cool steel silver, radiant gold.
+      function casePalette(tier) {
+        return tier === 'gold' ? { base: '#c9962a', light: '#ffd36c', dark: '#6b4a10', edge: '#fff1b8', glow: '#ffd36c' }
+          : tier === 'silver' ? { base: '#8a9db1', light: '#dfe9f2', dark: '#3d4f64', edge: '#ffffff', glow: '#cfe8f2' }
+          : { base: '#8a5a2b', light: '#d9a066', dark: '#4a2f14', edge: '#ffd9a0', glow: '#d9a066' };
+      }
+      // A 22x12 crate: dark outline, tier body, lighter lid band, recessed emblem panel, lit corners and latches.
+      function drawCaseBody(x, y, tier, open) {
+        const m = casePalette(tier);
+        rect(x - 11, y, 22, 12, '#081120');
+        rect(x - 10, y + 1, 20, 10, m.base);
+        rect(x - 10, y + 4, 20, 1, m.dark);
+        rect(x - 7, y + 6, 14, 4, m.dark);
+        rect(x - 2, y + 7, 4, 2, m.edge);
+        rect(x - 1, y + 6, 2, 1, m.edge);
+        rect(x - 9, y + 3, 2, 3, m.edge);
+        rect(x + 7, y + 3, 2, 3, m.edge);
+        if (open) {
+          // Lid lifted with a soft tier glow spilling out of the seam.
+          rect(x - 10, y - 4, 20, 3, m.light);
+          rect(x - 10, y - 4, 20, 1, m.edge);
+          rect(x - 10, y - 1, 20, 1, m.dark);
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = .45 + .15 * Math.sin(visualTime * 5);
+          g.drawImage(lightSprite(m.glow), x - 15, y - 18, 30, 26);
+          g.restore();
+        } else {
+          rect(x - 10, y + 1, 20, 3, m.light);
+          rect(x - 10, y + 1, 1, 1, '#ffffff');
+          rect(x + 9, y + 1, 1, 1, '#ffffff');
+        }
+      }
+      function drawCases(cam) {
+        for (const c of game.floor?.cases || []) {
+          const x = Math.round(c.x - cam);
+          if (x < -30 || x > scene.width + 30) continue;
+          const y = Math.round(c.y);
+          const m = casePalette(c.tier);
+          rect(x - 10, FLOOR + 1, 20, 2, '#081120');
+          g.save();
+          if (c.state === 'leave') g.globalAlpha = 1 - clamp(c.t / .45, 0, 1);
+          if (c.state !== 'fall') {
+            g.save();
+            g.globalCompositeOperation = 'lighter';
+            g.globalAlpha = .16 + .08 * Math.sin(visualTime * 4 + c.x);
+            g.drawImage(lightSprite(m.glow), x - 17, y - 11, 34, 30);
+            g.restore();
+          }
+          drawCaseBody(x, y, c.tier, c.state === 'offer');
+          g.restore();
+        }
+      }
+      // Aurel's courier: a teal-and-gold hull with twin rotor pods and a blinking belly beacon — never the
+      // enemy red. It banks toward its travel direction, trails engine light, and carries the case in a claw.
+      function drawDrones(cam) {
+        for (const d of game.floor?.drones || []) {
+          const x = Math.round(d.x - cam);
+          if (x < -50 || x > scene.width + 50) continue;
+          const y = Math.round(d.y);
+          const dir = d.state === 'exit' ? d.exitDir : Math.sign(d.targetX - d.x) || d.side;
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = .3;
+          g.drawImage(lightSprite('#7ff0e0'), x - 18, y - 13, 36, 26);
+          g.restore();
+          if (d.state !== 'lock') {
+            g.save();
+            g.globalAlpha = .35;
+            for (let i = 0; i < 3; i++) rect(x - dir * (15 + i * 6), y - 1 + i, 4, 1, '#7ff0e0');
+            g.restore();
+          }
+          const bank = d.state === 'lock' ? 0 : dir;
+          rect(x - 15, y - 3, 30, 2, '#0e2233');
+          for (const s of [-1, 1]) {
+            const px = x + s * 13;
+            const py = y - 6 + (s === bank ? 1 : 0);
+            rect(px - 3, py, 6, 4, '#16324a');
+            rect(px - 2, py + 1, 4, 2, '#2a5a74');
+            const spin = Math.floor(visualTime * 30 + s) % 2;
+            rect(px - (spin ? 6 : 4), py - 1, spin ? 12 : 8, 1, '#9fd8e8');
+          }
+          rect(x - 9, y - 4, 18, 8, '#0b1d30');
+          rect(x - 8, y - 3, 16, 6, '#16324a');
+          rect(x - 8, y - 3, 16, 1, '#2a5a74');
+          rect(x - 6, y - 1, 12, 2, '#7ff0e0');
+          rect(x - 6, y - 1, 12, 1, '#c8fff4');
+          rect(x - 2, y + 4, 4, 2, Math.floor(visualTime * 4) % 2 ? '#ffd36c' : '#b5832e');
+          if (d.state === 'enter' || d.state === 'lock') {
+            rect(x - 1, y + 6, 2, 3, '#8a9db1');
+            drawCaseBody(x, y + 9, d.tier, false);
+          }
+        }
+      }
       // Pixel cabinet: plinth with hazard stripes, steel body, glass reel window with a gold payline,
       // stop LEDs, chasing marquee lights, a lever, and a holo dome. Golden cabinets swap steel trim for gold.
       function drawSlotMachine(cam) {
+        if (REWARD_MODE !== 'slot') return;
         const s = game.floor?.slot;
         if (!s) return;
         const x = Math.round(s.x - cam);
@@ -8924,8 +9137,11 @@
               if (mode === 'playing') Sound.sfx('heal');
               popHead('+2 HP', '#7dff9a');
             } else if (drop.kind === 'mini') {
-              spawnSlot('bronze', drop.x);
-              popHead('BRONZE SLOTS', '#d9a066');
+              // Build 65: the token summons a flyby case. Bronze is common, silver rarer (?silverchance).
+              const roll = game.lootRand || Math.random;
+              const tier = REWARD_MODE === 'slot' ? 'bronze' : roll() < CASE_SILVER_CHANCE ? 'silver' : 'bronze';
+              spawnReward(tier, drop.x);
+              popHead(REWARD_MODE === 'slot' ? 'BRONZE SLOTS' : tier.toUpperCase(), REWARD_MODE === 'slot' ? '#d9a066' : casePalette(tier).light);
               burst(drop.x, drop.y, '#ffd36c', 14, 70);
             } else if (drop.kind === 'coin') {
               run.credits += drop.value || 1;
@@ -8970,7 +9186,7 @@
             }
           }
           updateRoomLights(dt);
-          updateSlot(dt);
+          updateReward(dt);
           updatePuddles(dt);
           updateCoins(dt);
           updateCorpses(dt);
@@ -8980,8 +9196,8 @@
             room.cleared = true;
             burst(room.gate.x + 10, FLOOR - 40, PAL.warm, 12, 50);
             popHead('ROOM CLEAR', '#7ff0e0');
-            if (f.active === 2) spawnSlot('silver');
-            else if (f.active === FLOOR_ROOMS - 1) spawnSlot('gold');
+            if (f.active === 2) spawnReward('silver');
+            else if (f.active === FLOOR_ROOMS - 1) spawnReward('gold');
             // Clearing the floor's last room always leaves an HP cell where the final robot fell.
             if (f.active === lastRoom && f.lastKill) dropCell(f.lastKill.x + 14, f.lastKill.y, 'hp');
             syncHud();
@@ -12712,7 +12928,7 @@
         syncHud();
       });
       document.getElementById('devKillAll').addEventListener('click', () => { if (game?.floor) game.enemies.filter(e => e.alive && e.room === game.floor.active).forEach(e => damageEnemy(e, 1e9, e.x, e.y + 10, { gun: game.player.weapon })); });
-      devUi.hud.querySelectorAll('.dev-slots button').forEach(b => b.addEventListener('click', () => { if (game?.floor && mode === 'playing') spawnSlot(b.dataset.tier, game.player.x + 90); }));
+      devUi.hud.querySelectorAll('.dev-slots button').forEach(b => b.addEventListener('click', () => { if (game?.floor && mode === 'playing') spawnReward(b.dataset.tier, game.player.x + 90); }));
       // Deck look: swaps the environment remap, the interface palette and the music key in place.
       devUi.hud.querySelectorAll('.dev-decks button').forEach(b => b.addEventListener('click', () => {
         if (!game?.floor) return;
@@ -12925,7 +13141,9 @@
           for (const room of game.floor.rooms) if (vis(room.gate.x)) addLight(room.gate.x + 10, 25, 14, room.gate.open ? T(DC.glow) : room.cleared ? PAL.warm : PAL.danger, .3);
           for (const drop of game.floor.drops) addLight(drop.x, drop.y, drop.kind === 'mini' ? 22 : 15, drop.kind === 'coin' || drop.kind === 'mini' ? '#ffd36c' : drop.kind === 'hp' ? PAL.life : PAL.danger, .22 + .1 * Math.sin(t * 5 + drop.x));
           const slot = game.floor.slot;
-          if (slot && vis(slot.x)) addLight(slot.x, FLOOR - 40, 46, slot.golden ? '#ffd36c' : T(DC.glow), .35);
+          if (slot && vis(slot.x)) addLight(slot.x, slot.case ? FLOOR - 14 : FLOOR - 40, slot.case ? 34 : 46, slot.golden ? '#ffd36c' : slot.case ? casePalette(slot.tier).glow : T(DC.glow), .35);
+          for (const c of game.floor.cases) if (c !== slot && c.state !== 'leave' && vis(c.x)) addLight(c.x, c.y + 6, 30, casePalette(c.tier).glow, .25);
+          for (const d of game.floor.drones) if (vis(d.x)) addLight(d.x, d.y, 34, '#7ff0e0', .3);
           const hero = game.player;
           if (hero.arcOn && hero.arc) addLight(hero.arc.ox, hero.arc.oy, 40, '#4aa8ff', .5);
           if (hero.weapon === 'heat' && hero.charge > 0) addLight(hero.x + hero.w / 2 + hero.face * 10, hero.y + 8, 26 + hero.charge * 20, '#ff9a3c', .3 + hero.charge * .4);
@@ -13540,6 +13758,23 @@
           const x = Math.round(drop.x - cam);
           if (x < -26 || x > scene.width + 26) continue;
           if (drop.kind === 'mini') {
+            if (REWARD_MODE === 'case') {
+              // Summon beacon: a palm-sized steel case with a blinking teal signal light (never enemy red).
+              const bob = Math.round(Math.sin(visualTime * 3 + drop.x) * 2);
+              const y = Math.round(drop.y) + bob;
+              rect(x - 5 + Math.abs(bob), (drop.groundY ?? FLOOR) + 1, 10 - Math.abs(bob) * 2, 2, '#081120');
+              g.save();
+              g.globalAlpha = .18 + .1 * Math.sin(visualTime * 6 + drop.x);
+              pixelCircle(x, y, 10, '#7ff0e0');
+              g.restore();
+              rect(x - 6, y - 5, 12, 10, '#081120');
+              rect(x - 5, y - 4, 10, 8, '#8a9db1');
+              rect(x - 5, y - 4, 10, 2, '#dfe9f2');
+              rect(x - 5, y - 1, 10, 1, '#3d4f64');
+              rect(x - 2, y + 1, 4, 2, '#3d4f64');
+              rect(x - 1, y - 7, 2, 2, Math.floor(visualTime * 4) % 2 ? '#7ff0e0' : '#2a5a74');
+              continue;
+            }
             // Mini slot machine pickup: a palm-sized gold cabinet with three blinking reels and a lever.
             const bob = Math.round(Math.sin(visualTime * 3 + drop.x) * 2);
             const y = Math.round(drop.y) + bob;
@@ -17366,6 +17601,7 @@
           drawExit(cam);
           drawFloorDrops(cam);
           drawSlotMachine(cam);
+          drawCases(cam);
           drawFloorStitch(cam);
         } else if (game.circuit) {
           drawExit(cam);
@@ -17436,6 +17672,7 @@
           drawHeatCharge(cam);
           drawArc(cam);
           drawWeaponOrbs(cam);
+          drawDrones(cam);
           drawCrosshair(cam);
         }
         drawBullets(cam, true);
@@ -17564,6 +17801,8 @@
           damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies, eldPose,
           useStitch, dashTarget, shoot, SNAP_CD, DASH_REACH, EXIT_X, GATE_XS, WORLD_W,
           startTestRoom, setMode, dev, Sound, knockBack, startLift,
+          spawnReward, caseContents, pickSlot, discardSlot, casePalette,
+          get rewardMode() { return REWARD_MODE; }, get caseSilverChance() { return CASE_SILVER_CHANCE; },
           get lift() { return lift; }, set lift(v) { lift = v; },
           get eldritch() { return typeof ELDRITCH !== 'undefined' ? ELDRITCH : null; },
           get mobsClassic() { return typeof MOBS_CLASSIC !== 'undefined' ? MOBS_CLASSIC : false; }

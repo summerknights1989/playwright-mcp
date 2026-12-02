@@ -1539,8 +1539,11 @@
               if (mode === 'playing') Sound.sfx('heal');
               popHead('+2 HP', '#7dff9a');
             } else if (drop.kind === 'mini') {
-              spawnSlot('bronze', drop.x);
-              popHead('BRONZE SLOTS', '#d9a066');
+              // Build 65: the token summons a flyby case. Bronze is common, silver rarer (?silverchance).
+              const roll = game.lootRand || Math.random;
+              const tier = REWARD_MODE === 'slot' ? 'bronze' : roll() < CASE_SILVER_CHANCE ? 'silver' : 'bronze';
+              spawnReward(tier, drop.x);
+              popHead(REWARD_MODE === 'slot' ? 'BRONZE SLOTS' : tier.toUpperCase(), REWARD_MODE === 'slot' ? '#d9a066' : casePalette(tier).light);
               burst(drop.x, drop.y, '#ffd36c', 14, 70);
             } else if (drop.kind === 'coin') {
               run.credits += drop.value || 1;
@@ -1585,7 +1588,7 @@
             }
           }
           updateRoomLights(dt);
-          updateSlot(dt);
+          updateReward(dt);
           updatePuddles(dt);
           updateCoins(dt);
           updateCorpses(dt);
@@ -1595,8 +1598,8 @@
             room.cleared = true;
             burst(room.gate.x + 10, FLOOR - 40, PAL.warm, 12, 50);
             popHead('ROOM CLEAR', '#7ff0e0');
-            if (f.active === 2) spawnSlot('silver');
-            else if (f.active === FLOOR_ROOMS - 1) spawnSlot('gold');
+            if (f.active === 2) spawnReward('silver');
+            else if (f.active === FLOOR_ROOMS - 1) spawnReward('gold');
             // Clearing the floor's last room always leaves an HP cell where the final robot fell.
             if (f.active === lastRoom && f.lastKill) dropCell(f.lastKill.x + 14, f.lastKill.y, 'hp');
             syncHud();

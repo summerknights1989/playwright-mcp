@@ -2793,7 +2793,7 @@
         syncHud();
       });
       document.getElementById('devKillAll').addEventListener('click', () => { if (game?.floor) game.enemies.filter(e => e.alive && e.room === game.floor.active).forEach(e => damageEnemy(e, 1e9, e.x, e.y + 10, { gun: game.player.weapon })); });
-      devUi.hud.querySelectorAll('.dev-slots button').forEach(b => b.addEventListener('click', () => { if (game?.floor && mode === 'playing') spawnSlot(b.dataset.tier, game.player.x + 90); }));
+      devUi.hud.querySelectorAll('.dev-slots button').forEach(b => b.addEventListener('click', () => { if (game?.floor && mode === 'playing') spawnReward(b.dataset.tier, game.player.x + 90); }));
       // Deck look: swaps the environment remap, the interface palette and the music key in place.
       devUi.hud.querySelectorAll('.dev-decks button').forEach(b => b.addEventListener('click', () => {
         if (!game?.floor) return;
@@ -3006,7 +3006,9 @@
           for (const room of game.floor.rooms) if (vis(room.gate.x)) addLight(room.gate.x + 10, 25, 14, room.gate.open ? T(DC.glow) : room.cleared ? PAL.warm : PAL.danger, .3);
           for (const drop of game.floor.drops) addLight(drop.x, drop.y, drop.kind === 'mini' ? 22 : 15, drop.kind === 'coin' || drop.kind === 'mini' ? '#ffd36c' : drop.kind === 'hp' ? PAL.life : PAL.danger, .22 + .1 * Math.sin(t * 5 + drop.x));
           const slot = game.floor.slot;
-          if (slot && vis(slot.x)) addLight(slot.x, FLOOR - 40, 46, slot.golden ? '#ffd36c' : T(DC.glow), .35);
+          if (slot && vis(slot.x)) addLight(slot.x, slot.case ? FLOOR - 14 : FLOOR - 40, slot.case ? 34 : 46, slot.golden ? '#ffd36c' : slot.case ? casePalette(slot.tier).glow : T(DC.glow), .35);
+          for (const c of game.floor.cases) if (c !== slot && c.state !== 'leave' && vis(c.x)) addLight(c.x, c.y + 6, 30, casePalette(c.tier).glow, .25);
+          for (const d of game.floor.drones) if (vis(d.x)) addLight(d.x, d.y, 34, '#7ff0e0', .3);
           const hero = game.player;
           if (hero.arcOn && hero.arc) addLight(hero.arc.ox, hero.arc.oy, 40, '#4aa8ff', .5);
           if (hero.weapon === 'heat' && hero.charge > 0) addLight(hero.x + hero.w / 2 + hero.face * 10, hero.y + 8, 26 + hero.charge * 20, '#ff9a3c', .3 + hero.charge * .4);
@@ -3621,6 +3623,23 @@
           const x = Math.round(drop.x - cam);
           if (x < -26 || x > scene.width + 26) continue;
           if (drop.kind === 'mini') {
+            if (REWARD_MODE === 'case') {
+              // Summon beacon: a palm-sized steel case with a blinking teal signal light (never enemy red).
+              const bob = Math.round(Math.sin(visualTime * 3 + drop.x) * 2);
+              const y = Math.round(drop.y) + bob;
+              rect(x - 5 + Math.abs(bob), (drop.groundY ?? FLOOR) + 1, 10 - Math.abs(bob) * 2, 2, '#081120');
+              g.save();
+              g.globalAlpha = .18 + .1 * Math.sin(visualTime * 6 + drop.x);
+              pixelCircle(x, y, 10, '#7ff0e0');
+              g.restore();
+              rect(x - 6, y - 5, 12, 10, '#081120');
+              rect(x - 5, y - 4, 10, 8, '#8a9db1');
+              rect(x - 5, y - 4, 10, 2, '#dfe9f2');
+              rect(x - 5, y - 1, 10, 1, '#3d4f64');
+              rect(x - 2, y + 1, 4, 2, '#3d4f64');
+              rect(x - 1, y - 7, 2, 2, Math.floor(visualTime * 4) % 2 ? '#7ff0e0' : '#2a5a74');
+              continue;
+            }
             // Mini slot machine pickup: a palm-sized gold cabinet with three blinking reels and a lever.
             const bob = Math.round(Math.sin(visualTime * 3 + drop.x) * 2);
             const y = Math.round(drop.y) + bob;

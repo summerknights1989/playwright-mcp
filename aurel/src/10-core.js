@@ -21,7 +21,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 64;
+      const BUILD = 65;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -201,6 +201,12 @@
       const HERO_MODEL = heroParam === 'classic' ? 'classic' : heroParam === 'ice' ? 'ice' : heroParam === 'd' ? 'd' : 'aurel';
       const RANGER = HERO_PALETTES[HERO_MODEL === 'ice' || HERO_MODEL === 'd' ? 'ice' : 'classic'];
       const AUREL = HERO_PALETTES.aurel;
+      // Build 65: Aurel's flyby drone + reward cases replace the slot machine by default.
+      // ?reward=slot keeps the original machine reachable as the rollback baseline.
+      const REWARD_MODE = new URLSearchParams(location.search).get('reward') === 'slot' ? 'slot' : 'case';
+      // Enemy case-drop balance: a mini token rolls bronze (common) or silver (rarer). Room 3 still
+      // guarantees silver; Room 5 guarantees gold. ?silverchance=X overrides the silver share.
+      const CASE_SILVER_CHANCE = Math.max(0, Math.min(1, parseFloat(new URLSearchParams(location.search).get('silverchance')) || .3));
       const ROOMS = ['WEST HANGAR', 'SERVICE CONCOURSE', 'REACTOR WING'];
       let ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
       let stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
@@ -326,6 +332,7 @@
       const SLOT_ITEMS = {
         hp: { name: '+2 HP', short: '+2 HP', line: 'Repairs two health cells.', color: '#5fe38a', light: '#c8ffd8', dark: '#2f8a52', bonus: true },
         pwr: { name: '+1 PWR', short: '+1 PWR', line: 'One more power for any gun.', color: '#ef746f', light: '#ffd2bd', dark: '#9b2f45', bonus: true },
+        both: { name: 'FIELD KIT', short: 'KIT', line: '+2 HP and +1 PWR.', color: '#ffd36c', light: '#fff1b8', dark: '#b5832e', bonus: true },
         none: { name: '', short: '', line: '', color: '#3d4f64', light: '#52617d', dark: '#1b2d43', blank: true }
       };
       const slotItem = key => WEAPONS[key] || SLOT_ITEMS[key];
@@ -334,6 +341,7 @@
         hp: ['...kkk...', '..kabak..', 'kkkabakkk', 'kabbwbbak', 'kabbwbbak', 'kkkabakkk', '..kabak..', '...kkk...', '.........'],
         none: ['.........', '.........', '.........', '..kkkkk..', '..kaaak..', '..kkkkk..', '.........', '.........', '.........'],
         pwr: ['....kkk..', '...kbak..', '..kbak...', '.kbbakkk.', 'kbbwwaak.', '.kkkaak..', '...kak...', '..kak....', '..kk.....'],
+        both: ['kkkkkkkkk', 'kaaaaaaak', 'kaawwwaak', 'kaawbwaak', 'kwwbwbwwk', 'kaawbwaak', 'kaawwwaak', 'kaaaaaaak', 'kkkkkkkkk'],
         red: ['......kk.', '.....kwak', '....kwak.', '...kwak..', '..kwak...', '.kwak....', 'kwak.....', 'kaak.....', '.kk......'],
         heat: ['....k....', '...kak...', '...kbak..', '..kabak..', '.kabwbak.', '.kabwbak.', '.kcabbak.', '..kcaak..', '...kkk...'],
         spark: ['.......kk', '.....kkbk', '...kkbak.', 'kkkbaak..', 'kaaak....', 'kkkbaak..', '...kkbak.', '.....kkbk', '.......kk'],

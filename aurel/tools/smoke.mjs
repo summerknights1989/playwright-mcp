@@ -562,5 +562,105 @@ if (!CLASSIC && A.eldritch && A.eldritch.catalog) {
 section('baseline reachability');
 ok(A.mobsClassic === CLASSIC, 'flag wired');
 
+// ---------- Build 65: flyby drone + reward cases ----------
+section('reward cases (Build 65)');
+ok(A.rewardMode === 'case', 'default reward mode is case (got ' + A.rewardMode + ')');
+ok(A.caseSilverChance > 0 && A.caseSilverChance < 1, 'silver share is a balanced probability (' + A.caseSilverChance + ')');
+{
+  // Contents tables: bronze 1-3, silver 2-3, gold = FIELD KIT + two distinct non-held weapons.
+  seedRng(4242);
+  const g = freshGame();
+  g.player.weapon = 'red';
+  let bOk = true, sOk = true, goldOk = true, uniqOk = true;
+  for (let i = 0; i < 24; i++) {
+    const b = A.caseContents('bronze'), s = A.caseContents('silver'), gold = A.caseContents('gold');
+    if (b.length < 1 || b.length > 3) bOk = false;
+    if (s.length < 2 || s.length > 3) sOk = false;
+    if (gold.length !== 3 || gold[0] !== 'both') goldOk = false;
+    if (gold[1] === gold[2] || gold[1] === 'red' || gold[2] === 'red') goldOk = false;
+    if (new Set(b).size !== b.length || new Set(s).size !== s.length) uniqOk = false;
+  }
+  ok(bOk, 'bronze offers 1-3 items');
+  ok(sOk, 'silver offers 2-3 items');
+  ok(goldOk, 'gold offers FIELD KIT + 2 distinct weapons, never the held gun');
+  ok(uniqOk, 'case offers never repeat an item');
+  ok(!!A.casePalette('gold').glow && !!A.casePalette('silver').glow && !!A.casePalette('bronze').glow, 'three tier materials defined');
+}
+{
+  // Flyby lifecycle: drone enters, locks over Aurel, releases a case that lands and auto-opens take-one.
+  seedRng(77);
+  const g = freshGame();
+  const p = g.player;
+  p.x = 400; A.camera = 200;
+  A.spawnReward('gold');
+  ok(g.floor.drones.length === 1 && g.floor.cases.length === 0, 'drone spawns carrying the case (no case on floor yet)');
+  const d0 = g.floor.drones[0];
+  ok((d0.side === -1 || d0.side === 1) && Math.abs(d0.x - d0.targetX) > 40, 'drone enters from a side, flying toward the lock point');
+  let landed = false, opened = false;
+  for (let i = 0; i < 600; i++) {
+    A.visualTime += 1 / 60; A.update(1 / 60, PAD);
+    if (g.floor.cases.some(c => c.state === 'landed' || c.state === 'offer')) landed = true;
+    if (A.mode === 'slot') { opened = true; break; }
+  }
+  ok(landed, 'case lands on the floor');
+  ok(opened, 'case auto-opens the take-one panel');
+  const c = g.floor.slot;
+  ok(c && c.case === true && c.tier === 'gold', 'the offer is a gold case');
+  ok(c.reels.length === 3 && c.reels[0] === 'both', 'gold case contents reach the panel');
+  ok(Math.abs(c.x - (p.x + p.w / 2)) < 60, 'case dropped at Aurel horizontal center (dx ' + Math.round(c.x - (p.x + p.w / 2)) + ')');
+  ok(g.floor.drones.length === 0, 'drone exits after the release');
+  // Take ONE: the FIELD KIT applies +2 HP and +1 PWR, then the case departs.
+  p.hp = 5; p.maxHp = 10; p.power = 3;
+  A.pickSlot('both');
+  ok(A.mode === 'playing', 'picking closes the panel');
+  ok(g.floor.orbs.length === 1, 'take-one sends a single reward orb');
+  for (let i = 0; i < 90; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); }
+  ok(p.hp === 7, 'FIELD KIT grants +2 HP (got ' + p.hp + ')');
+  ok(p.power === 4, 'FIELD KIT grants +1 PWR (got ' + p.power + ')');
+  ok(g.floor.cases.length === 0, 'case departs after the pick');
+}
+{
+  // Weapon equip + discard paths from a case offer.
+  seedRng(31);
+  const g = freshGame();
+  const p = g.player; p.weapon = 'red';
+  A.spawnReward('silver');
+  for (let i = 0; i < 600 && A.mode !== 'slot'; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); }
+  const wk = g.floor.slot.reels.find(k => !['hp', 'pwr', 'both'].includes(k));
+  ok(!!wk, 'silver case offers a weapon');
+  A.pickSlot(wk);
+  for (let i = 0; i < 90; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); }
+  ok(p.weapon === wk, 'case weapon equip path works (' + wk + ')');
+  // Discard leaves the loadout untouched.
+  seedRng(5);
+  const g2 = freshGame();
+  g2.player.weapon = 'red';
+  A.spawnReward('bronze');
+  for (let i = 0; i < 600 && A.mode !== 'slot'; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); }
+  A.discardSlot();
+  ok(A.mode === 'playing', 'discard closes the panel');
+  for (let i = 0; i < 90; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); }
+  ok(g2.player.weapon === 'red' && g2.floor.cases.length === 0, 'discard keeps the current gun and clears the case');
+}
+{
+  // Room guarantees: Room 3 silver, Room 5 gold.
+  for (const [room, tier] of [[2, 'silver'], [4, 'gold']]) {
+    seedRng(900 + room);
+    const g = freshGame();
+    const f = g.floor;
+    // f.active derives from player x each frame, so stand inside the target room (ROOM_W = 1280).
+    g.player.x = room * 1280 + 200;
+    A.camera = g.player.x - 200;
+    f.rooms[room].cleared = false; f.rooms[room].lit = 1; f.rooms[room].litT = 1;
+    g.enemies.length = 0;
+    let saw = false;
+    for (let i = 0; i < 240; i++) {
+      A.visualTime += 1 / 60; A.update(1 / 60, PAD);
+      if (f.drones.some(d => d.tier === tier) || f.cases.some(c => c.tier === tier)) { saw = true; break; }
+    }
+    ok(saw, `Room ${room + 1} guarantees a ${tier} case`);
+  }
+}
+
 console.log(`\n${checks - failures}/${checks} checks passed` + (failures ? ` — ${failures} FAILED` : ' — ALL GREEN'));
 process.exit(failures ? 1 : 0);

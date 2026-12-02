@@ -3,15 +3,15 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 64 — "AUREL OVERHAUL & BOTTOM HUD REDESIGN" (the bottom HUD is enlarged with layered depth
-  and floats ~5% above the screen edge; PWR and Overheat are now twin canvas meters sharing one frame/width so
-  they line up exactly; HP/PWR/Overheat are dynamic animated bars; HP is a true 10-cell scale with damage/heals
-  doubled so hits-to-die is unchanged; the room number is gone and Coins + Threats Remaining sit in two separate
-  mini-containers. Aurel herself is redrawn at the same 16×26 hitbox — blonde + cobalt-cape identity kept, with a
-  teal visor sensor, pulsing chest core, gold belt, sculpted pauldrons and boot vents — plus a fuller animation
-  set, per-weapon muzzle flashes, landing ring / turn-skid / hurt-spark / heal-glint VFX and refined procedural
-  SFX. The original Royal Cobalt hero stays reachable at `?hero=classic`, mirroring `?mobs=classic`;
-  on top of Build 63 "FULL-FRAME PLAYFIELD")
+- **Current build:** 65 — "FLYBY DRONE & REWARD CASES" (the slot machine is retired by default. Aurel's personal
+  courier drone — a teal-and-gold hull, never the enemy red — flies in from the left or right screen edge, locks
+  above her current horizontal center, and releases a tiered reward case onto the floor with a bounce + dust ring
+  before exiting. The case auto-opens a **minimal take-one** panel ("BRONZE/SILVER/GOLD CASE · Take one."): Bronze
+  offers 1–3 items, Silver 2–3, Gold = a **FIELD KIT** (the PWR+HP combo) plus two distinct weapons. Bronze and
+  Silver drop from enemies on a balanced probability (`?silverchance`, default 0.30 silver); **Silver is guaranteed
+  on Room 3** and **Gold only after Room 5**. The jackpot bonus and coin re-spins are retired — coins are score-only.
+  The original machine, jackpot and re-spins stay reachable at `?reward=slot` as the rollback baseline;
+  on top of Build 64 "AUREL OVERHAUL & BOTTOM HUD REDESIGN")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -42,7 +42,49 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 64 — AUREL OVERHAUL & BOTTOM HUD REDESIGN (this pass)
+## Build 65 — FLYBY DRONE & REWARD CASES (this pass)
+
+User: *"Replace the slot-machine reward system with Aurel's personal flyby drone + reward cases. The drone must
+read visually distinct from enemies, with smooth animations and a beautified, minimal / less-wordy UI. It enters
+swiftly from the left or right, locks and drops the case onto the floor at Aurel's current horizontal center.
+Three colored cases — Bronze, Silver, Gold. Bronze and Silver drop from enemies on a balanced probability; Silver
+is a mandatory guarantee on Room 3; Gold only drops after Room 5. Bronze = 1–3 items, Silver = 2–3 (PWR/HP/Weapon),
+Gold = 3 items: PWR+HP combined as one choice plus two weapon choices."* Decisions locked via ask: **take ONE**
+item per case; **retire** the jackpot bonus and coin re-spins (coins become score-only).
+
+1. **Flyby drone.** A new courier entity (`floor.drones`) enters from off-screen left or right at 340 px/s, banks
+   toward its travel direction, trails teal engine light, spins twin rotor pods and blinks a gold belly beacon —
+   a teal/gold signal palette that never uses the enemy red. It locks above `player.x + w/2` (clamped inside the
+   room), holds ~0.28 s, releases the case from a cargo claw, then exits upward at 440 px/s. New SFX: `droneIn`,
+   `droneLock`, `caseRelease`, `caseLand`. Proofs: `shots/b65-clean-drone-enter.png`, `shots/b65-clean-drone-lock.png`.
+2. **Reward cases.** A new crate entity (`floor.cases`) falls with gravity, lands at `FLOOR − 12` with a contact
+   shadow, dust ring and a small thud, then auto-opens after ~0.5 s. Three tier materials read by look, not label:
+   warm **bronze**, cool steel **silver**, radiant **gold** (`casePalette`), each with a lit lid band, recessed
+   emblem panel, lit corners/latches and a tier glow; the lid lifts with a glow spill while the offer is open.
+   Proof: `shots/b65-clean-case-landed.png`.
+3. **Contents + take-one UI.** `caseContents(tier)`: Bronze 1–3, Silver 2–3 unique picks from {HP, PWR, weapon,
+   weapon}; Gold = `['both', weaponA, weaponB]` with two distinct non-held weapons. A new **FIELD KIT** item key
+   `both` (9×9 symbol + `SLOT_ITEMS` entry) grants **+2 HP and +1 PWR** through the shared `equipWeapon` path. The
+   existing DOM choice panel is reused but trimmed for cases: title `"<TIER> CASE"`, subtitle `"Take one."`, a
+   single `SKIP` button, no reel strip, no coin counter, no ROLL AGAIN; bonus cards show short stat lines
+   (`+2 HP`, `+1 PWR`, `+2 HP · +1 PWR`). Keyboard/gamepad/orb/equip paths are unchanged. On narrow windows the
+   cards stack one-per-row so nothing clips. Proofs: `shots/b65-clean-{gold,bronze,silver}-panel.png`,
+   `shots/b65-phone-gold-panel.png`, `shots/b65-clean-kit-orb.png`.
+4. **Drop rules.** The enemy `mini` token (4%/kill, once per room) now summons a flyby case: it rolls **silver**
+   with probability `CASE_SILVER_CHANCE` (default 0.30, `?silverchance=X`) else **bronze**; the token itself is
+   redrawn as a palm-sized steel summon beacon with a blinking teal light. Room-clear guarantees are unchanged and
+   now route through the drone: **Room 3 → silver**, **Room 5 → gold**. Proofs: smoke "Room 3/5 guarantees".
+5. **Retire what we replace.** The slot machine, jackpot re-roll and coin re-spins are removed from the default
+   flow; coins remain as score (a sink may come later). `spawnReward`/`updateReward` dispatch on `REWARD_MODE`;
+   `?reward=slot` keeps the original machine, jackpot and re-spins fully reachable as the rollback baseline
+   (verified: `shots/b65-slot-baseline.png`). The dev tier buttons also route through `spawnReward`.
+
+Verified: smokes **231/231 + 170/170** (new "reward cases (Build 65)" section: contents tables, flyby lifecycle,
+take-one FIELD KIT math, weapon equip + discard, Room 3/5 guarantees, tier materials). Real-browser frames
+0 page errors on desktop (1280×720) and phone (420×800), default case mode and `?reward=slot` baseline.
+Deferred unchanged: bullet-pattern polish for tall headroom (Build 63), optional phone-contrast pass.
+
+## Build 64 — AUREL OVERHAUL & BOTTOM HUD REDESIGN (previous pass)
 
 User: *"Aurel overhaul — character looks/design, animations, VFX and SFX brought up to the sharpened visual
 standard. Bottom HUD complete overhaul — enlarge it with stronger depth and visual harmony; leave ~5% empty

@@ -372,6 +372,8 @@
         if (carry) Object.assign(made.player, { hp: carry.hp, maxHp: carry.maxHp, power: carry.power, weapon: carry.weapon });
         if (floor) made.floor.slot = null;
         if (floor) made.floor.orbs = [];
+        if (floor) made.floor.drones = [];
+        if (floor) made.floor.cases = [];
         if (floor) made.floor.puddles = [];
         if (floor) made.floor.corpses = [];
         if (floor) made.floor.beams = [];

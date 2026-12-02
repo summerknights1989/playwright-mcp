@@ -1178,6 +1178,7 @@
           drawExit(cam);
           drawFloorDrops(cam);
           drawSlotMachine(cam);
+          drawCases(cam);
           drawFloorStitch(cam);
         } else if (game.circuit) {
           drawExit(cam);
@@ -1248,6 +1249,7 @@
           drawHeatCharge(cam);
           drawArc(cam);
           drawWeaponOrbs(cam);
+          drawDrones(cam);
           drawCrosshair(cam);
         }
         drawBullets(cam, true);
@@ -1376,6 +1378,8 @@
           damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies, eldPose,
           useStitch, dashTarget, shoot, SNAP_CD, DASH_REACH, EXIT_X, GATE_XS, WORLD_W,
           startTestRoom, setMode, dev, Sound, knockBack, startLift,
+          spawnReward, caseContents, pickSlot, discardSlot, casePalette,
+          get rewardMode() { return REWARD_MODE; }, get caseSilverChance() { return CASE_SILVER_CHANCE; },
           get lift() { return lift; }, set lift(v) { lift = v; },
           get eldritch() { return typeof ELDRITCH !== 'undefined' ? ELDRITCH : null; },
           get mobsClassic() { return typeof MOBS_CLASSIC !== 'undefined' ? MOBS_CLASSIC : false; }
