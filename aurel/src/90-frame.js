@@ -868,8 +868,8 @@
           const x = Math.max(s.x - cam, -2);
           const right = Math.min(s.x + s.w - cam, scene.width + 2);
           if (right <= x) continue;
-          rect(x, BASE_H - 5, right - x, 5, T('#08101e'));
-          rect(x, BASE_H - 5, right - x, 1, T('#24344b'));
+          rect(x, scene.height - 5, right - x, 5, T('#08101e'));
+          rect(x, scene.height - 5, right - x, 1, T('#24344b'));
         }
       }
 
@@ -1020,9 +1020,9 @@
           for (let i = 0; i < 4; i++) {
             g.globalAlpha = a * (1 - i / 4);
             rect(i * 3, i * 3, scene.width - i * 6, 3, '#ff3a4a');
-            rect(i * 3, BASE_H - 3 - i * 3, scene.width - i * 6, 3, '#ff3a4a');
-            rect(i * 3, i * 3, 3, BASE_H - i * 6, '#ff3a4a');
-            rect(scene.width - 3 - i * 3, i * 3, 3, BASE_H - i * 6, '#ff3a4a');
+            rect(i * 3, scene.height - 3 - i * 3, scene.width - i * 6, 3, '#ff3a4a');
+            rect(i * 3, i * 3, 3, scene.height - i * 6, '#ff3a4a');
+            rect(scene.width - 3 - i * 3, i * 3, 3, scene.height - i * 6, '#ff3a4a');
           }
           g.restore();
         }
@@ -1036,15 +1036,14 @@
       }
 
       function presentFrame(shakeX, shakeY) {
-        // Integer-zoom blit: each game pixel is exactly z×z device pixels (uniform, crisp). The whole scene
-        // is shown; any vertical slack is a dark strip at the bottom, so the floor and top HUD never crop.
+        // Integer-zoom blit: each game pixel is exactly z×z device pixels (uniform, crisp). The scene is
+        // sized up to whole rows/columns in resize, so this fills the screen edge-to-edge with NO letterbox;
+        // the few rows below the floor are rendered as ground, and any sub-zoom overflow is clipped.
         const z = Math.max(1, Math.floor(canvas.height / BASE_H));
-        const dw = scene.width * z, dh = BASE_H * z;
+        const dw = scene.width * z, dh = scene.height * z;
         const ox = Math.round((canvas.width - dw) / 2), oy = 0;
         screen.imageSmoothingEnabled = false;
-        screen.fillStyle = '#05070d';
-        screen.fillRect(0, 0, canvas.width, canvas.height);
-        screen.drawImage(scene, 0, 0, scene.width, BASE_H, ox, oy, dw, dh);
+        screen.drawImage(scene, 0, 0, scene.width, scene.height, ox, oy, dw, dh);
         textContext.clearRect(0, 0, textCanvas.width, textCanvas.height);
         textContext.textBaseline = 'alphabetic';
         for (const item of worldLabels) {

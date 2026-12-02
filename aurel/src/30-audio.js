@@ -11,13 +11,13 @@
         canvas.height = Math.max(1, Math.round(h * dpr));
         textCanvas.width = canvas.width;
         textCanvas.height = canvas.height;
-        // Build 62 sharpening: pick an integer device-pixels-per-game-pixel zoom and size the scene so the
-        // blit is a whole-number scale (crisp, uniform pixels — no fractional shimmer). floor() keeps the
-        // ENTIRE 240px scene visible (floor + HUD never cropped); the slack becomes a dark strip at the
-        // bottom (where the touch controls already sit), anchored to the top in presentFrame.
+        // Build 62 sharpening: integer device-pixels-per-game-pixel zoom (crisp, uniform pixels — no
+        // fractional shimmer). The scene is sized UP to the next whole row/column (ceil) so the blit fills
+        // the screen edge-to-edge with NO letterbox band. scene.height stays >= BASE_H so the floor + HUD
+        // never crop; the extra rows below the floor are rendered as ground (renderers bound at scene.height).
         const z = Math.max(1, Math.floor(canvas.height / BASE_H));
-        scene.width = Math.max(1, Math.round(canvas.width / z));
-        scene.height = BASE_H;
+        scene.width = Math.max(1, Math.ceil(canvas.width / z));
+        scene.height = Math.max(BASE_H, Math.ceil(canvas.height / z));
         screen.imageSmoothingEnabled = false;
         g.imageSmoothingEnabled = false;
         camera = clamp(camera, 0, Math.max(0, game.worldWidth - scene.width));

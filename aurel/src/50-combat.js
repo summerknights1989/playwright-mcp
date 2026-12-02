@@ -1116,7 +1116,7 @@
         Sound.sfx('airlock', 1);
       }
       function drawShaftStrip(x0, w, d, outer, accent) {
-        const H = BASE_H;
+        const H = scene.height;
         const wall = g.createLinearGradient(x0, 0, x0 + w, 0);
         wall.addColorStop(0, '#050a17');
         wall.addColorStop(.5, T('#13243c'));
@@ -1170,7 +1170,7 @@
         rect(outer > 0 ? x0 + w - 1 : x0, 0, 1, H, accent);
       }
       function drawLiftTube(x0, w, d, accent) {
-        const H = BASE_H;
+        const H = scene.height;
         const cx = Math.round(x0 + w / 2);
         g.save();
         g.globalAlpha = .32;
@@ -1212,7 +1212,7 @@
       // small bundle of cables that sway gently down the shaft while junction clips scroll past with the
       // descent, so the shaft reads as wired machinery behind the glass car.
       function drawLiftWiring(rx, d, accent) {
-        const H = BASE_H;
+        const H = scene.height;
         const swayAt = y => Math.round(Math.sin(y * .05 + d * .02) * 1.5);
         for (const [ox, wdt, col] of [[-2, 1, T('#22344c')], [0, 2, T('#3d5674')], [2, 1, T('#16222f')]]) {
           for (let y = 0; y < H; y += 2) rect(rx + ox + swayAt(y + ox * 8), y, wdt, 2, col);
@@ -1227,7 +1227,7 @@
         }
       }
       function drawGlassLift(x0, w, d, sp, t, accent) {
-        const H = BASE_H;
+        const H = scene.height;
         const carH = 118;
         const carW = Math.max(26, w - 14);
         const carX = Math.round(x0 + (w - carW) / 2);
@@ -1334,7 +1334,7 @@
         }
       }
       function drawLiftCard(x0, w, t) {
-        const H = BASE_H;
+        const H = scene.height;
         const deckIndex = lift ? lift.deck : run.deck;
         const floor = lift ? lift.floor : run.floor;
         const deck = DECKS[deckIndex];
@@ -1420,7 +1420,7 @@
       }
       function drawLiftScene() {
         const W = scene.width;
-        const H = BASE_H;
+        const H = scene.height;
         const t = lift ? lift.t : 0;
         const d = lift ? lift.dist : 0;
         const sp = liftSpeed(t);

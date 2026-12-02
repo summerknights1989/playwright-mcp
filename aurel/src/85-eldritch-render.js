@@ -1124,7 +1124,7 @@
       ELDRITCH.catalog = function () {
         const W = scene.width, cols = CATALOG_COLS, cell = 84, gap = 6;
         const startX = Math.round((W - (cols * cell + (cols - 1) * gap)) / 2);
-        rect(0, 0, W, BASE_H, '#0c0a14');
+        rect(0, 0, W, scene.height, '#0c0a14');
         const keys = catalogKeys(), pages = ELDRITCH.catalogPages();
         catalogPage = clamp(catalogPage, 0, pages - 1);
         const pageKeys = keys.slice(catalogPage * CATALOG_PER_PAGE, (catalogPage + 1) * CATALOG_PER_PAGE);

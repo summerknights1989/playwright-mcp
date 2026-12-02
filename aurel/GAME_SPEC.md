@@ -48,10 +48,12 @@ feel crisp and impactful."* Defaults approved: dash i-frames on, ground+air, sho
 
 1. **Pixel-perfect sharpening.** The scene now blits at a whole-number device-pixels-per-game-pixel zoom
    (`z = floor(canvas.height / BASE_H)`), sized in `resize` and presented in `presentFrame`. Every game pixel
-   is exactly z×z device pixels — uniform, crisp, no fractional shimmer. The whole 240px scene stays visible
-   (floor + top HUD never cropped); vertical slack is a dark strip at the bottom where the touch controls sit.
-   Text labels map through the same integer zoom. Intentional soft glow (auras, bloom, VFX) is preserved.
-   Proof: `shots/b62-sharpening.png`.
+   is exactly z×z device pixels — uniform, crisp, no fractional shimmer. The scene is sized UP to whole
+   rows/columns (`ceil`) so the blit fills the screen **edge-to-edge with no letterbox band**; `scene.height`
+   stays ≥ `BASE_H` so the floor + top HUD never crop, and the extra rows below the floor render as ground
+   (renderers bound at `scene.height`, not `BASE_H`). Text labels + pointer aim map through the same integer
+   zoom. Intentional soft glow (auras, bloom, VFX) is preserved. Proofs: `shots/b62-sharpening.png` (gameplay),
+   `shots/b62-fill-title.png` (title) — both fill to the bottom edge.
 2. **Projectile layering.** `drawBullets` runs in two passes: player bullets (incl. the thick Arc beam) draw
    before the player; enemy bullets draw after the player/heat/arc/orbs. Incoming enemy fire is always legible
    on top of the MC's own projectiles. Proof: `shots/b62-projectile-layering.png` (spores in front of the Arc).

@@ -807,7 +807,7 @@
       }
       function drawHeroCatalog() {
         const W = scene.width;
-        rect(0, 0, W, BASE_H, '#0b0f1c');
+        rect(0, 0, W, scene.height, '#0b0f1c');
         label(`AUREL MODEL CANDIDATES - ICE SCOUT - Build ${BUILD}`, 8, 10, '#e8e4d9', 5);
         const keys = Object.keys(HERO_PROPS);
         keys.forEach((key, i) => {
@@ -827,7 +827,7 @@
       }
       function drawUiCatalog() {
         const W = scene.width;
-        rect(0, 0, W, BASE_H, '#0b0f1c');
+        rect(0, 0, W, scene.height, '#0b0f1c');
         label(`DIRECTION A - INTERFACE ASSETS - Build ${BUILD}`, 8, 10, '#e8e4d9', 5);
         // 1. HUD strip: HP cells, power conduit with stored cells, room pill, threats badge, coin.
         holoPlate(10, 22, 214, 26, { sheen: 1 });
@@ -876,7 +876,7 @@
         // 6. Pause button.
         holoPlate(10, 190, 18, 18, { slant: 6, bar: false }); rect(16, 195, 2, 8, '#fff6dc'); rect(21, 195, 2, 8, '#fff6dc');
         label('pause', 19, 216, '#8a9bd0', 4, 'center');
-        label('HUD strip  |  pause column  |  D-pad  FIRE  DASH  |  reward card  |  dash guide', 8, BASE_H - 6, '#5f6a90', 4);
+        label('HUD strip  |  pause column  |  D-pad  FIRE  DASH  |  reward card  |  dash guide', 8, scene.height - 6, '#5f6a90', 4);
       }
       function drawCatalog() {
         const W = scene.width;
@@ -884,7 +884,7 @@
         const cell = 58;
         const gap = 4;
         const startX = Math.round((W - (cols * cell + (cols - 1) * gap)) / 2);
-        rect(0, 0, W, BASE_H, '#1a1720');
+        rect(0, 0, W, scene.height, '#1a1720');
         label(`SHIP DECOR (${DECOR_CATALOG.length}) - ${deckTheme.toUpperCase()} DECK - Build ${BUILD} - tap to switch deck`, startX, 11, '#e8e4d9', 5);
         DECOR_CATALOG.forEach(([name, w, h, draw], i) => {
           const cx = startX + (i % cols) * (cell + gap);
@@ -2093,12 +2093,12 @@
       function drawSpace(t, speed) {
         const W = scene.width;
         if (spaceCache.width !== W) buildSpaceCache();
-        const sky = g.createLinearGradient(0, 0, 0, BASE_H);
+        const sky = g.createLinearGradient(0, 0, 0, scene.height);
         sky.addColorStop(0, '#060a1c');
         sky.addColorStop(.5, '#0b1638');
         sky.addColorStop(1, '#141338');
         g.fillStyle = sky;
-        g.fillRect(0, 0, W, BASE_H);
+        g.fillRect(0, 0, W, scene.height);
         const sunX = Math.round(W * .1);
         const sunY = 20;
         drawSunGlow(t, sunX, sunY);
@@ -2574,18 +2574,18 @@
           g.restore();
         }
         if (mode === 'splash') {
-          label(`BUILD ${BUILD}`, W - 6, BASE_H - 6, '#5f6a90', 4, 'right');
+          label(`BUILD ${BUILD}`, W - 6, scene.height - 6, '#5f6a90', 4, 'right');
           if (titleT < .8) {
             g.save();
             g.globalAlpha = 1 - clamp(titleT / .8, 0, 1);
-            rect(0, 0, W, BASE_H, '#000000');
+            rect(0, 0, W, scene.height, '#000000');
             g.restore();
           }
         }
         if (mode === 'launch') {
           g.save();
           g.globalAlpha = clamp((titleT - .55) / .35, 0, 1);
-          rect(0, 0, W, BASE_H, '#000000');
+          rect(0, 0, W, scene.height, '#000000');
           g.restore();
         }
       }
@@ -2963,7 +2963,7 @@
       function dimSet() {
         g.save();
         g.globalAlpha = .13;
-        rect(0, 0, scene.width, BASE_H, roomUnderThreat() ? '#13060b' : T('#03060d'));
+        rect(0, 0, scene.width, scene.height, roomUnderThreat() ? '#13060b' : T('#03060d'));
         g.restore();
       }
       function collectLights(cam) {
@@ -3167,7 +3167,7 @@
         const W = scene.width;
         const bayStart = Math.floor(cam / WALL_BAY) * WALL_BAY;
         const lampStart = Math.floor((cam - WALL_BAY / 2) / WALL_BAY) * WALL_BAY + WALL_BAY / 2;
-        rect(0, 0, W, BASE_H, PAL.void);
+        rect(0, 0, W, scene.height, PAL.void);
         const wash = g.createLinearGradient(0, 34, 0, FLOOR);
         wash.addColorStop(0, lookColor(T('#25394e')));
         wash.addColorStop(.5, lookColor(T('#1e3145')));
@@ -3334,19 +3334,19 @@
           rect(left, FLOOR, width, 1, T('#d6e0e8'));
           rect(left, FLOOR + 1, width, 1, T('#91a3b5'));
           rect(left, FLOOR + 5, width, 1, T('#2f4259'));
-          const face = g.createLinearGradient(0, FLOOR + 6, 0, BASE_H);
+          const face = g.createLinearGradient(0, FLOOR + 6, 0, scene.height);
           face.addColorStop(0, lookColor(T('#1d2c44')));
           face.addColorStop(1, lookColor(T('#0c1526')));
           g.fillStyle = face;
-          g.fillRect(left, FLOOR + 6, width, BASE_H - FLOOR - 6);
+          g.fillRect(left, FLOOR + 6, width, scene.height - FLOOR - 6);
           rect(left, FLOOR + 6, width, 1, T('#0a1322'));
           rect(left, FLOOR + 14, width, 2, T('#26384f'));
           rect(left, FLOOR + 14, width, 1, T('#3e546c'));
           for (let wx = Math.floor(Math.max(s.x, cam - 64) / 64) * 64; wx < Math.min(s.x + s.w, cam + W + 64); wx += 64) {
             const sx = Math.round(wx - cam);
             rect(sx, FLOOR + 2, 1, 3, T('#3a4e65'));
-            rect(sx, FLOOR + 7, 1, BASE_H - FLOOR - 7, T('#0b1525'));
-            rect(sx + 1, FLOOR + 7, 1, BASE_H - FLOOR - 7, T('#22324a'));
+            rect(sx, FLOOR + 7, 1, scene.height - FLOOR - 7, T('#0b1525'));
+            rect(sx + 1, FLOOR + 7, 1, scene.height - FLOOR - 7, T('#22324a'));
             if (Math.round(wx / 64) % 5 === 2) rect(sx + 24, FLOOR + 14, 14, 1, T(ENV_LIGHT));
           }
           for (let wx = Math.floor((cam - WALL_BAY / 2) / WALL_BAY) * WALL_BAY + WALL_BAY / 2; wx < cam + W + WALL_BAY; wx += WALL_BAY) {
@@ -3361,7 +3361,7 @@
         for (let i = 0; i < game.ground.length - 1; i++) {
           const x = game.ground[i].x + game.ground[i].w - cam;
           const w = game.ground[i + 1].x - game.ground[i].x - game.ground[i].w;
-          rect(x, FLOOR + 6, w, BASE_H - FLOOR, T('#080e1e'));
+          rect(x, FLOOR + 6, w, scene.height - FLOOR, T('#080e1e'));
           for (let j = 0; j < w; j += 14) rect(x + j, FLOOR + 18 + (j % 3), 8, 2, T('#743c51'));
         }
         for (const s of game.platforms) {
