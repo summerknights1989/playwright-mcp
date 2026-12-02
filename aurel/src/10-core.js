@@ -24,7 +24,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 74;
+      const BUILD = 75;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -379,6 +379,7 @@
       const GUIDE_SYMBOLS = {
         move: ['...........', '...a...a...', '..aa...aa..', '.aaa...aaa.', 'aaaaaaaaaaa', '.aaa...aaa.', '..aa...aa..', '...a...a...', '...........', '...........', '...........'],
         jump: ['.....a.....', '....aaa....', '...aaaaa...', '..aaaaaaa..', '.....a.....', '.....a.....', '.....a.....', '.....a.....', '.....a.....', '...........', '...........'],
+        movejump: ['.....a.....', '....aaa....', '...aa.aa...', '.....a.....', 'a....a....a', 'aa...a...aa', 'aaaaaaaaaaa', 'aa...a...aa', 'a....a....a', '.....a.....', '...........'],
         fire: ['....aaa....', '...a...a...', '..a.....a..', '.a...w...a.', '.a..www..a.', '.a...w...a.', '..a.....a..', '...a...a...', '....aaa....', '...........', '...........'],
         dash: ['...........', '..a...a....', '..aa..aa...', '..aaa.aaa..', '..aaa.aaa..', '..aa..aa...', '..a...a....', '...........', '...........', '...........', '...........'],
         heat: ['.....g.....', '....gg.....', '...ggg.....', '...gggg....', '..gggggg...', '..ggwggg...', '..gwwwgg...', '...gwwg....', '....gg.....', '...........', '...........'],

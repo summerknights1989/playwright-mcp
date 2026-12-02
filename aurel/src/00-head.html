@@ -333,7 +333,7 @@
       height: clamp(48px, 11vh, 100px);
       margin-inline: auto;
       display: grid;
-      grid-template-columns: auto auto auto;
+      grid-template-columns: auto auto auto auto;
       align-items: center;
       gap: clamp(10px, 1.8vw, 20px);
       padding: 0 clamp(10px, 1.4vw, 16px);
@@ -356,6 +356,18 @@
       min-width: 0;
       max-width: calc(100vw - var(--edge-x) - var(--pad-size) - max(var(--edge-right), env(safe-area-inset-right) - 20px) - var(--stick-size) - 2 * var(--hud-gutter) - env(safe-area-inset-left));
     }
+    /* Build 75: on a portrait phone the band between D-pad and FIRE is too narrow for four columns, so the
+       HUD spans the full width ABOVE the thumb controls instead. The controls stay in the bottom corners;
+       the HUD clears the taller D-pad, giving the 20/30/30/20 grid room to scale with zero overlap. */
+    @media (orientation: portrait) {
+      body.touch-device #hud {
+        left: calc(8px + env(safe-area-inset-left));
+        right: calc(8px + env(safe-area-inset-right));
+        width: auto;
+        max-width: none;
+        bottom: calc(var(--edge-y) + var(--pad-size) + 12px + env(safe-area-inset-bottom));
+      }
+    }
     #hud.enter { animation: hudIn .45s cubic-bezier(.16, 1, .3, 1) both; }
     @keyframes hudIn { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
     #hud[hidden] { display: none; }
@@ -364,6 +376,9 @@
     .hud-canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
     .hud-hp { display: flex; align-items: center; gap: clamp(5px, .8vw, 8px); }
     .hud-hp .hud-label { color: #7dff9a; }
+    /* Numeric HP is the v44 readout; the legacy (?ui=classic) HUD keeps its segmented bar instead. */
+    .hud-hp-num { display: none; }
+    .hud-heat { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
     .hud-coins { display: inline-flex; align-items: center; gap: .3em; color: #ffd36c; line-height: 1; }
     .hud-coins::before { content: ''; flex: none; width: .6em; height: .6em; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6dc, #ffd36c 38%, #c9962a 70%, #7a5210); outline: 1px solid #0b0814; }
     .hud-label.go { color: #7ff0e0; font-size: clamp(13px, 3.6vh, 19px); letter-spacing: .1em; animation: goPulse .9s ease-in-out infinite; }
@@ -471,7 +486,9 @@
       white-space: nowrap;
     }
     #roomTag.visible { opacity: .85; }
-    body { --pad-size: 146px; --stick-size: 104px; --snap-size: 58px; --edge-x: 30px; --edge-right: 12px; --edge-y: 16px; }
+    /* Build 75: larger edge insets pull FIRE/DASH (and the D-pad) slightly inward from the screen edges
+       for thumb ergonomics; the HUD band between them compacts to match. */
+    body { --pad-size: 146px; --stick-size: 104px; --snap-size: 58px; --edge-x: 36px; --edge-right: 22px; --edge-y: 16px; }
     #touchControls {
       display: none;
       position: fixed;
@@ -1157,7 +1174,9 @@
       align-items: center;
       gap: 12px;
       height: 46px;
-      padding: 0 20px 0 24px;
+      /* Build 75: more left padding so the icon + label sit comfortably inside the slanted plate,
+         not hugging the left edge (main + pause menus). */
+      padding: 0 20px 0 32px;
       border: 0;
       color: #f5f6fc;
       font: inherit;
@@ -1357,13 +1376,13 @@
       .control.action { font-size: 14px; }
       .control.fire { font-size: 15px; }
       .swap-number { font-size: 20px; }
-      body { --pad-size: 138px; --stick-size: 98px; --snap-size: 55px; --edge-x: 28px; --edge-right: 12px; --edge-y: 14px; }
+      body { --pad-size: 138px; --stick-size: 98px; --snap-size: 55px; --edge-x: 34px; --edge-right: 20px; --edge-y: 14px; }
       .swap-caption { font-size: 10px; }
       .control[data-hold="left"]::before, .control[data-hold="right"]::before { border-top-width: 6px; border-bottom-width: 6px; }
       .control[data-hold="left"]::before { border-right-width: 9px; }
       .control[data-hold="right"]::before { border-left-width: 9px; }
     }
-    body.compact-touch { --pad-size: 128px; --stick-size: 92px; --snap-size: 52px; --edge-x: 24px; --edge-right: 10px; --edge-y: 12px; }
+    body.compact-touch { --pad-size: 128px; --stick-size: 92px; --snap-size: 52px; --edge-x: 30px; --edge-right: 18px; --edge-y: 12px; }
     body.compact-touch .control-group { gap: 6px; padding: 2px; border-bottom-width: 2px; box-shadow: 0 2px 0 rgba(3, 9, 21, .75); }
     body.compact-touch .control-group.dpad { gap: 3px; }
     body.compact-touch .control { width: 64px; height: 54px; border-bottom-width: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 2px 0 var(--metal-deep); }
@@ -1449,8 +1468,23 @@
     body.pause-v2 #pausePanel .holo { height: clamp(44px, 9.6vh, 56px); font-size: clamp(12px, 3.2vh, 16px); pointer-events: auto; opacity: 1; transform: none; animation: holoIn .6s cubic-bezier(.16, 1, .3, 1) var(--enter) both, holoFloat 4s ease-in-out infinite; animation-delay: var(--enter), calc(var(--i) * -.55s); }
     body.pause-v2 #pausePanel .holo::after { animation: holoSheen 4s ease-in-out infinite; animation-delay: calc(.35s + var(--i) * .16s); }
     body.pause-v2 #pausePanel .holo[aria-pressed="true"] { color: #fff6dc; }
-    body.pause-v2 #pausePanel .pause-guide { margin-top: 8px; }
-    body.pause-v2 #pausePanel .pause-guide div { background: linear-gradient(180deg, rgba(10, 16, 44, .92), rgba(5, 9, 24, .92)); }
+    /* Build 75: How to Play is a proper tile grid — taller cards, icon scaled up and centred on top,
+       title + description stacked cleanly inside. Move & Jump are one combined tile. */
+    body.pause-v2 #pausePanel .pause-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    body.pause-v2 #pausePanel .pause-guide > div {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;
+      gap: 7px; min-height: 138px; padding: 14px 12px 12px;
+      border: 1px solid rgba(127, 240, 224, .26);
+      background: linear-gradient(180deg, rgba(13, 22, 52, .96), rgba(6, 10, 28, .96));
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 2px 3px 0 rgba(3, 6, 18, .7);
+    }
+    body.pause-v2 #pausePanel .pause-guide .guide-ico {
+      width: 44px; height: 44px; flex: none; image-rendering: pixelated; image-rendering: crisp-edges;
+      filter: drop-shadow(1px 2px 0 #0b0814) drop-shadow(0 0 6px rgba(127, 240, 224, .45));
+    }
+    body.pause-v2 #pausePanel .pause-guide b { color: #7ff0e0; font-size: 13px; letter-spacing: .12em; text-shadow: 1px 1px 0 #0b0814; }
+    body.pause-v2 #pausePanel .pause-guide span { color: #d7e2ff; font-size: 11px; line-height: 1.35; }
     body.pause-v2 #pausePanel .fullscreen-notice { margin-top: 8px; }
     body.pause-v2 #pausePanel .legend { margin-top: 10px; text-align: center; color: #dbe4ff; text-shadow: 1px 1px 0 #0b0814, -1px 1px 0 #0b0814, 0 -1px 0 #0b0814; }
     /* Settings rows hold plain text (the game rewrites it), so the plate sits behind it instead of over it. */
@@ -1681,6 +1715,69 @@
     body.ui-v44 #hud.enter > .hud-power { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) .05s both; }
     body.ui-v44 #hud.enter > .hud-side { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) .1s both; }
     @keyframes hudModuleIn { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+
+    /* ===== Build 75: 4-column bottom HUD (20/30/30/20), taller, numeric HP, mobile ergonomics ===== */
+    body.ui-v44 #hud {
+      display: grid;
+      grid-template-columns: 2fr 3fr 3fr 2fr;
+      align-items: stretch;
+      gap: clamp(6px, 1vw, 12px);
+      width: auto;
+      height: clamp(62px, 13.5vh, 116px);
+      padding: clamp(5px, .9vh, 9px) clamp(8px, 1.2vw, 14px);
+    }
+    body.ui-v44 #hud > .hud-hp,
+    body.ui-v44 #hud > .hud-power,
+    body.ui-v44 #hud > .hud-heat,
+    body.ui-v44 #hud > .hud-side {
+      position: relative; z-index: 1; min-width: 0; min-height: 0;
+      border: 1px solid rgba(169, 192, 255, .18);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .055), transparent 38%),
+        linear-gradient(180deg, rgba(13, 26, 57, .72), rgba(5, 12, 30, .46));
+      clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+    }
+    /* Column 1 — numeric HP + heart (no bar segments). */
+    body.ui-v44 #hud > .hud-hp {
+      --module-accent: #7dff9a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      padding: 4px 6px; grid-template-columns: none; grid-template-rows: none;
+    }
+    body.ui-v44 .hud-sigil-hp { grid-column: auto; grid-row: auto; width: clamp(18px, 3.4vh, 26px); height: clamp(18px, 3.4vh, 26px); color: #7dff9a; }
+    body.ui-v44 .hud-hp-num { display: block; color: #fff6dc; font-size: clamp(18px, 4.4vh, 32px); font-weight: 700; line-height: .9; letter-spacing: .04em; text-shadow: 2px 2px 0 #0b0814; }
+    body.ui-v44 #hpLabel { grid-column: auto; grid-row: auto; align-self: center; color: #7dff9a; font-size: clamp(8px, 1.4vh, 10px); letter-spacing: .18em; }
+    body.ui-v44 #hpCanvas { display: none; }
+    body.ui-v44 #hud.hp-critical .hud-sigil-hp { color: #ff3b44; animation: vitalBeat .5s steps(2, end) infinite; filter: drop-shadow(0 0 6px rgba(255, 59, 68, .85)); }
+    body.ui-v44 #hud.hp-critical .hud-hp-num { color: #ff5a64; animation: hpFlash .5s steps(2, end) infinite; }
+    body.ui-v44 #hud.hp-critical > .hud-hp { border-color: rgba(255, 59, 68, .6); animation: hpPlatePulse .6s ease-in-out infinite; }
+    @keyframes hpPlatePulse { 0%, 100% { box-shadow: inset 0 0 8px rgba(255, 59, 68, .25); } 50% { box-shadow: inset 0 0 16px rgba(255, 59, 68, .55); } }
+    /* Column 2 — Power bar. */
+    body.ui-v44 #hud > .hud-power {
+      --module-accent: var(--ui-signal);
+      display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px;
+      padding: 6px 10px; grid-template-columns: none; grid-template-rows: none;
+    }
+    body.ui-v44 .hud-sigil-power { display: none; }
+    body.ui-v44 .hud-pwr-head { grid-column: auto; grid-row: auto; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    body.ui-v44 #powerMeter { grid-column: auto; grid-row: auto; justify-self: stretch; align-self: center; max-width: 100%; }
+    body.ui-v44 #powerValue { font-size: clamp(13px, 2.6vh, 19px); }
+    /* Column 3 — Overheat bar. */
+    body.ui-v44 #hud > .hud-heat {
+      --module-accent: #ffc45a;
+      display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px;
+      padding: 6px 10px;
+    }
+    body.ui-v44 .hud-heat-head { grid-column: auto; grid-row: auto; display: flex; align-items: center; }
+    body.ui-v44 #heatMeter { grid-column: auto; grid-row: auto; justify-self: stretch; align-self: center; max-width: 100%; }
+    /* Column 4 — Coins + Threats stacked and centred. */
+    body.ui-v44 #hud > .hud-side {
+      --module-accent: #ffd36c;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 8px;
+    }
+    body.ui-v44 .hud-mini { justify-content: center; min-width: 0; width: 100%; }
+    body.ui-v44 #objective { text-align: center; }
+    body.ui-v44 #hud.enter > .hud-heat { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) .08s both; }
 
     /* D-pad: a single machined cross with four independent inset caps and pixel-cut directional runes. */
     body.ui-v44 .dpad-cross {
@@ -1958,6 +2055,7 @@
   <div id="scanlines" aria-hidden="true"></div>
 
   <header id="hud" hidden>
+    <!-- Column 1 (20%): numeric HP + heart (green; red + GFX at 1 HP). No bar segments. -->
     <div class="hud-hp">
       <span class="hud-sigil hud-sigil-hp ui44-only" aria-hidden="true">
         <svg viewBox="0 0 16 16" shape-rendering="crispEdges" focusable="false">
@@ -1965,10 +2063,12 @@
           <path d="M3 4h3v2h2v2H5V6H3z" fill="#fff6dc" opacity=".8"/>
         </svg>
       </span>
+      <span id="hpValue" class="hud-hp-num">10</span>
       <span id="hpLabel" class="hud-label">HP</span>
       <canvas id="hpCanvas" class="hud-canvas" width="87" height="9" aria-hidden="true"></canvas>
       <span id="health" class="visually-hidden" role="img" aria-label="Health"></span>
     </div>
+    <!-- Column 2 (30%): Power bar. -->
     <div class="hud-power">
       <span class="hud-sigil hud-sigil-power ui44-only" aria-hidden="true">
         <svg viewBox="0 0 16 16" shape-rendering="crispEdges" focusable="false">
@@ -1980,12 +2080,16 @@
         <b id="powerValue" class="hud-value">01</b>
       </div>
       <canvas id="powerMeter" class="hud-canvas" width="96" height="9" role="meter" aria-label="Red Laser power" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1"></canvas>
+      <span id="weaponName" class="weapon-legacy" aria-live="polite" hidden>BLASTER 01</span>
+    </div>
+    <!-- Column 3 (30%): Overheat bar. -->
+    <div class="hud-heat">
       <div class="hud-meter-head hud-heat-head">
         <span id="heatText" class="hud-label">HEAT</span>
       </div>
       <canvas id="heatMeter" class="hud-canvas" width="96" height="9" role="progressbar" aria-label="Laser heat" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" hidden></canvas>
-      <span id="weaponName" class="weapon-legacy" aria-live="polite" hidden>BLASTER 01</span>
     </div>
+    <!-- Column 4 (20%): Coins + Threats stacked, centred. -->
     <div class="hud-side">
       <div class="hud-mini hud-coins-box">
         <span id="credits" class="hud-value hud-coins" aria-label="Coins">0</span>
@@ -2083,8 +2187,7 @@
           <button class="holo holo-back" type="button" data-back style="--i: 0"><span class="holo-ico back" aria-hidden="true"></span><span class="holo-label">BACK</span><span class="holo-chev" aria-hidden="true"></span></button>
         </div>
         <div class="pause-guide" aria-label="Controls">
-          <div><img class="guide-ico" data-guide="move" alt=""><b>MOVE</b><span>D-pad or A / D / arrows. Down drops through platforms.</span></div>
-          <div><img class="guide-ico" data-guide="jump" alt=""><b>JUMP</b><span>D-pad up, Space, W, or pad A.</span></div>
+          <div><img class="guide-ico" data-guide="movejump" alt=""><b>MOVE &amp; JUMP</b><span>D-pad or A / D / arrows to move. Up, Space, W or pad A to jump. Down drops through platforms.</span></div>
           <div><img class="guide-ico" data-guide="fire" alt=""><b>FIRE</b><span>Drag FIRE to aim all around; the crosshair marks your range. J, X, Z, mouse, pad X / RT.</span></div>
           <div><img class="guide-ico" data-guide="dash" alt=""><b id="pauseSkillLabel">DASH</b><span id="pauseSnapGuide">Tap to dash ahead, drag to aim; you land on the circle. 1.3s recharge. K, Shift, 3, LB / RB.</span></div>
           <div><img class="guide-ico" data-guide="heat" alt=""><b>HEAT</b><span>Every gun shares one heat bar. Fill it and the gun locks until it cools.</span></div>

@@ -3,7 +3,16 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 74 — "GLITCH FIXES & ATTACK-INDICATOR CLEANUP" (four fixes: **a closed door now blocks the
+- **Current build:** 75 — "HUD REBUILD, GUIDE TILES & INFECTED SPORES" (four UI/VFX passes: the **bottom HUD is
+  rebuilt as four columns — 20% / 30% / 30% / 20%** — HP is a **numeric readout** under a heart sigil (no bar
+  segments; green heart normally, **red heart + pulsing red plate at 1 HP**), PWR and HEAT each get their own
+  bar column, and coins + threats stack centered in the last column; the HUD is **taller but shorter in
+  length**, and the touch **Fire/Dash buttons sit further inward** from the screen edges for thumb reach, with
+  zero overlap or edge clipping verified on desktop and landscape phones; **How to Play is a proper tile grid**
+  with **MOVE & JUMP combined into one tile** (8 taller tiles, big centered pixel icons, clean text); **main &
+  pause menu buttons gain left padding** so icons/text lift off the left edge; and the rejected **glyph-ring
+  halo is replaced wholesale** — infected units now wear a rising **spore-cloud + glitch-flicker aura** seeded
+  per enemy, with no ring at all). On top of Build 74 "GLITCH FIXES & ATTACK-INDICATOR CLEANUP" (four fixes: **a closed door now blocks the
   dash completely** — `dashTarget` clamps at any closed gate with no sealed-door exception and no 14px minimum,
   and the barrier loop's walk-through failsafe is gated to deliberate walking only (`!p.dash && launchTime===0`),
   so neither the dash nor its post-dash momentum slide can penetrate or pass a closed door, even while hugging it;
@@ -94,7 +103,48 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 74 — GLITCH FIXES & ATTACK-INDICATOR CLEANUP (this pass)
+## Build 75 — HUD REBUILD, GUIDE TILES & INFECTED SPORES (this pass)
+
+User requests, verbatim intent: (1) bottom HUD: extend vertically for breathing room but compact its overall
+length so Fire/Dash sit slightly inward from the edges; four columns at 20/30/30/20 — numeric HP (no segments)
+with a green heart that turns red with visual GFX at 1 HP; PWR bar; Heat bar; coins + threats stacked and
+centered; clean mobile scaling, zero overlap/edge clipping. (2) How to Play: proper UI, combine Move and Jump
+into one tile, taller tiles, clean icon/text alignment. (3) Main & pause menu buttons: shift icons/text right
+off the left edge. (4) "Overhaul completely the Glyph Ring visual presentation/effects. Its not for me." —
+replace the ring entirely; infected units need a new distinct, clearly readable VFX.
+
+- **HUD v44 four-column rebuild** (`00-head.html` markup + `ui-v44` CSS block):
+  - `#hud` grid `2fr 3fr 3fr 2fr` (exact 20/30/30/20), height `clamp(62px, 13.5vh, 116px)` — taller than the old
+    strip but max-width compacted so the plate ends well inside the touch buttons. Four octagon plates.
+  - Col 1 `.hud-hp`: heart sigil + **`#hpValue` numeric HP** + "HP" caption; `#hpCanvas` (segments) is
+    `display:none` in v44 — `drawHpBar` still runs for `?ui=classic`, which keeps the segmented bar.
+  - Col 2 `.hud-power`: PWR label + value + bar. Col 3 `.hud-heat` (new): HEAT label + bar. Both canvases are
+    sized to the narrower column content box (`50-combat.js drawHudMeters`: `colW = min(pwr,heat clientWidth)`,
+    `powerW = clamp(floor((colW-24)/px), 36, 220)`) so the bars align and never overflow their plates.
+  - Col 4 `.hud-side`: coins row + threats row, stacked, centered.
+  - **1-HP critical state** (`40-game.js syncHud` toggles `.hp-critical` at `hp === 1`): heart turns `#ff3b44`
+    with `vitalBeat`, the number flashes (`hpFlash`), and the plate pulses red (`hpPlatePulse`).
+  - Touch insets moved inward: `--edge-x/--edge-right` body 36/22, media 34/20, compact 30/18 (was 16/8-ish) —
+    Fire right inset 18px, Dash 38px on an 800×400 phone. Portrait touch keeps a full-width HUD band above the
+    D-pad (portrait play is gated to "rotate to landscape" anyway).
+- **How to Play tiles:** MOVE and JUMP merged into one **MOVE & JUMP** tile (new `movejump` guide symbol in
+  `10-core.js GUIDE_SYMBOLS`); 8 tiles total in a taller 2-col grid (portrait) / 4-col grid (landscape), each
+  with a large centered rasterized pixel icon and title + copy cleanly stacked. Verified tile height 161px,
+  icon 44px, panel fits 800×400 with no clipping.
+- **Menu button padding:** `.holo` left padding raised to 32px so skewed main/pause button icons + labels sit
+  clear of the slanted left edge (measured padLeft 30px effective).
+- **Infected VFX replacement** (`85-eldritch-render.js`): the glyph-ring halo (B61 kit, re-varied B73) is
+  **gone**. Infected units now emit a per-enemy **spore cloud** — drifting glow motes rising off the body with
+  artSeed-driven phase/offsets — plus an occasional **glitch flicker** slice and a soft under-glow. No ring,
+  no orbiting glyphs; same-tier infected still read as individuals (B73 intent preserved via the new medium).
+  Telegraph rings (attack windups) are untouched — they are tells, not the rejected halo.
+- **Verified:** smokes 242/242 + 181/181; `b75-ui.mjs` ALL B75 CHECKS PASS (desktop cols 191/287/287/191 = exact
+  20/30/30/20 at 1024px plate; landscape 800×400 HUD 468×40, cols 90/136/136/90, Fire inset 18 / Dash 38, fits +
+  no 2D overlap with Fire or D-pad; hp=1 ⇒ hp-critical + red heart; 8 guide tiles, first "MOVE & JUMP"; menu
+  padLeft 30). `b74-fixes`, `b71-fixes`, `b72-ring` regressions ALL PASS. `?ui=classic` HUD verified unchanged
+  (segments visible, numeric hidden). 0 page errors. Proofs: `aurel/shots/b75-*.png` (9 incl. legacy).
+
+## Build 74 — GLITCH FIXES & ATTACK-INDICATOR CLEANUP (previous pass)
 
 User requests, verbatim intent: (1) "Closed Door Dash Collision: Prevent Aurel from dashing through or into the
 door once it is closed, including when hugging or standing directly next to the door." (2) "Rivets Leg Animation

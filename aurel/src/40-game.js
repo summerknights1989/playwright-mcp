@@ -128,6 +128,9 @@
         ui.hud.classList.toggle('legacy', !game.floor);
         ui.health.setAttribute('aria-label', `${p.hp} of ${p.maxHp} HP`);
         ui.hud.classList.toggle('low-hp', p.hp <= 2);
+        // Build 75: numeric HP readout; the heart flips red with a pulse GFX at exactly 1 HP.
+        if (ui.hpValue) ui.hpValue.textContent = String(Math.max(0, p.hp));
+        ui.hud.classList.toggle('hp-critical', p.hp === 1);
         ui.hud.dataset.weapon = p.weapon;
         if (ui.fireStick && WEAPONS[p.weapon]) {
           ui.fireStick.style.setProperty('--fire', WEAPONS[p.weapon].color);

@@ -183,6 +183,7 @@
         end: document.getElementById('endPanel'),
         hud: document.getElementById('hud'),
         health: document.getElementById('health'),
+        hpValue: document.getElementById('hpValue'),
         objective: document.getElementById('objective'),
         side: document.querySelector('.hud-side'),
         credits: document.getElementById('credits'),

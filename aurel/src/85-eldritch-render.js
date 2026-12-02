@@ -944,17 +944,33 @@
           g.globalAlpha = clamp(.12 + k * .18 + Math.sin(t * 2.4 + seed) * .04, 0, .5);
           g.drawImage(lightSprite(d.glow), -W * .7, cy - H * .6, W * 1.4, H * 1.2);
           g.restore(); g.imageSmoothingEnabled = false;
-          // Build 73: per-enemy halo signature. Spin direction/speed, glyph count, motif, radius,
-          // squash and anchor all derive from the stable artSeed, so no two infected wear the same
-          // ring — same-tier foes no longer read as copies of one enemy.
+          // Build 75: the orbiting glyph ring is gone ("not for me"). Infected units now wear a living
+          // corruption signature: a column of rising spore motes that drift and fade, plus an occasional
+          // glitch scanline across the chassis. The stable artSeed varies count, spread, drift speed and
+          // phase, so every infected reads as clearly corrupted AND visually distinct from its peers.
           const hs = seed | 0;
-          const spinDir = hs % 2 ? 1 : -1, spinSpd = .5 + (hs % 5) * .22;
-          const haloN = 6 + tier * 2 + (hs % 3);
-          const haloR = W * (.54 + (hs % 4) * .055) + 2;
-          const hx = Math.sin(hs * 2.3) * W * .08, hy = cy + Math.cos(hs * 1.7) * H * .1;
-          const haloRot = seed + t * spinSpd * spinDir + Math.sin(t * .9 + seed) * .3;
-          glyphRing(hx, hy, haloR + Math.sin(t * 2 + seed) * 2, haloN, haloRot, d.glow, .16 + k * .3,
-            { squash: .45 + (hs % 3) * .16, motif: (hs >> 2) % 3, accent: 3 + (hs % 3), dot: 1 + ((hs >> 1) % 2) });
+          const motes = 3 + tier + (hs % 2);
+          const riseSpd = .5 + (hs % 3) * .13;
+          for (let i = 0; i < motes; i++) {
+            const ph = hs * .37 + i * 1.7;
+            const cycle = (t * riseSpd + ph) % 1;                 // 0..1 looping rise
+            const mx = Math.sin(ph * 2.1) * W * .42 + Math.sin(t * 1.3 + ph) * 2;
+            const my = cy + H * .22 - cycle * (H * .95);          // rise from mid-body upward
+            const a = (1 - cycle) * (.45 + k * .3);
+            if (a <= .03) continue;
+            g.globalAlpha = a;
+            const sz = cycle < .28 ? 2 : 1;
+            rect(mx - (sz >> 1), my, sz, sz, i % 4 === 0 ? '#ffffff' : d.glow);
+          }
+          g.globalAlpha = 1;
+          // Corruption glitch: a thin scanline briefly flickers across the body (deterministic per seed).
+          if (Math.sin(t * 7 + seed * 3) > .9) {
+            g.globalAlpha = .3 + k * .25;
+            const gy = cy + Math.sin(t * 23 + seed) * H * .3;
+            rect(-W * .5, gy, W, 1, d.glow);
+            rect(-W * .5 + 2, gy + 1, W * .55, 1, '#ffffff');
+            g.globalAlpha = 1;
+          }
           const growths = 1 + tier;
           for (let i = 0; i < growths; i++) {
             const a = seed * .7 + i * 2.4, gx = Math.cos(a) * W * .34, gy = cy + Math.sin(a * 1.7) * H * .3;

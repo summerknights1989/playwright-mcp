@@ -753,24 +753,18 @@
         M.t += dt;
         const H = M.meterH;
         if (M.layoutDirty || !M.sized) {
-          // PWR and HEAT share one width (M.powerW) and one frame so they line up exactly. The pair
-          // takes what is left after the measured HP block, the PWR head and the Coins/Threats side
-          // panel (plus the strip's gaps and padding), capped so the strip never overflows its plate.
+          // Build 75: PWR and HEAT each fill their own grid column (30% each). Size both bars to the
+          // narrower column content box so they line up exactly and never overflow their plates. The
+          // legacy (?ui=classic) flex layout still measures its column widths the same way.
           const cells = Math.min(10, p.maxHp);
           sizeMeter(ui.hpCanvas, cells * 8 + 7, H);
-          const maxW = parseFloat(getComputedStyle(ui.hud).maxWidth) || Math.min(cssW * .8, 640);
-          const hpW = ui.hpCanvas.parentElement?.offsetWidth || (cells * 8 + 7) * M.px + 30;
-          const headW = ui.powerValue.parentElement?.offsetWidth || 44;
-          const sideW = ui.side?.offsetWidth || 96;
-          const gridGap = clamp(cssW * .024, 12, 26);
-          const pad = clamp(cssW * .015, 10, 18);
-          const inner = clamp(cssW * .01, 6, 12);
-          const avail = maxW - hpW - headW - sideW - inner - gridGap * 2 - pad * 2 - 14;
-          M.powerW = clamp(Math.floor(avail / M.px), 48, 110);
+          const pwrBox = ui.powerMeter.parentElement, heatBox = ui.heatMeter.parentElement;
+          const colW = Math.min(pwrBox?.clientWidth || 140, heatBox?.clientWidth || 140);
+          M.powerW = clamp(Math.floor((colW - 24) / M.px), 36, 220);
           sizeMeter(ui.powerMeter, M.powerW, H);
           sizeMeter(ui.heatMeter, M.powerW, H);
           M.layoutDirty = false;
-          M.sized = (ui.hpCanvas.parentElement?.offsetWidth || 0) > 0 || !ui.hpCanvas.parentElement;
+          M.sized = (pwrBox?.clientWidth || 0) > 0;
         }
         if (M.shownPower >= 0 && p.power !== M.shownPower) {
           if (p.power > M.shownPower) for (let i = M.shownPower; i < p.power; i++) M.fx.push({ type: 'ignite', i, t: 0 });
