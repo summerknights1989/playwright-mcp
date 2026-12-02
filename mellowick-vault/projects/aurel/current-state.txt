@@ -1,40 +1,48 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-02 (Build 69)
+Updated : 2026-12-01 (Build 70)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 69 ("INDEX MASTER/DETAIL REDESIGN").
-- Commit: fb09e16 on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1059958 bytes, 14 parts. Local == remote verified.
+- Build: 70 ("INDEX FRAMING, THREAT ORDER & DEPTH").
+- Commit: 6185e93 on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1066212 bytes, 14 parts. Local == remote verified.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/fb09e16/aurel/AUREL.html?download=1
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/6185e93/aurel/AUREL.html?download=1
 
-JUST SHIPPED (Build 69)
+JUST SHIPPED (Build 70)
 -----------------------
-- Index rebuilt from a bare card grid into a framed master/detail browser over the
-  main-menu scene, inset with margins (clamp(12px,3vmin,30px)+safe-area) all sides.
-- Columns EXACTLY 15% / 35% / 50%:
-  * 15% bookmark rail: ENEMIES (guideIcon 'foe' skull) + WEAPONS ('guns') notched
-    ribbon tabs; selected glows teal; labels hide on narrow screens.
-  * 35% scrollable name list (no pagination), colour-coded + tier tag, selected
-    highlighted, keyboard selection scrolls into view; locked secrets show ???.
-  * 50% detail: LIVE animated enemy sprite via renderIndexDetail() (withContext +
-    eldPose reads visualTime) => breathes/glows in-game. Enemy stats = THREAT pips +
-    HP ONLY (no dimensions, per user). Weapons = floating weaponIcon + type tag +
-    DMG/RNG/RATE/HEAT. Locked = dashed ? + "Reveal in Dev Mode".
-- BACK upper-right. Esc/Back close, Tab/Left/Right switch tab, Up/Down move select.
-- indexOpen flag => drawWorld renders the title backdrop (ship at rest, NO logo) for
-  both main- and pause-origin; clean menu background, no logo clash.
-- Secrets locked ??? in normal play, revealed in Dev Mode (verified).
-- Proofs: aurel/shots/b69-*.png (desk enemies/detail/weapons/from-pause, port, land,
-  dev weapons reveal). Probes: cols 15/35/50, equal margins, scrollable 26 entries,
-  BACK upper-right, detail canvas painted (animated), nothing off-screen, 0 errors.
+- Outer Index margins = 20% each side (20vh / 20vw + safe-area): frame occupies the
+  central 60%x60% on desktop AND landscape (verified exactly 20/20 at 1280x720 and
+  844x390). Portrait <=760px: sides relax to 5vw (20vw would crush the 35% name
+  column to ~82px), top/bottom stay 20vh. Columns stay 15/35/50 inside.
+- Enemy list arranged BY TIER, then THREAT LEVEL within tier (ascending ramp), with
+  glowing TIER n separator headers + per-row mini threat pips (hidden <=760px).
+- THREAT is now a real 1-5 danger rating: enemyThreatScore(sp) = tier + boss+2,
+  armored+.6, hunter+.5, big+.5, hover+.4, doubleLeap+.3, infected+.25, air/ceilDrop
+  +.15 each, + hp/1000 (T5 boss tie-break). enemyStats returns threat (clamped round)
+  + raw threatScore. Detail THREAT pips = st.threat (was tier). Weapons keep order.
+- Animated image has ITS OWN framed inner stage: .index-stage square well inside
+  .index-stage-wrap (container-type:size), size min(60cqw,60cqh) => >=20% inner
+  margins every side, exactly 20% on the constraining axis, always square (no
+  stretch). Gun-colour gradient border, radial recess, inner+drop shadows, 7% pad.
+- Depth pass: frame layered shadow + top bevel; BACK/bookmarks/rows hard bottom
+  shadows + inset top highlights + hover lift + press travel; selected rows glow in
+  gun colour. Font pop: dark outlines + colour glows on title/names/stats/headers.
+- Layout guard: .index-body grid rows minmax(0,1fr) (auto row overflowed the short
+  landscape frame and clipped THREAT/HP); max-height:480px compact chrome pass.
+- Proofs: aurel/shots/b70-*.png (desk enemies/detail/weapons/from-pause, port, land,
+  dev weapons reveal). Probe: margins 20/20 (port 5/20), cols 15/35/50, tier headers
+  [1..5], tier->threat ordered, 26 rows scrollable, BACK upper-right, canvas painted
+  14994-23968px, inner stage square >=20% margins, infoFits, 0 errors, pause-origin
+  clean, Dev reveals RAINBOW STARS / VOID GUN. Script: .scratch/b70-shot.mjs.
 
 PRIOR (still live)
 ------------------
+- B69: master/detail Index over menu scene, 15/35/50, live sprite, THREAT+HP only,
+  BACK upper-right, secrets ??? normal / Dev reveal, main+pause origin.
 - B68: main menu logo-balanced equal gaps; grey scrollbar removed; roomier pause;
   boot 100lvh edge-to-edge (device re-test of boot bar still pending from user).
 - B67: Index data + stylized How to Play. B66: hit=1 HP. B65: drone + tier cases.
@@ -42,5 +50,7 @@ PRIOR (still live)
 NEXT / OPEN
 -----------
 - AWAIT user device re-test of the B68 boot black-bar fix (100lvh).
+- Portrait long names still ellipsize in the 35% list (full name in detail); wrap
+  offer from B69 unanswered — superseded by B70 framing unless user re-raises.
 - Deferred: bullet-pattern polish for tall-screen headroom (see deferred.txt).
 - Optional: more contrast on hero visor/core accents at phone zoom.

@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-02 (Build 69)
+Updated : 2026-12-01 (Build 70)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -85,6 +85,16 @@ BUILD 69 SPECIFICS (Index design)
   35% = scrollable name buttons; 50% = animated enemy image.
 - Enemy detail shows ONLY threat level and HP — do NOT add enemy dimensions.
 - BACK button upper-right of the Index UI.
+
+BUILD 70 SPECIFICS (Index refinements)
+--------------------------------------
+- Outer Index UI margins 20% on each side (portrait phones: sides relax to 5vw for
+  column usability, top/bottom stay 20% — recorded deviation, user may override).
+- Enemy list arranged by TIER, then THREAT LEVEL within each tier (ascending).
+- The animated-image pane has its OWN inner UI with 20% margins each side (square
+  framed stage; image must not be huge).
+- Buttons/UI styled with depth (bevels, hard shadows, press travel); fonts pop
+  (dark outlines + colour glows).
 
 BASELINES MUST STAY REACHABLE
 -----------------------------

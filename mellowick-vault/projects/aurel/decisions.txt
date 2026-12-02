@@ -1,8 +1,20 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-02 (Build 69)
+Updated : 2026-12-01 (Build 70)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B70 — Index refinements (user spec): outer margins 20% each side; enemies sorted by
+  tier then threat within tier; animated image gets its own inner UI with 20% inner
+  margins (image was too huge); buttons/UI depth + font pop. Choices made: threat =
+  derived 1-5 danger score (tier + behaviour flags + hp/1000 tie-break) since HP is
+  tier-shared; within-tier direction ASCENDING (difficulty ramp, gentlest first);
+  TIER n glowing group headers + per-row mini pips; inner stage square via CSS
+  container units min(60cqw,60cqh) so margins are >=20% every side and the sprite
+  never stretches; portrait <=760px relaxes ONLY side margin to 5vw (20vw crushes
+  the name column) while top/bottom stay 20vh; grid rows pinned minmax(0,1fr) +
+  max-height:480px compact chrome after landscape clipping was caught by the
+  infoFits probe. THREAT pips now show st.threat, not tier.
 
 B69 — Index redesign (user spec): framed master/detail over the main-menu scene,
   margins all sides, columns EXACTLY 15/35/50. 15% = ENEMIES/WEAPONS bookmark tabs
