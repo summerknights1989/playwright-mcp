@@ -2785,6 +2785,7 @@
         const y = !sp ? (e.tier === 1 ? (e.sy ?? FLOOR) - 30 : e.kind === 'drone' ? 169 : FLOOR - 16)
           : sp.air ? e.sy : (sp.ceiling || gooHang) ? CEIL_Y : (e.sy ?? FLOOR) - sp.h;
         return { ...e, A, y, baseY: y, hanging: !!sp?.ceiling || gooHang,
+          artSeed: (Math.random() * 4096) | 0,
           dir: i % 2 ? 1 : -1, alive: true, intent: null, lastIntent: null, streak: 0,
           windup: 0, windupMax: 1, chargeTime: 0, chargeDir: 1, attackTimer: A.interval * (.5 + Math.random() * .4),
           vy: 0, grounded: !sp?.air && !sp?.ceiling && !gooHang, surface: null, dropTime: 0, jumpCd: .8 + Math.random() * 1.2, jumpVx: 0, seekX: null, flingTime: 0,
@@ -14861,7 +14862,12 @@
       // rim light, species glow. All primitives route through lookColor so hit-flash + deck remap apply.
       const eldSeed = e => ((e.x * 13.7 + e.y * 7.3) | 0);
       function eldPose(e, cam) {
-        const p = enemyArtPose(e, cam), seed = eldSeed(e);
+        const p = enemyArtPose(e, cam);
+        // Build 61 fix: infected art needs a STABLE per-enemy seed. eldSeed() derives from position, so a
+        // moving infected unit's seed changed every frame — and the corruption kit uses that seed as a
+        // direct angle for goo-eye / growth placement, teleporting them frantically. Use the cached artSeed
+        // for infected (clean legion + slimes keep their existing position-seed look, unchanged).
+        const seed = (p.sp && p.sp.infected && e.artSeed != null) ? e.artSeed : eldSeed(e);
         p.seed = seed;
         p.breath = Math.sin(p.t * 2.2 + seed);
         p.twitch = Math.sin(p.t * 13 + seed * 1.7) > .9 ? 1 : 0;
@@ -17064,7 +17070,7 @@
           get run() { return run; },
           makeGame, newRun, initEnemy, spawnSpecies, enemyDef, generateFloor, aggression,
           update, updateEnemies, updateBullets, updateCorpses, drawWorld, drawBullets,
-          damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies,
+          damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies, eldPose,
           startTestRoom, setMode, dev, Sound, knockBack, startLift,
           get lift() { return lift; }, set lift(v) { lift = v; },
           get eldritch() { return typeof ELDRITCH !== 'undefined' ? ELDRITCH : null; },

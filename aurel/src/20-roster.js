@@ -312,6 +312,7 @@
         const y = !sp ? (e.tier === 1 ? (e.sy ?? FLOOR) - 30 : e.kind === 'drone' ? 169 : FLOOR - 16)
           : sp.air ? e.sy : (sp.ceiling || gooHang) ? CEIL_Y : (e.sy ?? FLOOR) - sp.h;
         return { ...e, A, y, baseY: y, hanging: !!sp?.ceiling || gooHang,
+          artSeed: (Math.random() * 4096) | 0,
           dir: i % 2 ? 1 : -1, alive: true, intent: null, lastIntent: null, streak: 0,
           windup: 0, windupMax: 1, chargeTime: 0, chargeDir: 1, attackTimer: A.interval * (.5 + Math.random() * .4),
           vy: 0, grounded: !sp?.air && !sp?.ceiling && !gooHang, surface: null, dropTime: 0, jumpCd: .8 + Math.random() * 1.2, jumpVx: 0, seekX: null, flingTime: 0,

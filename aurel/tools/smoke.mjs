@@ -383,6 +383,16 @@ if (!CLASSIC) {
   ok(drops > 0 && drops < 60, 'slime drop is uncommon (some but not all: ' + drops + '/60)');
   ok(maxPer >= 1 && maxPer <= 2, 'slime drop releases 1–2 T1 slimes (max ' + maxPer + ')');
   ok(g3.enemies.slice(1).every(e => e.species === 'slime'), 'the dropped spawn is the T1 slime (GRAVE MILK)');
+  // Regression: infected art seed must be STABLE under movement (the frantic-eye glitch came from a
+  // position-derived seed teleporting goo-eyes/growths every frame). Clean legion keeps position-seed.
+  seedRng(6103); const g4 = freshGame();
+  const se = A.spawnSpecies('infected', 400, 194, 0, .8);
+  ok(typeof se.artSeed === 'number', 'infected carry a stable per-enemy art seed');
+  const seeds = [];
+  for (const x of [400, 401, 450, 300, 299]) { se.x = x; seeds.push(A.eldPose(se, 0).seed); }
+  ok(seeds.every(s => s === seeds[0]) && seeds[0] === se.artSeed, 'infected art seed is invariant under movement (no frantic eyes)');
+  const clean = A.spawnSpecies('robot', 500, 194, 0, .8);
+  ok(A.eldPose(clean, 0).seed !== undefined, 'clean legion still resolves an art seed (unchanged path)');
 } else {
   console.log('  (classic path: HOLLOW CHOIR overhaul is eldritch-only)');
 }

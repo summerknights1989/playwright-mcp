@@ -1062,7 +1062,7 @@
           get run() { return run; },
           makeGame, newRun, initEnemy, spawnSpecies, enemyDef, generateFloor, aggression,
           update, updateEnemies, updateBullets, updateCorpses, drawWorld, drawBullets,
-          damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies,
+          damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies, eldPose,
           startTestRoom, setMode, dev, Sound, knockBack, startLift,
           get lift() { return lift; }, set lift(v) { lift = v; },
           get eldritch() { return typeof ELDRITCH !== 'undefined' ? ELDRITCH : null; },

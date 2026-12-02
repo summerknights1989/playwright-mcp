@@ -69,6 +69,15 @@ Proofs: `shots/b61-infected-robot-ladder.png`, `shots/b61-infected-sentry-ladder
 `shots/b61-infected-vs-clean.png`, `shots/b61-amalgam-new-model.png`, `shots/b61-spore-attack.png`,
 `shots/b61-catalog-paging.png`. Smokes: 186/186 eldritch + 128/128 classic.
 
+**Follow-up fix — frantic eyes.** The infected goo-eyes/growths jittered frantically while moving. Root
+cause: `eldSeed(e)` derives the art seed from position (`e.x*13.7 + e.y*7.3`), and the corruption kit uses
+that seed as a direct *angle* for eye/growth placement — so a 2px move teleported them (measured eye offset
+6 → −3 → −7 → 7 per frame). Fix: every enemy now carries a stable `artSeed` (assigned once in `initEnemy`),
+and `eldPose` uses it for infected units (`sp.infected`), so placement/blink no longer depend on position.
+The clean legion and slimes keep their existing position-seed look (unchanged). Verified: infected eye offset
+is now constant across movement for robots, sentries and the amalgam (`shots/b61-eyes-fixed.png`). Added a
+regression guard asserting infected art-seed invariance under movement. Smokes: 189/189 eldritch + 128/128 classic.
+
 ## Build 60 — POLISH CORRECTIONS
 
 User clarified three Build 59 items; corrected and verified:

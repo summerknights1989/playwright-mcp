@@ -3,7 +3,12 @@
       // rim light, species glow. All primitives route through lookColor so hit-flash + deck remap apply.
       const eldSeed = e => ((e.x * 13.7 + e.y * 7.3) | 0);
       function eldPose(e, cam) {
-        const p = enemyArtPose(e, cam), seed = eldSeed(e);
+        const p = enemyArtPose(e, cam);
+        // Build 61 fix: infected art needs a STABLE per-enemy seed. eldSeed() derives from position, so a
+        // moving infected unit's seed changed every frame — and the corruption kit uses that seed as a
+        // direct angle for goo-eye / growth placement, teleporting them frantically. Use the cached artSeed
+        // for infected (clean legion + slimes keep their existing position-seed look, unchanged).
+        const seed = (p.sp && p.sp.infected && e.artSeed != null) ? e.artSeed : eldSeed(e);
         p.seed = seed;
         p.breath = Math.sin(p.t * 2.2 + seed);
         p.twitch = Math.sin(p.t * 13 + seed * 1.7) > .9 ? 1 : 0;
