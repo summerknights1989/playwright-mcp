@@ -2,11 +2,17 @@ LESSONS — DEAD ENDS (don't retry)
 =================================
 Purpose : Approaches that failed and why, so a new conversation doesn't burn a
           build rediscovering them. Append new lessons as you learn them.
-Updated : 2026-12-02 (Build 76)
+Updated : 2026-12-02 (Build 77)
 See     : ../playbooks/verification-path.txt, ../templates/lesson.txt
 
 RENDERING / VISUAL
 ------------------
+- HUD scaling by per-band clamps (B51..B76): DEAD END, killed in B77. A box whose
+  width follows the band (vw) with internals in vh clamps produces DIFFERENT
+  SHAPES per device (phone squished, tablet stretched) — no amount of breakpoint
+  patching converges. The fix is one fixed-proportion design box contain-fitted
+  with a single scale factor + container-query internals (see decisions B77).
+  Never reintroduce vh-font HUD internals or fill-the-band HUD widths.
 - Stretching/repeating the scene's last pixel row to fill tall screens: REJECTED.
   A flat dark ground-edge colour still reads as a band. Use full-frame relayout.
 - z = ceil(canvas.height/BASE_H) crop-to-fill: UNSAFE. Crops the floor at

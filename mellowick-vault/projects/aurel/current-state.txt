@@ -1,96 +1,77 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-02 (Build 76)
+Updated : 2026-12-02 (Build 77)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 76 ("UNIFIED PHONE/TABLET SCALING").
-- Commit: 0e7ddbc on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1086518 bytes, 14 parts. Local == remote verified.
+- Build: 77 ("ONE HUD, ONE SCALE").
+- Commit: b5d634f on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1088115 bytes, 14 parts.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/0e7ddbc/aurel/AUREL.html?download=1
+- Harnesses: b77-ui, b76-ui (1 assert updated), b75-ui, b74-fixes, b71-fixes,
+  b72-ring ALL PASS, 0 page errors.
 
-JUST SHIPPED (Build 76) — unified phone/tablet dynamic scaling
---------------------------------------------------------------
-1. Floor-anchored HUD (50-combat.js layoutHud + 00-head.html v44 block):
-   - Bottom edge FLUSH to screen (bottom:0, set inline per resize). Height from the
-     RENDERED floor: z=max(1,floor(canvas.height/240)); floorCss=FLOOR*z/dpr;
-     h=clamp(round(cssH - floorCss - cssH*0.05), 40, 132). Top sits 5% of screen
-     height below the floor line; plate never covers the walkable floor. Deriving
-     from the real floor (not device guesses) unifies phones/tablets/desktop.
-     40px min keeps it usable on thin low-dpr bands (5% gap shrinks gracefully);
-     132px cap stops ballooning on tall tablets (gap grows past 5%).
-   - ?ui=classic clears inline height/bottom, keeps its bottom-5vh segmented strip.
-   - Portrait touch keeps full-width band, now bottom-flush too (portrait play is
-     rotate-gated; plate sits behind the rotate notice).
-2. How to Play inside 10% margins (00-head.html B76 block, body.touch-device.pause-v2):
-   - Help panel width:80vw; max-height:80dvh on touch (phones+tablets). Tiles scale
-     with viewport (icon clamp(26,6.2vh,44), title/copy clamps) so all 8 fit, no
-     scroll. Portrait phones get compact override (icon 30/title 11/copy 9) for the
-     2x4 stack. Desktop keeps the 640px card. 4x2 landscape / 2x4 portrait.
-3. Main-menu midline rail + portrait centring (00-head.html + 70-world.js drawTitleScene):
-   - Rail (#titleMenu::before) + diamond (::after) moved to column centre
-     (left:calc(50% - 1px)/-3px) so buttons read centred on the line.
-   - Title scene sets --col inline each frame; portrait phone (cssH>cssW && cssW<=640)
-     centres wordmark (cx=W/2) + column (colPx=cssW/2, 72vw). Touch portrait phones
-     are rotate-gated -> use landscape menu; non-touch narrow portrait gets centring.
-4. Phone icon/text position: B75 .holo left-padding 32px reverted to 20px on phone
-   factors ((max-width:640px)&portrait, (max-height:520px)&landscape); desktop/tablet
-   keep 32px.
-5. Pause column width scales w/ height: min(72vw, clamp(280px,46vh,360px)) (was flat
-   300px cap, small on tablets).
-6. PAUSED midline (70-world.js): wordmark mask origin 2->4px centres visual mass on
-   x=36 of the 72px canvas. Pixel bbox centre offset 0.0px.
+JUST SHIPPED (Build 77) — the definitive HUD scaling fix + menu rail revert
+--------------------------------------------------------------------------
+User evidence: phone screenshot = HUD internals SQUISHED; tablet = TOO WIDE.
+"This has been a developing hurdle. The next prompt should kill this problem."
+Plus: "The line in main menu you made it midline behind the buttons. I wanted
+the buttons to line up the middle of the line. Revert, and fix."
 
-VERIFIED
---------
-- b76-ui.mjs: ALL B76 CHECKS PASS, 0 errors. HUD flush+noCross+ratios 20/30/30/20 at
-  desk 1280x720 (gap 5.0%), phone-land 800x400@2x (4.9%), phone-port 420x800@2x (5.0%),
-  tablet-land 1280x800@2x (5.0%), tablet-port 800x1280@2x (7.7%, 132 cap). Landscape
-  no 2D overlap Fire/Dash/D-pad. Help margins 10% L/R + >=10% T/B, noScroll, tiles
-  inside (phone-land 4x2, phone-port 2x4, tablet-land 4x2). Menu rail at midline all
-  sizes; portrait colCentre 50%; padLeft 16-18 phone vs 28-30 desk. PAUSED off 0.0.
-- Regressions green: b75-ui (assertions updated for bottom-flush portrait HUD +
-  compact touch help), b74-fixes, b71-fixes, b72-ring. Smokes 242+181.
-- Proofs: aurel/shots/b76-*.png (12).
-- KEY GOTCHA (now in lessons): touch+portrait => bootStageNow()='rotate' covers the
-  screen and FREEZES the canvas title scene (drawWorld skipped), so the JS-driven
-  --col menu column won't update. Test the portrait menu NON-touch; touch phones use
-  the landscape menu. The pause/help PANEL is DOM (renders regardless of the gate);
-  hide #bootLayer for a clean portrait-help screenshot.
+1. ROOT CAUSE (killed): HUD box width came from the band (vw-driven) while
+   every internal used vh clamps => short-wide phone = wide-flat plate with
+   tiny internals; tall tablet = over-long bars with big internals. Two
+   different shapes, not one HUD scaled. Per-band clamp patches could never
+   converge — the model itself was wrong.
+2. FIX — uniform-scale module (50-combat.js layoutHud + 00-head.html):
+   - Design box 640x100 (aspect 6.4). scale=min(bandW/640, availH/100, 1.3).
+     Plate = design*scale, centred in band, bottom:0 (flush).
+   - availH=clamp(cssH-floorCss-gap,36,132); gap = cssH<=480 ? min(5%,8px) : 5%
+     (short landscape phones trim the gap so the module stays readable;
+     never crosses the floor). floorCss=FLOOR*z/dpr as in B76.
+   - #hud container-type:inline-size; ALL internals cqw of the plate:
+     HP num 4.8cqw, heart 3.6cqw, PWR value 3cqw, credits 2.6cqw,
+     labels max(7px,1.5cqw), objective max(6px,1.4cqw), gaps/pads ~1-1.4cqw.
+   - Meters: px = hudH>=80?3:2; meterH=clamp(round(hudH*.12),4,13); PWR/HEAT
+     bar length fills the scaled column content box (old 36..220 clamp gone).
+   - DELETED the short-screen HUD override block (fixed heights/vh fonts/
+     horizontal grids) — only its D-pad rune rule remains.
+   - ?ui=classic clears inline width/height/bottom; segmented strip intact.
+3. MENU — buttons move to the line (70-world.js drawTitleScene + rail CSS):
+   - railX = baseCol - menuHalf - 14 (the line's ORIGINAL spot); column
+     centre = max(railX, cssW*.55+menuHalf+12) so buttons sit ON the rail,
+     clear of the ship nose. Portrait phones stay 50%.
+   - Rail ::before/::after extend +-30px past the stack: line visibly runs
+     THROUGH the buttons. Desk col centre 67.7% (was 76.6), phone-land 75.3.
+4. PROOF (b77-ui.mjs, shots b77-*.png): aspect ~6.4 all five viewports;
+   ratios 20/30/30/20; hpFont/width ~0.045 + heart/width ~0.034 CONSTANT
+   desk<->phone<->tablet (uniform scaling proven numerically); flush, noCross,
+   no Fire/Dash overlap. desk 653x102 gap5% | phoneLand 387x61 gap1.9% |
+   tabletLand 621x97 gap5% | phonePort 404x63 | tabletPort 784x123.
+   b76-ui phone-land gap assert updated >=1.5% (B77 trims by design).
 
-PRIOR PASSES (condensed; full detail in GAME_SPEC.md + build-log.txt)
---------------------------------------------------------------------
-- B75 (0038206): 4-column HUD 20/30/30/20, numeric HP + 1-HP red-heart GFX, PWR/HEAT
-  columns, stacked coins/threats; How to Play tile grid w/ combined MOVE & JUMP; menu
-  left padding; infected glyph-ring replaced by spore-cloud/glitch aura. (B76 supersedes
-  the HUD height/bottom rules + phone padding; the 4-col layout, numeric HP, spore aura
-  all stand.)
-- B74 (1d6978c): closed-door dash block incl. hugging + post-dash slide; stable artSeed
-  for ALL enemy animation; charge lanes + sentry fans hidden on attack execution.
-- B73 (c464936): per-enemy halo variety — MEDIUM superseded by B75 spore aura (intent kept).
-- B72 (6318597): ring direction variety + bullet signatures (spore/wisp/shard/orb);
-  Index 13.7%/72.6cq; taller pause buttons.
-- B71 (a51873b): HP drop .16 (+10 points, confirm pending), 360 rings, hanging anchor,
-  charge-lane freeze, farther away-fling, left-only sealed-door WALK phase, live-FLOOR
-  dark fix.
+CARRIED FORWARD (still standing)
+--------------------------------
+- B76: How to Play inside 10% margins on touch (8 tiles, no scroll); phone
+  exempt from menu right-shift; pause width scales w/ height; PAUSED centred.
+- B75: HUD columns 20/30/30/20; numeric HP + 1-HP red heart GFX; stacked
+  coins/threats; inward Fire/Dash; MOVE+JUMP merged tile.
+- B74 door/dash/telegraph rules; B73 artSeed variety; B71 full 360 rings.
+- Baselines: ?mobs=classic ?hero=classic ?ui=classic ?reward=slot.
+- Legal posture: GOOD for free-itch/friends scope (see playbooks/legal-and-ip).
 
-PRIOR (still live)
-------------------
-- B70: tier->threat sort + headers, framed stage, depth. B69: master/detail Index,
-  THREAT+HP only, secrets ???. B68: menu gaps, no grey scrollbar, boot 100lvh (device
-  re-test STILL pending). B67: Index + How to Play. B66: hit=1 HP. B65: drone + tier
-  cases, take-one, coins score-only.
+OPEN / WATCH
+------------
+- User to confirm B77 HUD feel on real phone + tablet (the two screenshots).
+- B68 boot black-bar Android re-test still pending.
+- HP drop +10-points (.06->.16) confirm still pending.
+- Deferred bullet-pattern polish; touch tablets rotate-gated in portrait.
+- Legal to-dos: itch AI disclosure tick "Code"; Aurel Digits provenance note.
 
-NEXT / OPEN
------------
-- AWAIT user device playtest of B76 scaling on real Android phones + tablets (HUD
-  floor anchor, help margins, menu midline, PAUSED centre).
-- AWAIT user device re-test of the B68 boot black-bar fix (100lvh).
-- AWAIT user confirm on HP drop reading (+10 points vs relative).
-- Deferred: bullet-pattern polish for tall-screen headroom (see deferred.txt).
-- NOTE: touch tablets in portrait are ALSO rotate-gated (bootStageNow has no tablet
-  exemption). If the user wants portrait play on tablets, that gate needs a tablet
-  carve-out — not done this pass (out of scope).
+NEXT
+----
+- Await device feedback on B77. If the phone plate still feels small, the
+  dial is the design-box aspect (640x100) or the 1.3 scale cap — NOT new
+  per-band clamps (dead end, see lessons/dead-ends.txt).

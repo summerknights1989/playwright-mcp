@@ -1,7 +1,7 @@
 AUREL — BUILD LOG
 =================
 Purpose : One line per build with its commit pin. Full detail in GAME_SPEC.md.
-Updated : 2026-12-02 (Build 74)
+Updated : 2026-12-02 (Build 77)
 See     : overview.txt, ../../playbooks/build-and-delivery.txt
 
 50  ........  working base (base-build50.html) — the designated starting artifact.
@@ -36,6 +36,7 @@ See     : overview.txt, ../../playbooks/build-and-delivery.txt
 74  1d6978c  Closed-door dash block (no sealed exception, no 14px floor, walk-phase gated to !dash && launchTime===0), smooth Rivet/clean-unit animation via stable artSeed + movement-gated legs, charge lanes + sentry aim fans hidden on attack execution.
 75  0038206  Four-column HUD 20/30/30/20 (numeric HP + 1-HP red-heart GFX, PWR/HEAT columns, stacked coins/threats), taller-but-shorter plate + inward Fire/Dash, How to Play tile grid w/ combined MOVE & JUMP, menu left padding, infected glyph-ring replaced by spore-cloud/glitch aura.
 76  0e7ddbc  Floor-anchored HUD (bottom flush + 5% gap below floor, unified phone/tablet/desktop via real floor pos), How to Play inside 10% margins (80%x80% panel, scaled tiles), main-menu midline rail + portrait centring, phone icon/text padding revert, pause width scales w/ height, PAUSED centred on canvas.
+77  b5d634f  ONE HUD, ONE SCALE: fixed-proportion HUD module (640x100, contain-fitted, centred, cqw internals) kills phone-squish/tablet-stretch; short-phone gap trims to <=8px; short-screen HUD overrides deleted; menu buttons moved ONTO the rail's original line (B76 direction reverted), rail extends past the stack.
 
 NOTE
 ----

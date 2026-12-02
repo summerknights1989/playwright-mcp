@@ -3,7 +3,7 @@ MELLOWICK PRODUCTIONS — SECOND BRAIN
 Purpose : The portable memory of the studio. HEII says HOW we work; this vault
           holds WHAT we decided, built, and learned. Carry the whole folder into
           any new conversation and the apex flow resumes unchanged.
-Updated : 2026-12-02 (AUREL Build 76)
+Updated : 2026-12-02 (AUREL Build 77)
 
 HOW TO USE IN A NEW CONVERSATION
 --------------------------------

@@ -53,9 +53,15 @@ as regressions — they are the cheap behaviour net beyond the smokes:
 - b74-fixes.mjs ... closed-door dash block, stable artSeed, indicator hide.
 - b75-ui.mjs ...... HUD columns/1-HP GFX, guide tiles, menu padding, insets (B76 updated
                       its portrait-overlap + touch-help thresholds).
-- b76-ui.mjs ...... floor-anchored HUD (flush + 5% gap + noCross) across phone/tablet/
-                      desktop @dpr2, help 10% margins + no-scroll, menu midline rail +
+- b76-ui.mjs ...... floor-anchored HUD (flush + gap + noCross) across phone/tablet/
+                      desktop @dpr2, help 10% margins + no-scroll, menu rail +
                       portrait centring, phone padding revert, PAUSED pixel centre.
+                      (B77 updated its phone-land gap assert to >=1.5% by design.)
+- b77-ui.mjs ...... UNIFORM HUD scaling: aspect ~6.4 + constant hpFont/width and
+                      heart/width ratios across 5 viewports (the numeric proof
+                      that phone/tablet/desktop are one module scaled), flush +
+                      noCross + no Fire/Dash overlap, menu railAtMid + column
+                      centre moved onto the rail (desk <74%).
 Browser setup (once per sandbox): @sparticuz/chromium + LD_LIBRARY_PATH=
 /tmp/al2023/lib, FONTCONFIG_PATH=/tmp/fonts; see aurel/tools/SCREENSHOTS.md.
 Harness gotchas that cost real time live in lessons/dead-ends.txt — read it

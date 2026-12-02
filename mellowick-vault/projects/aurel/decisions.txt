@@ -1,8 +1,26 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-02 (Build 76)
+Updated : 2026-12-02 (Build 77)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B77 — One HUD, one scale + rail direction (user screenshots + revert). Choices:
+  - Killed the mixed-units HUD model (band-width box + vh internals) outright instead
+    of patching clamps again. ONE design box 640x100, contain-fitted with a single
+    scale=min(bandW/640, availH/100, 1.3); every internal in cqw of the plate
+    (container-type:inline-size). Uniformity is PROVEN by constant font/width and
+    heart/width ratios across 5 viewports (b77-ui.mjs), not by eyeballing bands.
+  - Short landscape phones (cssH<=480): floor gap trims to min(5%,8px) — a full 5%
+    of a 400px screen starved the module (49px tall). Tall screens keep exact 5%.
+    Trade accepted: phone gap 1.9% vs 5%, in exchange for a readable 61px plate.
+  - Scale cap 1.3 keeps desktop/tablet plates compact (653x102 desk) rather than
+    ballooning to the old 1024px-wide strip; centred in the band, bottom-flush.
+  - Meter px steps 2->3 at hudH>=80 keeps pixel-art bars crisp at both sizes; bar
+    length fills the scaled column (fixed 36..220-cell clamp deleted).
+  - Menu: buttons moved ONTO the rail's original x (railX=baseCol-menuHalf-14),
+    clamped clear of the ship nose (cssW*.55+menuHalf+12). Rail pseudo-elements
+    extend +-30px so the line visibly runs through the stack. B76's "line to the
+    buttons" is superseded in DIRECTION (user clarification), not in intent.
 
 B76 — Unified phone/tablet scaling (user proposal, 7 points). Choices:
   - HUD anchored to the RENDERED floor (FLOOR*z/dpr), not a vh clamp or device breakpoint:

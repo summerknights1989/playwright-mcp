@@ -2,7 +2,7 @@ AUREL — OVERVIEW
 ================
 Purpose : Stable identity + links for project one. For live status see
           current-state.txt; for full detail see the repo's GAME_SPEC.md.
-Updated : 2026-12-02 (Build 76)
+Updated : 2026-12-02 (Build 77)
 See     : current-state.txt, standing-constraints.txt, build-log.txt,
           baselines.txt, ../../reference/species-table.txt,
           ../../playbooks/legal-and-ip.txt (legal posture + release checklist)
@@ -31,16 +31,18 @@ HERO
   per-weapon muzzle, landing ring / hurt spark / heal glint VFX, refined SFX.
 - HP scale 10 (option A): a hit removes 1 HP (B66); heals +2; low-HP warning <=2.
 
-CURRENT SHAPE (as of B76 — details in current-state.txt / GAME_SPEC.md)
+CURRENT SHAPE (as of B77 — details in current-state.txt / GAME_SPEC.md)
 ----------------------------------------------------------------------
 - Menus: HEII V21 unified main+pause; Index master/detail browser (enemies +
   weapons, THREAT+HP only, secrets ??? until Dev Mode); How to Play tile grid
-  (8 tiles, MOVE & JUMP combined) inside 10% margins on touch. Main-menu rail runs
-  down the button midline; menu centres on portrait phones. PAUSED centred.
-- HUD: four columns 20/30/30/20 — numeric HP + heart (red + GFX at 1 HP), PWR
-  bar, HEAT bar, coins+threats stacked. Bottom edge flush to screen, top 5% below
-  the rendered floor (height derived from floor pos -> unified phone/tablet/desktop).
-  Touch Fire/Dash inset from edges. Touch portrait is rotate-gated (phones + tablets).
+  (8 tiles, MOVE & JUMP combined) inside 10% margins on touch. Main-menu BUTTONS
+  centre on the rail's original line (B77; line stays put, buttons moved to it);
+  menu centres on portrait phones. PAUSED centred.
+- HUD: ONE fixed-proportion module (design 640x100) contain-fitted + centred, ALL
+  internals cqw => phone/tablet/desktop proportionally identical (B77). Four
+  columns 20/30/30/20 — numeric HP + heart (red + GFX at 1 HP), PWR bar, HEAT bar,
+  coins+threats stacked. Bottom flush; 5% floor gap (<=8px on short landscape
+  phones). Touch Fire/Dash inset. Touch portrait rotate-gated (phones + tablets).
 - Rewards: flyby drone + tier cases (take one); coins are score-only.
 - Infected idle aura: per-enemy spore cloud + glitch flicker (B75; the old
   glyph-ring halo was rejected by the user — do not reintroduce).

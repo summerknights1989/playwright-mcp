@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-02 (Build 76)
+Updated : 2026-12-02 (Build 77)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -111,6 +111,20 @@ BUILD 76 SPECIFICS (unified phone/tablet dynamic scaling)
 - PAUSED wordmark must be centred on the panel midline.
 - Pause/main menu + help scale dynamically with the viewport for phones AND tablets
   (no flat pixel caps that look small on tablets).
+
+BUILD 77 SPECIFICS (one HUD one scale, menu rail direction)
+-----------------------------------------------------------
+- The bottom HUD must NEVER look squished on phones or stretched/too-wide on
+  tablets — it is ONE fixed-proportion module (design 640x100) scaled uniformly
+  (contain-fit, centred), internals in cqw. Do NOT reintroduce vh-clamped
+  internals, fill-the-band widths, or per-breakpoint HUD override blocks; that
+  model caused the recurring mismatch and is a dead end.
+- Main-menu vertical rail: the LINE stays at its original position and the
+  BUTTONS centre on it ("I wanted the buttons to line up the middle of the
+  line. Revert, and fix."). B76's line-behind-buttons placement is reversed in
+  direction; buttons stay clear of the ship; portrait phones stay centred.
+- HUD stays bottom-flush; 5% floor gap on tall screens, trimmed to <=8px on
+  short landscape phones (<=480px tall) so the module remains readable.
 
 BUILD 75 SPECIFICS (HUD rebuild, guide tiles, menu padding, infected spores)
 ---------------------------------------------------------------------------
