@@ -3,15 +3,12 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 65 — "FLYBY DRONE & REWARD CASES" (the slot machine is retired by default. Aurel's personal
-  courier drone — a teal-and-gold hull, never the enemy red — flies in from the left or right screen edge, locks
-  above her current horizontal center, and releases a tiered reward case onto the floor with a bounce + dust ring
-  before exiting. The case auto-opens a **minimal take-one** panel ("BRONZE/SILVER/GOLD CASE · Take one."): Bronze
-  offers 1–3 items, Silver 2–3, Gold = a **FIELD KIT** (the PWR+HP combo) plus two distinct weapons. Bronze and
-  Silver drop from enemies on a balanced probability (`?silverchance`, default 0.30 silver); **Silver is guaranteed
-  on Room 3** and **Gold only after Room 5**. The jackpot bonus and coin re-spins are retired — coins are score-only.
-  The original machine, jackpot and re-spins stay reachable at `?reward=slot` as the rollback baseline;
-  on top of Build 64 "AUREL OVERHAUL & BOTTOM HUD REDESIGN")
+- **Current build:** 66 — "HIT DAMAGE = 1 HP" (balance correction: a hit now removes **1 HP** instead of 2 on the
+  10-cell bar, so ten hits kill rather than five; the `-1 HP` pop-up matches. Heals stay `+2` and PWR loss stays
+  `-1`; the low-HP warning still triggers at `<= 2`. Reverses the damage half of Build 64's option A; on top of
+  Build 65 "FLYBY DRONE & REWARD CASES" — the slot machine retired by default for Aurel's courier drone + tiered
+  reward cases, take-one panel, Bronze/Silver enemy drops with Room 3 silver / Room 5 gold guarantees, coins
+  score-only, original machine reachable at `?reward=slot`)
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -42,7 +39,16 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 65 — FLYBY DRONE & REWARD CASES (this pass)
+## Build 66 — HIT DAMAGE = 1 HP (this pass)
+
+User: *"On hit reduces 1 not 2, HP."* A balance correction to Build 64's option A. The single damage entry
+`hurt()` now does `p.hp -= 1` (was `-= 2`) and the pop-up reads `-1 HP` / `-1 HP  -1 PWR`. `maxHp` stays **10**,
+so a hit chips exactly one of ten cells and **ten hits kill** (was five). Heals remain `+2` (HP cell, FIELD KIT,
+suit patch), PWR loss on hit remains `-1`, invuln `1.15s`, and the low-HP warning/heartbeat still fires at
+`hp <= 2`. All hazards (including `pitFall`) route through `hurt()`, so the change is global. Verified: smokes
+**231/231 + 170/170** (no player-damage assertion to update; FIELD KIT `+2 HP` test unchanged).
+
+## Build 65 — FLYBY DRONE & REWARD CASES (previous pass)
 
 User: *"Replace the slot-machine reward system with Aurel's personal flyby drone + reward cases. The drone must
 read visually distinct from enemies, with smooth animations and a beautified, minimal / less-wordy UI. It enters

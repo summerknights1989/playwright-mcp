@@ -1622,7 +1622,7 @@
       function hurt(direction) {
         const p = game.player;
         if (p.invuln > 0 || mode !== 'playing') return;
-        if (!dev.life) p.hp -= 2;
+        if (!dev.life) p.hp -= 1;
         const hadPower = p.power;
         // UNLI life also shields PWR: a hit costs neither HP nor power while the toggle is on.
         if (game.floor && !dev.life) p.power = Math.max(1, p.power - 1);
@@ -1642,7 +1642,7 @@
         syncHud();
         if (p.hp <= 0) endGame(false);
         else {
-          if (game.floor) popHead(dev.life ? 'UNLI LIFE' : hadPower > 1 ? '-2 HP  -1 PWR' : '-2 HP', dev.life ? '#7ff0e0' : '#ff5a64');
+          if (game.floor) popHead(dev.life ? 'UNLI LIFE' : hadPower > 1 ? '-1 HP  -1 PWR' : '-1 HP', dev.life ? '#7ff0e0' : '#ff5a64');
           Sound.sfx('hurt');
           Sound.sfx('grunt', (p.gruntN = ((p.gruntN || 0) + 1) % 2));
           game.hurtFlash = .3;
