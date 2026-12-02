@@ -135,12 +135,14 @@ ok(Object.keys(A.SPECIES).length === 15, '15 species (got ' + Object.keys(A.SPEC
 ok(A.mobsClassic === CLASSIC, 'mobsClassic flag matches query (' + A.mobsClassic + ')');
 
 // ---------- table invariants vs Build 50 baseline ----------
+// Build 52 approved geometry: the slime family is now one-per-tier (slime T1, hunter T2, bigslime T3,
+// alphaHunter T4, tarmother T5) with escalating hitboxes. Hunter retiered 3->2 (hp 240->180).
 const BASE = {
   robot: ['walker', 1, 120, 34, 39], slime: ['slime', 1, 120, 26, 18], sentry: ['sentry', 1, 120, 34, 21],
   ceiling: ['ceiling', 2, 180, 24, 16], infected: ['walker', 2, 180, 34, 39], infectedSentry: ['sentry', 2, 180, 34, 21],
-  bigslime: ['slime', 3, 240, 40, 29], warden: ['walker', 3, 240, 34, 39], hunter: ['slime', 3, 240, 29, 21],
-  wardenPrime: ['walker', 4, 360, 34, 39], alphaHunter: ['slime', 4, 300, 29, 21],
-  foreman: ['boss', 5, 900, 56, 64], tarmother: ['boss', 5, 1000, 72, 44], amalgam: ['boss', 5, 1200, 60, 62], nullCantor: ['boss', 5, 780, 48, 58]
+  hunter: ['slime', 2, 180, 32, 24], bigslime: ['slime', 3, 240, 40, 30], warden: ['walker', 3, 240, 34, 39],
+  wardenPrime: ['walker', 4, 360, 34, 39], alphaHunter: ['slime', 4, 300, 50, 36],
+  foreman: ['boss', 5, 900, 56, 64], tarmother: ['boss', 5, 1000, 72, 46], amalgam: ['boss', 5, 1200, 60, 62], nullCantor: ['boss', 5, 780, 48, 58]
 };
 section('geometry / HP preserved from Build 50');
 for (const [k, [kind, tier, hp, w, h]] of Object.entries(BASE)) {

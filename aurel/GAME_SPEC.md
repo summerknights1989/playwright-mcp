@@ -3,12 +3,48 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 51 — "ELDRITCH ROSTER"
+- **Current build:** 52 — "GOO LADDER" (slime family remodel on top of Build 51 "ELDRITCH ROSTER")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V16.6 (`HEII_V18.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
 
-## Build 51 — full overhaul of all 15 mobs (this pass)
+## Build 52 — the goo ladder (this pass)
+
+Direction (user): *there should be 5 slimes, one for each tier; alien slime should be dark purple,
+shape dynamic — thick liquidy goo like Muk; each bigger and scarier than the previous; remodel all
+5, distinct from one another.* Build 51 was approved overall; this pass remodels the slime family
+only, category-by-category iteration.
+
+### Family mapping (one goo per tier)
+| tier | key | name (kept) | hitbox | dread motif |
+|---|---|---|---|---|
+| 1 | slime | GRAVE MILK | 26×18 | small wrong puddle; two sunken eyes, simple maw |
+| 2 | hunter | FEVER APOSTLE | 32×24 | leaner/taller fever goo; bristling spines, lunges |
+| 3 | bigslime | BROOD CHANCEL | 40×30 | brood sac; unborn silhouettes in translucent patches, many eyes |
+| 4 | alphaHunter | SPINE THRONE | 50×36 | huge regal mound crowned with a throne of tall bone spines |
+| 5 | tarmother | MOTHER BELOW | 72×46 | colossal goo queen; goo arms, crown of drowned heads, vast maw |
+
+Ceiling CHOIR OF ONE stays a separate ceiling species, not part of the goo ladder.
+
+### Shared goo renderer (dynamic, Muk-like)
+- `gooMass()` in `85-eldritch-render.js`: spreading puddle base + undulating lumpy mound (per-bump
+  sine phases from `seed`, so every individual wobbles differently), rim light + moving wet sheen.
+- `gooDrips()`: thick drips that stretch, bead, and fall on a slow cycle. `gooMaw()`: shared toothed
+  mouth that opens with the attack windup. All five share these so they read as one organism growing
+  tier by tier; palettes darken with tier (`25-eldritch-roster.js`), all dark purple, eyes pale violet.
+- Geometry comes from `SPECIES` tables; squash/stretch/air states preserved from Build 51 brains.
+
+### Compensating changes (user-approved restructure — named explicitly)
+- **hunter retiered 3 → 2**: hp 240 → 180 (`TIER2_HP`), hitbox 29×21 → 32×24, glow → `#b06aff`.
+  `TIER_CLASS` hunter 2 → 1 (attacker cap 2, difficulty band [.4, .65]); hunter now in deck 1's base
+  species pool (was floor ≥ 1 only); deck 2 pool unchanged.
+- **bigslime** 40×29 → 40×30; **alphaHunter** 29×21 → 50×36 (glow `#b87aff`); **tarmother** 72×44 → 72×46.
+- Smoke harness `BASE` table updated to these approved values (test follows the tables, not literals).
+- Movesets, telegraphs, fairness floors, brains, SFX voices, and all non-slime mobs unchanged.
+- `?mobs=classic` still reaches the Build 50 look + movesets. Both paths share the `SPECIES` table,
+  so the hunter retier / new hitboxes apply in classic too; only the *look and movesets* are baseline.
+
+## Build 51 — full overhaul of all 15 mobs
 
 Direction (user): *new looks, movesets, animations; new VFX and SFX; high definition; Lovecraftian,
 ominous, xenophobia-inducing (cosmic dread of the alien/other); bullet-hell-ready design.* One pass.
@@ -20,6 +56,8 @@ readability is preserved: enemy fire stays hot (amber / blood / violet) against 
 and every attack telegraphs.
 
 ### What is preserved from Build 50 (do not drift)
+- (Build 52 note: tier/hitbox/hp for the five goo mobs and hunter's pool placement were changed by
+  explicit user direction — see above. Everything else below still holds.)
 - Species keys, `kind`, `tier`, `w`, `h`, `hp`, spawn pools, tier bands, attacker caps (2 / 3),
   `aggression()` curve, 1 HP per hit, coin / loot economy, warden front-armor rule, darkness / hidden
   states, test room, dev spawn buttons, boss phase thresholds (66% / 33%), boss reinforcements.
@@ -44,13 +82,15 @@ and every attack telegraphs.
 | infectedSentry | SUTURE SERAPH | 2 | twin cross-bells + needle halo (gap-ring) |
 | bigslime | BROOD CHANCEL | 3 | 5-orb fan + contraction gap-ring; splits on death |
 | warden | JAW BULWARK | 3 | aimed burst + gnash charge → twin waves (front armor) |
-| hunter | FEVER APOSTLE | 3 | telegraphed leap; apex spit + landing diagonal orbs |
+| hunter | FEVER APOSTLE | 2* | telegraphed leap; apex spit + landing diagonal orbs |
 | wardenPrime | PYRE HIEROPHANT | 4 | 5-shard fan + pyre lobs + slam wave + charge |
 | alphaHunter | SPINE THRONE | 4 | double leap; landing gap-ring + crossed apex shards |
 | foreman | OSSUARY LANCE | 5 | 5-lance fan, safe-lane verdict rain, charge, slam ring; calls at 50% |
 | tarmother | MOTHER BELOW | 5 | silt rain (safe lane), spawn, pounce, wail double-ring |
 | amalgam | THE CHIASM | 5 | machine/tar phases; schism counter-rotating rings; pull→slam |
 | nullCantor | THE UNCHOIR* | 5 | dev-only pattern bed: ring / spiral / gap-ring cycle |
+
+\* hunter tier 2 since Build 52 (was 3); see the goo-ladder section above for all geometry changes.
 
 ### Bullet-hell fairness floors
 - Every pattern telegraphs: locked aim fans, lane markers, glyph rings, charge lanes. Minimum windups

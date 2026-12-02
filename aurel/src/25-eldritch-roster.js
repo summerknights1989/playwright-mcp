@@ -18,18 +18,18 @@
       // body tones [dark, mid, light, hi], eye colour, and a parametric voice.
       const ELD = {
         robot:          { name: 'PALE AUGUR',       glow: '#9fe8ff', ichor: '#bfe9ff', body: ['#20242e', '#3a4150', '#c9c2ae', '#f4ecd8'], eye: '#d8f6ff', voice: { f: 220, type: 'sawtooth', form: 1200, wet: .5 } },
-        slime:          { name: 'GRAVE MILK',       glow: '#cbb8ff', ichor: '#e6dcff', body: ['#241a30', '#4a3a5e', '#b9aed2', '#e8e2f4'], eye: '#f0eaff', voice: { f: 140, type: 'sine', form: 520, wet: .8 } },
+        slime:          { name: 'GRAVE MILK',       glow: '#c27bff', ichor: '#a86aff', body: ['#2a1245', '#4a2078', '#6e36a8', '#9a5ed0'], eye: '#e8d4ff', voice: { f: 140, type: 'sine', form: 520, wet: .8 } },
         sentry:         { name: 'WICK SENTINEL',    glow: '#ffc25b', ichor: '#ffd98a', body: ['#241a10', '#4e3a1e', '#a8823e', '#e8c878'], eye: '#fff0c0', voice: { f: 320, type: 'triangle', form: 1800, wet: .3 } },
         ceiling:        { name: 'CHOIR OF ONE',     glow: '#d68ad6', ichor: '#e9b6e9', body: ['#2a1424', '#5a2e50', '#a86a9a', '#e0a6d0'], eye: '#ffe0f4', voice: { f: 180, type: 'sine', form: 900, wet: .7 } },
         infected:       { name: 'HUSK CANTOR',      glow: '#b698de', ichor: '#cdb2f0', body: ['#1c1626', '#3a2e4e', '#7a6a96', '#b6a6cc'], eye: '#e6d8ff', voice: { f: 110, type: 'square', form: 620, wet: .6 } },
         infectedSentry: { name: 'SUTURE SERAPH',    glow: '#c4a0ff', ichor: '#d8c2ff', body: ['#20142e', '#42285e', '#8a5ec0', '#c4a0ee'], eye: '#f0e4ff', voice: { f: 400, type: 'sawtooth', form: 2600, wet: .4 } },
-        bigslime:       { name: 'BROOD CHANCEL',    glow: '#c27bff', ichor: '#dca6ff', body: ['#221030', '#46205e', '#8a4ec0', '#c28af0'], eye: '#f0dcff', voice: { f: 80, type: 'sine', form: 300, wet: .9 } },
+        bigslime:       { name: 'BROOD CHANCEL',    glow: '#c27bff', ichor: '#a86aff', body: ['#1e0c38', '#3a1860', '#582a8c', '#7e42b4'], eye: '#e8d4ff', voice: { f: 80, type: 'sine', form: 300, wet: .9 } },
         warden:         { name: 'JAW BULWARK',      glow: '#f4b66f', ichor: '#ffd0a0', body: ['#241a12', '#4e3a26', '#c9b896', '#f4ecd8'], eye: '#ffe6b0', voice: { f: 90, type: 'square', form: 700, wet: .5 } },
-        hunter:         { name: 'FEVER APOSTLE',    glow: '#ff8ad6', ichor: '#ffb2e6', body: ['#2a1020', '#5e2444', '#c46a9a', '#ff9ace'], eye: '#ffe0f0', voice: { f: 500, type: 'sawtooth', form: 3000, wet: .35 } },
+        hunter:         { name: 'FEVER APOSTLE',    glow: '#b06aff', ichor: '#a86aff', body: ['#241040', '#421c6e', '#62309c', '#8a4ec0'], eye: '#e0ccff', voice: { f: 500, type: 'sawtooth', form: 3000, wet: .35 } },
         wardenPrime:    { name: 'PYRE HIEROPHANT',  glow: '#ffc25b', ichor: '#ff9a3c', body: ['#2a1408', '#5e2e12', '#c47a3a', '#ffc26b'], eye: '#fff0c0', voice: { f: 150, type: 'sawtooth', form: 1100, wet: .5 } },
-        alphaHunter:    { name: 'SPINE THRONE',     glow: '#ff8ad6', ichor: '#e2a6ff', body: ['#26102e', '#56245e', '#b06ac4', '#ff9ae0'], eye: '#ffe0f6', voice: { f: 260, type: 'square', form: 2000, wet: .4 } },
+        alphaHunter:    { name: 'SPINE THRONE',     glow: '#b87aff', ichor: '#9a5aff', body: ['#180830', '#301256', '#4c2280', '#6e36a8'], eye: '#dcc8ff', voice: { f: 260, type: 'square', form: 2000, wet: .4 } },
         foreman:        { name: 'OSSUARY LANCE',    glow: '#ffb45a', ichor: '#ffd08a', body: ['#241a10', '#4e3a22', '#c9b896', '#f4ecd8'], eye: '#fff0c0', title: 'IT HAS ALWAYS KNOWN YOUR NAME.', voice: { f: 70, type: 'sawtooth', form: 400, wet: .5 } },
-        tarmother:      { name: 'MOTHER BELOW',     glow: '#c27bff', ichor: '#a86aff', body: ['#180a24', '#36184e', '#6a3e92', '#a86ad0'], eye: '#e8ccff', title: 'SHE WAS HERE BEFORE THE SHIP.', voice: { f: 60, type: 'sine', form: 250, wet: .9 } },
+        tarmother:      { name: 'MOTHER BELOW',     glow: '#c27bff', ichor: '#a86aff', body: ['#120626', '#260e48', '#421c70', '#62309c'], eye: '#e8d4ff', title: 'SHE WAS HERE BEFORE THE SHIP.', voice: { f: 60, type: 'sine', form: 250, wet: .9 } },
         amalgam:        { name: 'THE CHIASM',       glow: '#7ff0e0', ichor: '#b698de', body: ['#101c22', '#24404e', '#5e8a9a', '#a6e0d8'], eye: '#eafffa', title: 'THE AXES DO NOT AGREE.', voice: { f: 130, type: 'square', form: 1500, wet: .5 } },
         nullCantor:     { name: 'THE UNCHOIR*',     glow: '#c4a0ff', ichor: '#e8e0ff', body: ['#160e22', '#2e1e44', '#6a5a92', '#c4b2e8'], eye: '#f4f0ff', title: 'PROVISIONAL TEST PATTERN.', voice: { f: 200, type: 'sine', form: 1000, wet: .6 } }
       };

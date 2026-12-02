@@ -89,27 +89,71 @@
           if (e.openT > 0) rect(-3, -20 + cy, 6, 2, d.glow);
         });
       }
-      // 2 — GRAVE MILK: translucent pale sac, a drowned face pressing the membrane from inside.
+      // ---------- Build 52 GOO family: thick, liquid, dynamic Muk-style sludge. One shared mass
+      // renderer (undulating lumpy mound + wet sheen + drips) so all five read as the same organism
+      // growing tier by tier; each adds its own motif (face / fever-spines / brood / spine-crown / heads).
+      function gooMass(p, w, h, o = {}) {
+        const { t, seed, d } = p, b = d.body;
+        const tall = o.tall || 1, bumps = o.bumps || 4, H = h * tall;
+        // spreading puddle at the base
+        pixelEllipse(0, -1, w * .68, 2.5, b[0], 1);
+        pixelEllipse(0, -2, w * .5, 2, b[1], 1);
+        // main mound, dark outline
+        pixelEllipse(0, -H * .42, w * .56, H * .46, b[0], 1);
+        // undulating lumpy top (dark) — the dynamic silhouette
+        for (let i = 0; i < bumps; i++) {
+          const fx = (i / (bumps - 1) - .5) * w * .7, ph = seed * .7 + i * 2.1;
+          const rise = Math.sin(t * 1.7 + ph) * H * .07;
+          pixelEllipse(fx, -H * .72 - rise, w * (.16 + .03 * Math.sin(t * 1.2 + ph)), H * (.16 + .05 * Math.sin(t * 2.1 + ph)) + rise * .5, b[0], 1);
+        }
+        // mid body + mid bumps
+        pixelEllipse(0, -H * .44, w * .50, H * .40, b[1], 1);
+        for (let i = 0; i < bumps; i++) {
+          const fx = (i / (bumps - 1) - .5) * w * .66, ph = seed * .7 + i * 2.1;
+          const rise = Math.sin(t * 1.7 + ph) * H * .07;
+          pixelEllipse(fx, -H * .70 - rise, w * .13, H * .13 + rise * .4, b[1], 1);
+        }
+        // light upper body (rim light) + wet sheen
+        pixelEllipse(-w * .06, -H * .52, w * .38, H * .26, b[2], 1);
+        const shx = -w * .2 + Math.sin(t * 1.6 + seed) * w * .03;
+        pixelEllipse(shx, -H * .6, w * .12, H * .09, b[3], 1);
+        pixelEllipse(shx - w * .03, -H * .63, w * .05, H * .035, '#e8d4ff', 1);
+      }
+      function gooDrips(p, w, h, n) {
+        const { t, seed, d } = p, b = d.body;
+        for (let i = 0; i < n; i++) {
+          const fx = (i / Math.max(1, n - 1) - .5) * w * .8, ph = seed + i * 2.7;
+          const len = 2 + (Math.sin(t * 1.4 + ph) * .5 + .5) * h * .2;
+          const y0 = -h * .22;
+          rect(fx, y0, 1, len, b[1]); rect(fx, y0 + len, 1, 1, b[2]);
+          if (Math.sin(t * 1.1 + ph) > .82) rect(fx, y0 + len + 2, 1, 1, b[1]);
+        }
+      }
+      function gooMaw(x, y, w, open, teeth, glow) {
+        const mh = 3 + open * 5;
+        pixelEllipse(x, y, w, mh, '#0a0414', 1);
+        pixelEllipse(x, y + 1, Math.max(1, w - 1), Math.max(1, mh - 1), '#1a0b2e', 1);
+        if (open > .1) rect(x - w * .5, y, w, 1 + open * 2, glow);
+        if (teeth) for (let i = 0; i < teeth; i++) {
+          const tx = x - w + 1 + i * (w * 2 - 2) / Math.max(1, teeth - 1);
+          rect(tx, y - mh + 1, 1, 2, '#e8d4ff'); rect(tx, y + mh - 2, 1, 2, '#e8d4ff');
+        }
+      }
+      // 2 — GRAVE MILK (T1): a small wrong puddle, two droopy sunken eyes and a simple maw.
       function drawGraveMilk(e, cam, p) {
-        const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
+        const { feet, t, wind, seed, sp } = p, d = p.d;
         const squish = clamp(e.squash || 0, 0, 1) + (e.intent === 'pounce' ? wind * .3 : 0);
         const air = !e.grounded;
-        const w = Math.round(sp.w * (1 + squish * .45) * (air ? .92 : 1)) / 2;
-        const h = Math.round(sp.h * (1 - squish * .35) * (air ? 1.1 : 1));
+        const w = sp.w * (1 + squish * .4) * (air ? .9 : 1);
+        const h = sp.h * (1 - squish * .3) * (air ? 1.12 : 1);
         artFrame(p, feet, () => {
-          const wob = Math.sin(t * 3 + seed) * 1.5;
-          pixelEllipse(0, -h / 2, w, h / 2, b[0], 1);
-          pixelEllipse(0, -h / 2 - 1, w - 1, h / 2 - 1, b[2], 1);
-          pixelEllipse(-w * .3, -h * .62, w * .4, h * .28, b[3], 1);
-          // drowned face inside
-          const fy = -h * .5 + wob * .4, fx = Math.sin(t * .8 + seed) * 2;
-          rect(fx - 4, fy - 2, 2, 3, b[0]); rect(fx + 2, fy - 2, 2, 3, b[0]);
-          rect(fx - 2, fy + 3, 4, 2, b[0]);
-          rect(fx - 4, fy - 2, 1, 1, d.eye); rect(fx + 2, fy - 2, 1, 1, d.eye);
-          // membrane veins + drip
-          pixelLine(-w * .5, -h * .3, w * .3, -h * .5, b[1], 1);
-          if (e.intent === 'spit') { rect(-2, -h - 2, 4, 3, d.glow); rect(-1, -h - 3, 2, 1, '#ffffff'); }
-          rect(-w * .6, -1, w * 1.2, 1, b[0]);
+          gooMass(p, w, h, { bumps: 3, tall: .9 });
+          gooDrips(p, w, h, 2);
+          const fx = Math.sin(t * .8 + seed) * 1.5;
+          eldEye(-4 + fx, -h * .5, 2, d.eye, blinkOf(e, t, seed), 0);
+          eldEye(4 + fx, -h * .5, 2, d.eye, blinkOf(e, t, seed + 1), 0);
+          gooMaw(fx, -h * .28, 4, e.intent === 'spit' ? wind : .15, 0, d.glow);
+          if (e.intent === 'spit') rect(-1, -h - 1, 3, 2, d.glow);
         });
       }
       // 3 — WICK SENTINEL: floating ribcage lantern around a burning wick-eye, trailing tendrils.
@@ -208,26 +252,23 @@
           if (e.intent === 'halo') glyphRing(0, cy, 14, 8, rot, d.glow, .3 + wind * .4);
         });
       }
-      // 7 — BROOD CHANCEL: a vast translucent brood-sac; unborn silhouettes press the membrane.
+      // 7 — BROOD CHANCEL (T3): a big brood goo; translucent patches show unborn young, many eyes.
       function drawBroodChancel(e, cam, p) {
         const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
-        const squish = clamp(e.squash || 0, 0, 1) + (e.intent === 'contraction' ? wind * .4 : 0);
-        const w = sp.w / 2 * (1 + squish * .3), h = sp.h * (1 - squish * .3);
+        const squish = clamp(e.squash || 0, 0, 1) + (e.intent === 'contraction' ? wind * .35 : 0);
+        const w = sp.w * (1 + squish * .3), h = sp.h * (1 - squish * .28);
         artFrame(p, feet, () => {
-          const wob = Math.sin(t * 2 + seed) * 1.5;
-          pixelEllipse(0, -h / 2, w, h / 2, b[0], 1);
-          pixelEllipse(0, -h / 2 - 1, w - 2, h / 2 - 2, b[2], 1);
-          pixelEllipse(-w * .3, -h * .65, w * .4, h * .25, b[3], 1);
-          // unborn silhouettes
+          gooMass(p, w, h, { bumps: 5, tall: 1 });
+          gooDrips(p, w, h, 4);
+          // translucent brood patches with unborn silhouettes
           for (let i = 0; i < 3; i++) {
-            const sx = Math.sin(t * .6 + i * 2 + seed) * w * .5, sy = -h * (.35 + i * .15) + wob;
-            pixelEllipse(sx, sy, 4, 5, b[1], 1); rect(sx - 1, sy - 1, 2, 2, b[0]); rect(sx - 1, sy - 1, 1, 1, d.eye);
+            const sx = Math.sin(t * .5 + i * 2.2 + seed) * w * .28, sy = -h * (.4 + i * .12);
+            pixelEllipse(sx, sy, 5, 6, b[1], 1); pixelEllipse(sx, sy, 3, 4, b[0], 1);
+            rect(sx - 1, sy - 1, 1, 1, d.eye); rect(sx + 1, sy - 1, 1, 1, d.eye);
           }
-          // many small eyes on the membrane
-          for (const [ex, ey] of [[-w * .6, -h * .5], [w * .5, -h * .6], [w * .2, -h * .2]]) eldEye(ex, ey, 2, d.eye, blinkOf(e, t, seed + ex), 0);
-          if (e.intent === 'spit') rect(-2, -h - 2, 4, 3, d.glow);
-          if (e.intent === 'contraction') glyphRing(0, -h / 2, w + 4, 10, t * 2, d.glow, .3 + wind * .4);
-          rect(-w * .7, -1, w * 1.4, 1, b[0]);
+          for (const [ex, ey] of [[-w * .4, -h * .6], [w * .35, -h * .65], [w * .1, -h * .75], [-w * .15, -h * .3]]) eldEye(ex, ey, 2, d.eye, blinkOf(e, t, seed + ex), 0);
+          gooMaw(0, -h * .25, 7, e.intent === 'spit' ? wind : .25, 5, d.glow);
+          if (e.intent === 'contraction') glyphRing(0, -h * .5, w * .55 + 4, 10, t * 2, d.glow, .3 + wind * .4);
         });
       }
       // 8 — JAW BULWARK: a walking wall of fused jawbones; the front plate is interlocked teeth.
@@ -253,24 +294,25 @@
           eldEye(-4, -33 + cy, 2, d.eye, blinkOf(e, t, seed), 0); eldEye(3, -33 + cy, 2, d.eye, blinkOf(e, t, seed + 1), 0);
         });
       }
-      // 9 — FEVER APOSTLE: a lean many-jointed leaper, a halo of spines, eyes along the spine.
+      // 9 — FEVER APOSTLE (T2): a leaner, taller fever goo that bristles with short spines and lunges.
       function drawFeverApostle(e, cam, p) {
         const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
-        const crouch = e.intent === 'pounce' ? wind * 4 : 0;
+        const crouch = e.intent === 'pounce' ? wind * 3 : 0;
         const air = !e.grounded, stretch = air ? 3 : 0;
+        const w = sp.w * (1 + (e.squash || 0) * .3) * (air ? .85 : 1);
+        const h = sp.h * (1 - (e.squash || 0) * .25) + stretch - crouch;
         artFrame(p, feet, () => {
-          const cy = -crouch + stretch;
-          // spines halo
-          for (let i = 0; i < 7; i++) { const a = -Math.PI * .8 + i * Math.PI * .6 / 6; const len = 8 + (e.intent === 'pounce' ? wind * 4 : 0); pixelLine(Math.cos(a) * 4, -10 + cy + Math.sin(a) * 4, Math.cos(a) * (4 + len), -10 + cy + Math.sin(a) * (4 + len), b[3], 1); }
-          // lean body
-          fillPoly([[-9, -4 + cy], [-7, -16 + cy - stretch], [0, -20 + cy - stretch], [7, -16 + cy - stretch], [9, -4 + cy]], b[0]);
-          fillPoly([[-7, -5 + cy], [-5, -15 + cy - stretch], [0, -18 + cy - stretch], [5, -15 + cy - stretch], [7, -5 + cy]], b[2]);
-          // joints
-          rect(-8, -3 + cy, 4, 3, b[1]); rect(4, -3 + cy, 4, 3, b[1]);
-          // eyes along spine
-          for (let i = 0; i < 3; i++) eldEye(-3 + i * 3, -14 + cy - stretch + i, 1.5, d.eye, blinkOf(e, t, seed + i), 0);
-          // maw
-          rect(-2, -8 + cy, 4, 2 + (e.intent === 'pounce' ? Math.round(wind * 2) : 0), '#05030a'); rect(-1, -8 + cy, 2, 1, d.glow);
+          gooMass(p, w, h, { bumps: 4, tall: 1.15 });
+          gooDrips(p, w, h, 3);
+          const bristle = e.intent === 'pounce' ? wind * 3 : 0;
+          for (let i = 0; i < 5; i++) {
+            const fx = (i / 4 - .5) * w * .6, ph = seed + i * 1.7, len = 5 + bristle + Math.sin(t * 3 + ph);
+            pixelLine(fx, -h * .8, fx + Math.sin(t * 2 + ph) * 1.5, -h * .8 - len, b[3], 1);
+            rect(fx, -h * .8 - len, 1, 1, d.glow);
+          }
+          for (let i = 0; i < 3; i++) eldEye(-5 + i * 5, -h * .55 + (i === 1 ? -2 : 0), 1.8, d.eye, blinkOf(e, t, seed + i), 0);
+          gooMaw(0, -h * .3, 5, e.intent === 'pounce' ? wind : .2, 3, d.glow);
+          pixelLine(-w * .3, -h * .4, w * .2, -h * .6, d.ichor, 1);
         });
       }
       // 10 — PYRE HIEROPHANT: a crowned furnace-shrine, ember-thorn crown, molten veins.
@@ -293,20 +335,25 @@
           eldEye(-4, -25 + cy, 2, d.eye, blinkOf(e, t, seed), 0); eldEye(4, -25 + cy, 2, d.eye, blinkOf(e, t, seed + 1), 0);
         });
       }
-      // 11 — SPINE THRONE: a royal leaper seated on a throne of spines, many eyes.
+      // 11 — SPINE THRONE (T4): a huge regal goo mound crowned with a throne of tall bone spines.
       function drawSpineThrone(e, cam, p) {
         const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
-        const crouch = e.intent === 'pounce' ? wind * 4 : 0, air = !e.grounded, stretch = air ? 3 : 0;
+        const crouch = e.intent === 'pounce' ? wind * 3 : 0, air = !e.grounded, stretch = air ? 3 : 0;
+        const w = sp.w * (1 + (e.squash || 0) * .25) * (air ? .9 : 1);
+        const h = sp.h * (1 - (e.squash || 0) * .2) + stretch - crouch;
         artFrame(p, feet, () => {
-          const cy = -crouch + stretch;
-          // throne spines (tall back)
-          for (let i = 0; i < 9; i++) { const a = -Math.PI * .85 + i * Math.PI * .7 / 8; const len = 11 + (i % 2 ? 3 : 0) + (e.intent === 'pounce' ? wind * 3 : 0); pixelLine(Math.cos(a) * 5, -10 + cy + Math.sin(a) * 5, Math.cos(a) * (5 + len), -10 + cy + Math.sin(a) * (5 + len), i % 2 ? b[3] : b[2], 1); }
-          fillPoly([[-9, -4 + cy], [-8, -17 + cy - stretch], [0, -21 + cy - stretch], [8, -17 + cy - stretch], [9, -4 + cy]], b[0]);
-          fillPoly([[-7, -5 + cy], [-6, -16 + cy - stretch], [0, -19 + cy - stretch], [6, -16 + cy - stretch], [7, -5 + cy]], b[2]);
-          // crown eyes
-          for (let i = 0; i < 4; i++) eldEye(-4 + i * 2.6, -16 + cy - stretch, 1.5, d.eye, blinkOf(e, t, seed + i), 0);
-          rect(-2, -8 + cy, 4, 2, '#05030a'); rect(-1, -8 + cy, 2, 1, d.glow);
-          rect(-8, -3 + cy, 4, 3, b[1]); rect(4, -3 + cy, 4, 3, b[1]);
+          gooMass(p, w, h, { bumps: 6, tall: 1 });
+          gooDrips(p, w, h, 5);
+          const bristle = e.intent === 'pounce' ? wind * 3 : 0;
+          for (let i = 0; i < 7; i++) {
+            const fx = (i / 6 - .5) * w * .7, ph = seed + i * 1.3;
+            const len = (i % 2 ? 12 : 16) + bristle + Math.sin(t * 1.5 + ph) * 1.5;
+            const tx = fx + Math.sin(t * 1.2 + ph) * 1.5;
+            fillPoly([[fx - 2, -h * .75], [tx, -h * .75 - len], [fx + 2, -h * .75]], b[3]);
+            rect(tx - 1, -h * .75 - len, 2, 2, d.glow);
+          }
+          for (let i = 0; i < 5; i++) eldEye(-w * .3 + i * w * .15, -h * .55 + (i % 2 ? -3 : 0), 2, d.eye, blinkOf(e, t, seed + i), 0);
+          gooMaw(0, -h * .28, 8, e.intent === 'pounce' ? wind : .3, 6, d.glow);
         });
       }
       // 12 — OSSUARY LANCE: a towering bone cathedral, one burning eye, floating vertebrae arms.
@@ -335,30 +382,25 @@
           if (phase >= 1) for (let i = 0; i < 3; i++) rect(-10 + i * 8, -52 + cy, 2, 2, d.ichor);
         });
       }
-      // 13 — MOTHER BELOW: a vast low silt mass, many arms, a crown of drowned heads.
+      // 13 — MOTHER BELOW (T5): the colossal goo queen — goo arms, a crown of drowned heads, a vast maw.
       function drawMotherBelow(e, cam, p) {
-        const { feet, t, wind, breath, seed, phase } = p, d = p.d, b = d.body, sp = p.sp;
+        const { feet, t, wind, breath, seed, phase, sp } = p, d = p.d, b = d.body;
         const squish = clamp(e.squash || 0, 0, 1);
+        const w = sp.w * (1 + squish * .12), h = sp.h * (1 - squish * .15);
         artFrame(p, feet, () => {
-          const cy = breath * .8, w = sp.w / 2 * (1 + squish * .15), h = sp.h * (1 - squish * .2);
-          // arms
-          for (let i = 0; i < 6; i++) { const side = i % 2 ? 1 : -1; tentacle(side * (w * .5 + i * 2), -h * .4 + cy, 14 + i * 2, side > 0 ? -.3 : Math.PI + .3, 5, t * 1.5 + i + seed, 4, [b[0], b[1], b[2]], d.glow); }
-          // mass
-          pixelEllipse(0, -h / 2 + cy, w, h / 2, b[0], 1);
-          pixelEllipse(0, -h / 2 - 1 + cy, w - 2, h / 2 - 2, b[1], 1);
-          pixelEllipse(-w * .3, -h * .6 + cy, w * .4, h * .25, b[2], 1);
-          // silt veins
-          for (let i = 0; i < 4; i++) pixelLine(-w * .6 + i * w * .3, -h * .3 + cy, -w * .4 + i * w * .3, -h * .6 + cy, b[3], 1);
+          for (let i = 0; i < 5; i++) { const side = i % 2 ? 1 : -1; tentacle(side * (w * .4 + i * 2), -h * .35 + breath * .6, 14 + i * 2, side > 0 ? -.2 : Math.PI + .2, 5, t * 1.3 + i + seed, 4, [b[0], b[1], b[2]], d.glow); }
+          gooMass(p, w, h, { bumps: 7, tall: .95 });
+          gooDrips(p, w, h, 6);
           // crown of drowned heads
           for (let i = -2; i <= 2; i++) {
-            const hx = i * 9, hy = -h - 2 + Math.sin(t * 1.2 + i + seed) * 2 + cy;
-            pixelEllipse(hx, hy, 4, 5, b[2], 1); rect(hx - 2, hy - 1, 1, 2, '#05030a'); rect(hx + 1, hy - 1, 1, 2, '#05030a');
+            const hx = i * 11, hy = -h * .85 + Math.sin(t * 1.1 + i + seed) * 2;
+            pixelEllipse(hx, hy, 5, 6, b[2], 1); pixelEllipse(hx, hy, 4, 5, b[1], 1);
+            rect(hx - 2, hy - 1, 1, 2, '#0a0414'); rect(hx + 1, hy - 1, 1, 2, '#0a0414');
             rect(hx - 1, hy + 2, 2, 1, d.eye);
           }
-          // central maw
-          const open = e.intent ? wind : 0;
-          pixelEllipse(0, -h * .4 + cy, 8, 6 + open * 3, '#05030a', 1); rect(-3, -h * .4 + cy, 6, 2 + Math.round(open * 3), d.glow);
-          if (phase >= 1) glyphRing(0, -h / 2 + cy, w + 3, 12, t, d.glow, .2 + wind * .3);
+          gooMaw(0, -h * .3, 11, e.intent ? wind : .3, 8, d.glow);
+          for (const [ex, ey] of [[-w * .35, -h * .5], [w * .35, -h * .5], [-w * .15, -h * .6], [w * .15, -h * .6]]) eldEye(ex, ey, 2.2, d.eye, blinkOf(e, t, seed + ex), 0);
+          if (phase >= 1) glyphRing(0, -h * .5, w * .55 + 3, 12, t, d.glow, .2 + wind * .3);
         });
       }
       // 14 — THE CHIASM: machine-altar fused with a tar-heart; two rings turn at wrong angles.
