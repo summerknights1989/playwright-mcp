@@ -1,60 +1,61 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-01 (Build 71)
+Updated : 2026-12-01 (Build 72)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 71 ("COMBAT & FIELD FIXES + INDEX SCALE").
-- Commit: a51873b on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1069287 bytes, 14 parts. Local == remote verified.
+- Build: 72 ("RING SIGNATURES, INDEX SCALE & PAUSE FIT").
+- Commit: 6318597 on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1070752 bytes, 14 parts. Local == remote verified.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/a51873b/aurel/AUREL.html?download=1
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/6318597/aurel/AUREL.html?download=1
 
-JUST SHIPPED (Build 71) — nine fixes
+JUST SHIPPED (Build 72) — three fixes
 ------------------------------------
-1. Index +10% scale: outer margins 20->17 (frame 60%->66%); inner image stage
-   min(60cqw,60cqh)->min(66cqw,66cqh). Portrait sides stay 5vw, top/bottom 17vh.
-   Image stage 149->193px desk, 92->101 port, 65->87 land. Cols 15/35/50 unchanged.
-2. HP drop chance +10 POINTS: kill loot roll .06 -> .16 (6%->16%). Read as percentage
-   points (relative x1.1 = 6.6% would be imperceptible); alternative flagged to user.
-3. Omnidirectional rings = full 360: eldRing no longer skips the player-aimed dodge
-   wedge (gapAngle/gapSize kept for compat, ignored); bossRing loop i=1 -> i=0.
-   Foreman hover ring now 10 bullets, nearest 12.9 deg to Aurel (was ~80 deg hole).
-4. Hanging slimes anchored: shiftGameY skips e.hanging (ceiling-hangers stay at
-   CEIL_Y=37 when field expands; were dropping to 79 mid-wall on stretched strands).
-5. Charge-lane freeze: dash-start sets e.chargeLaneX=e.x (classic+eld robot/boss);
-   drawMachineChargeLane draws from chargeLaneX during dash (tracks e.x only in windup).
-6. Death fling farther+away+guard: burstSpawn launches kids away from player, vy
-   -190/-240, jumpVx away*120/140, spawnGuard=.6 no-contact window. Contact checks
-   skip guarded slimes.
-7. Door phase anti-softlock: sealed entry door can be phased from the LEFT only
-   (barrier loop latches p.phaseGate until fully clear; dashTarget matches). Exit
-   doors never sealed -> fights not skippable; from-right stays blocked.
-8. Dark-room bottom band: removed ROOM_WALL_BOTTOM=FLOOR load-time capture;
-   drawDarkRooms reads live FLOOR so blackout reaches the expanded floor.
-9. Infected glyph-ring halo = INTENTIONAL (Build 61 corruptionOverlay glyphRing),
-   NOT a glitch. Left unchanged; offered remove/subtle on request.
+1. Ring direction variety + per-enemy VFX signatures (keeps B71 full 360 coverage):
+   - eldRing (65-eldritch-enemies.js ~79): e.ringRot advances +/-0.42 rad per volley
+     (direction = artSeed parity, fallback species-name hash; o.spin overrides).
+     Consecutive rings spiral instead of repeating the same angles.
+   - Shape signature: infected->spore, air->wisp, mech->shard, else orb; foe glow
+     colour; organic angle scatter (infected .14 rad, other organic .07; mech precise).
+   - b.ringSig flag -> ELDRITCH.drawBullet (85 ~1105) twin-mote trail (2x2px, -u*5i).
+   - Muzzle ring-flash particle {type:'ring', life:.26, size boss?30:20} — renderer
+     already existed (90-frame.js:1084), fields match.
+2. Index +10% again: #indexPanel margins 17vh/17vw -> 13.7vh/13.7vw; image stage
+   min(66cqw,66cqh) -> min(72.6cqw,72.6cqh). Portrait sides 5vw, top/bottom 13.7vh
+   (media query updated too). Stage 193->247px desk, 101->121px portrait.
+3. Pause buttons taller so 26px icons fit inside the stepped clip-path:
+   pause-v2 .holo clamp(34,8.6vh,46) -> clamp(44px,9.6vh,56px); short-screen
+   (max-height:480px) clamp(26,6.4vh,34) -> clamp(40px,8vh,48px). holoFloat bob
+   translates the whole button so containment is stable. Pause view already
+   scrolls (hidden scrollbar) so tall buttons can't clip the panel.
 
 VERIFIED
 --------
-- b71-fixes.mjs (real rAF loop + keyboard): ALL FIX CHECKS PASS, 0 page errors.
-  radial 10/12.9deg; charge lane frozen x360 body->402; fling 2 kids away+guarded;
-  door walk+dash past sealed, non-sealed exit blocked; hanging y37 across 2 resizes;
-  dark band ratio 0.94 covered.
-- Index geometry green desk/port/land/dev (margins 17/17, port 5/17; infoFits; 0 err).
-- Proofs: aurel/shots/b71-fix-*.png + b71-*-index-*.png (12 kept).
-- NOTE: manual __AUREL__.update() from harness NaNs the player (harness-only artifact);
-  drive tests through the real loop + page.keyboard instead.
+- b72-ring.mjs: ALL RING CHECKS PASS, 0 errors. foreman=shard, sentry=wisp,
+  dirge=spore, nullCantor=orb (20 bullets, wail double ring); all ringSig;
+  ringFlash present; foreman volley1 vs volley2 angle sets differ (spin works).
+- b72-ui.mjs: ALL UI CHECKS PASS, 0 errors. Index margins 13.7/13.7 desk
+  (99px/175px @1280x720), 5/13.7 portrait (21px/110px @420x800); square stage
+  247/121px. Pause icons contained at 1280x720 (56px btn, 15px gaps), 800x400 +
+  640x360 (40px btn, 7px gaps); panel fits viewport at all three.
+- b71-fixes.mjs regression: ALL FIX CHECKS PASS (ring rewrite kept 360 coverage).
+- Proofs: aurel/shots/b72-ring-*.png (4), b72-desk/port-index.png,
+  b72-desk/short/tiny-pause.png (9 new). b71-fix-*.png re-captured on B72 code.
+- Harness notes: pause main view id = pauseViewMenu (NOT pauseViewMain); dev HUD
+  id = devHud; dev status strip is canvas-drawn, gated on URL dev=1 (use dev=0
+  for clean shots).
 
 PRIOR (still live)
 ------------------
-- B70: Index 20% margins, tier->threat sort + headers, framed inner image stage,
-  depth + font pop. B69: master/detail Index, live sprite, THREAT+HP only, secrets.
-- B68: menu equal gaps, no grey scrollbar, roomy pause, boot 100lvh (device re-test
-  of boot bar STILL pending from user). B67: Index data + How to Play. B66: hit=1 HP.
-- B65: drone + tier cases, take-one, coins score-only.
+- B71: HP drop .16 (+10 points), 360 rings, hanging anchor, charge-lane freeze,
+  farther away-fling + spawnGuard, left-only sealed-door phase, live-FLOOR dark
+  fix, halo=intentional. B70: tier->threat sort + headers, framed stage, depth.
+- B69: master/detail Index, THREAT+HP only, secrets ???. B68: menu gaps, no grey
+  scrollbar, boot 100lvh (device re-test STILL pending). B67: Index + How to Play.
+- B66: hit=1 HP. B65: drone + tier cases, take-one, coins score-only.
 
 NEXT / OPEN
 -----------

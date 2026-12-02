@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-01 (Build 71)
+Updated : 2026-12-01 (Build 72)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -96,10 +96,20 @@ BUILD 70 SPECIFICS (Index refinements)
 - Buttons/UI styled with depth (bevels, hard shadows, press travel); fonts pop
   (dark outlines + colour glows).
 
+BUILD 72 SPECIFICS (ring signatures, Index scale, pause fit)
+-----------------------------------------------------------
+- Rings keep FULL 360 coverage AND have direction variety (per-volley spin) plus
+  per-enemy VFX signatures: infected=spore, air=wisp, mech=shard, else orb, in the
+  foe's glow colour, with mote trail + muzzle ring-flash. Don't regress to uniform orbs.
+- Index outer margins now 13.7% (portrait sides 5vw, top/bottom 13.7vh); image stage
+  72.6cq. Supersedes B71's 17%/66cq numbers.
+- Pause-menu buttons must fully contain their 26px icons (heights 44-56px normal,
+  40-48px short screens). Title-menu buttons intentionally untouched.
+
 BUILD 71 SPECIFICS (combat & field fixes)
 -----------------------------------------
-- Index UI and its inner image UI each scaled +10% (outer margins now 17%; portrait
-  sides still 5vw, top/bottom 17%). Supersedes B70's 20% margin number.
+- Index UI and its inner image UI each scaled +10% (B71: 17% margins — superseded by
+  B72's 13.7%; portrait sides still 5vw).
 - HP drop chance raised by 10 points (6%->16%) — pending user confirm on points-vs-relative.
 - Omnidirectional ring attacks must cover 360 degrees (NO player-facing safe gap).
 - Hanging slimes stay pinned to the ceiling when the field resizes/expands.

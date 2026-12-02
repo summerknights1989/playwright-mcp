@@ -1,8 +1,22 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-01 (Build 71)
+Updated : 2026-12-01 (Build 72)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B72 — Ring signatures, Index scale, pause fit (user spec, three items). Choices made:
+  - Ring variety WITHOUT losing B71 360 coverage: per-volley rotation e.ringRot +/-0.42
+    rad (direction from artSeed parity so each foe spirals consistently; o.spin override).
+    Angle scatter only for organics (infected .14, other .07); machines stay precise.
+  - VFX signature keyed to roster flags, priority infected>air>mech>else: spore/wisp/
+    shard/orb in foe glow colour + ringSig twin-mote trail + muzzle ring-flash (reused
+    existing 'ring' particle renderer). Same eldRing signature serves all 13 call sites.
+  - Index "+another 10%" compounds on B71: margins 17->13.7 (frame 66%->72.6%), stage
+    66->72.6cq; portrait top/bottom 13.7vh, sides still 5vw. Stage 193->247px desk.
+  - Pause fix scoped to pause-v2 #pausePanel .holo only (user said pause menu; title
+    menu untouched): heights 44-56px normal / 40-48px short so the fixed 26px icons
+    keep >=7px clearance inside the stepped clip-path. holoFloat moves the whole
+    button, so containment is bob-stable; hidden-scrollbar scroll guards tiny screens.
 
 B71 — Combat & field fixes + Index scale (user spec, nine items). Choices made:
   - Index +10% = frame margins 20->17 (60%->66%) AND image stage 60->66cq; the image's
