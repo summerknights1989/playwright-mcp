@@ -327,10 +327,10 @@
       z-index: 6;
       left: 10vw;
       right: 10vw;
-      bottom: calc(1.6vh + env(safe-area-inset-bottom));
+      bottom: calc(5vh + env(safe-area-inset-bottom));
       width: max-content;
       max-width: 80vw;
-      height: clamp(34px, 9.6vh, 84px);
+      height: clamp(48px, 11vh, 100px);
       margin-inline: auto;
       display: grid;
       grid-template-columns: auto auto auto;
@@ -364,7 +364,6 @@
     .hud-canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
     .hud-hp { display: flex; align-items: center; gap: clamp(5px, .8vw, 8px); }
     .hud-hp .hud-label { color: #7dff9a; }
-    .hud-room-row { display: flex; align-items: baseline; gap: 12px; line-height: 1; }
     .hud-coins { display: inline-flex; align-items: center; gap: .3em; color: #ffd36c; line-height: 1; }
     .hud-coins::before { content: ''; flex: none; width: .6em; height: .6em; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6dc, #ffd36c 38%, #c9962a 70%, #7a5210); outline: 1px solid #0b0814; }
     .hud-label.go { color: #7ff0e0; font-size: clamp(13px, 3.6vh, 19px); letter-spacing: .1em; animation: goPulse .9s ease-in-out infinite; }
@@ -374,21 +373,20 @@
     #hud.low-hp .hud-hp .hud-label { color: #ff5a64; animation: hpFlash .55s steps(2, end) infinite; }
     @keyframes hpFlash { 50% { color: #ffd0c0; } }
     .hud-power { display: flex; align-items: center; gap: clamp(6px, 1vw, 12px); min-width: 0; }
-    .hud-power-head { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-    .hud-power-head .hud-label { color: #ff9a7a; }
-    #hud.legacy .hud-power-head .hud-label { color: var(--pulse); }
-    #hud[data-weapon="heat"] .hud-power-head .hud-label { color: #ffc45a; }
-    #hud[data-weapon="arc"] .hud-power-head .hud-label { color: #8cc8ff; }
-    #hud[data-weapon="acid"] .hud-power-head .hud-label { color: #9cff8a; }
-    #hud[data-weapon="spark"] .hud-power-head .hud-label { color: #fff07a; }
-    #hud[data-weapon="plasma"] .hud-power-head .hud-label { color: #d2b4ff; }
-    #hud[data-weapon="rainbow"] .hud-power-head .hud-label { color: #ffffff; }
-    #hud[data-weapon="void"] .hud-power-head .hud-label { color: #e8e8ff; }
-    .heat-meter .charge-fill { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #ffe08a, #fff6d8); clip-path: inset(0 calc((1 - var(--charge, 0)) * 100%) 0 0); opacity: 0; transition: opacity .1s; }
-    .heat-meter.charging .charge-fill { opacity: .92; }
-    .hud-power-bars { display: flex; flex-direction: column; gap: 3px; }
-    .hud-room { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
-    #sector { color: #fff6dc; }
+    .hud-pwr-head { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+    .hud-pwr-head .hud-label { color: #ff9a7a; }
+    #hud.legacy .hud-pwr-head .hud-label { color: var(--pulse); }
+    #hud[data-weapon="heat"] .hud-pwr-head .hud-label { color: #ffc45a; }
+    #hud[data-weapon="arc"] .hud-pwr-head .hud-label { color: #8cc8ff; }
+    #hud[data-weapon="acid"] .hud-pwr-head .hud-label { color: #9cff8a; }
+    #hud[data-weapon="spark"] .hud-pwr-head .hud-label { color: #fff07a; }
+    #hud[data-weapon="plasma"] .hud-pwr-head .hud-label { color: #d2b4ff; }
+    #hud[data-weapon="rainbow"] .hud-pwr-head .hud-label { color: #ffffff; }
+    #hud[data-weapon="void"] .hud-pwr-head .hud-label { color: #e8e8ff; }
+    .hud-heat-head { display: flex; align-items: center; min-width: 0; }
+    .hud-heat-head .hud-label { color: #ffc45a; }
+    .hud-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; text-align: right; }
+    .hud-mini { display: flex; align-items: center; justify-content: flex-end; gap: 5px; line-height: 1; }
     #objective { color: #7ff0e0; }
     .weapon-legacy { display: block; color: var(--pulse); font-size: 15px; line-height: 1; }
     #pauseButton {
@@ -407,56 +405,6 @@
     }
     #pauseButton:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(3, 6, 18, .8); }
     #pauseButton[hidden] { display: none; }
-    .heat-meter {
-      --heat: 0;
-      --kick: 0;
-      position: relative;
-      width: 100%;
-      height: clamp(8px, 2.3vh, 13px);
-      margin-top: 0;
-      overflow: hidden;
-      border: 1px solid #4d6178;
-      border-top-color: #0a1322;
-      border-bottom-color: #71859b;
-      border-radius: 2px;
-      background: linear-gradient(180deg, #050b16, #111d2f);
-      box-shadow: inset 0 2px 3px rgba(0, 0, 0, .65);
-    }
-    .heat-meter i {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, #ffe7a3, var(--warm) 38%, #f58f6c 62%, var(--danger) 80%, #ff4d5e);
-      clip-path: inset(0 calc((1 - var(--heat)) * 100%) 0 0);
-      filter: brightness(calc(1 + var(--kick) * .65));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(90, 20, 30, .35);
-    }
-    .heat-meter i::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .6) 50%, transparent 65%);
-      background-size: 220% 100%;
-      animation: heatShimmer 1.5s linear infinite;
-    }
-    .heat-meter::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(90deg, transparent 0 calc(4% - 1px), rgba(3, 8, 18, .55) calc(4% - 1px) 4%);
-      pointer-events: none;
-    }
-    #hud .heat-text { display: none; }
-    .heat-text { position: absolute; z-index: 2; left: 4px; top: 50%; transform: translateY(-50%); color: rgba(255, 244, 228, .92); font-size: 8px; font-weight: 700; line-height: 1; letter-spacing: .08em; text-shadow: 0 1px 0 rgba(0, 0, 0, .85); pointer-events: none; }
-    .heat-meter.warn { border-color: var(--warm); animation: heatWarn .5s steps(2, end) infinite; }
-    .heat-meter.warn i::after { animation-duration: .55s; }
-    .heat-meter.overheated { border-color: var(--danger); animation: heatAlarm .34s steps(2, end) infinite; }
-    .heat-meter.overheated i { background: repeating-linear-gradient(135deg, #ff5d66 0 4px, #8f2442 4px 8px); background-size: calc(100% + 11.3px) 100%; animation: heatStripes .45s linear infinite; }
-    .heat-meter.overheated .heat-text { left: 50%; transform: translate(-50%, -50%); color: #fff; animation: heatTextFlash .34s steps(2, end) infinite; }
-    @keyframes heatShimmer { from { background-position: 160% 0; } to { background-position: -60% 0; } }
-    @keyframes heatWarn { 50% { box-shadow: inset 0 2px 3px rgba(0, 0, 0, .65), 0 0 9px rgba(244, 182, 111, .85); } }
-    @keyframes heatAlarm { 50% { border-color: #ffd0c0; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .65), 0 0 12px rgba(239, 116, 111, .95); } }
-    @keyframes heatStripes { from { background-position: -11.3px 0; } to { background-position: 0 0; } }
-    @keyframes heatTextFlash { 50% { color: #ffd0c0; } }
     .hud-button {
       min-width: 47px;
       min-height: 43px;
@@ -1343,7 +1291,7 @@
       .boot-panel { gap: 5px; }
       #bootLayer .holo { min-width: 250px; }
     }
-    @media (prefers-reduced-motion: reduce) { button { transition: none; } #touchControls #weaponButton.ready, .heat-meter, .heat-meter i, .heat-meter i::after, .heat-text { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } #touchControls #weaponButton.ready { animation: none; } }
     @media (display-mode: standalone) { #fullscreenButton { display: none; } }
 
     /* Build 40: interface rolled back to the pre-Build-22 look (HUD, controls, pause, vault). The later
@@ -1398,7 +1346,7 @@
       display: flex;
       align-items: stretch;
       gap: 3px;
-      height: clamp(44px, 8.8vh, 62px);
+      height: clamp(56px, 11vh, 96px);
       padding: 4px;
       border: 2px solid transparent;
       border-radius: 0;
@@ -1433,7 +1381,7 @@
     }
     body.ui-v44 #hud > .hud-hp,
     body.ui-v44 #hud > .hud-power,
-    body.ui-v44 #hud > .hud-room {
+    body.ui-v44 #hud > .hud-side {
       position: relative;
       z-index: 1;
       min-width: 0;
@@ -1469,13 +1417,15 @@
       position: relative;
       flex: 1 1 auto;
       display: grid;
-      grid-template-columns: auto minmax(32px, 1fr);
+      grid-template-columns: 14px auto minmax(40px, 1fr);
+      grid-template-rows: 1fr 1fr;
       align-items: center;
-      gap: 5px;
-      padding: 3px 8px;
+      column-gap: 6px;
+      row-gap: 4px;
+      padding: 4px 9px;
     }
     body.ui-v44 #hud > .hud-power::before,
-    body.ui-v44 #hud > .hud-room::before {
+    body.ui-v44 #hud > .hud-side::before {
       content: '';
       position: absolute;
       z-index: 2;
@@ -1487,46 +1437,45 @@
       box-shadow: 0 0 5px var(--module-accent, var(--ui-signal));
       opacity: .8;
     }
-    body.ui-v44 .hud-power-head {
-      display: grid;
-      grid-template-columns: 13px auto;
-      grid-template-rows: 1fr 1fr;
-      align-items: center;
-      column-gap: 4px;
-      row-gap: 1px;
-      min-width: 0;
-    }
     body.ui-v44 .hud-sigil-power { grid-column: 1; grid-row: 1 / span 2; color: var(--module-accent); }
-    body.ui-v44 .hud-power-head .hud-label { grid-column: 2; grid-row: 1; align-self: end; font-size: clamp(9px, 1.45vh, 11px); letter-spacing: .12em; }
-    body.ui-v44 #powerValue { grid-column: 2; grid-row: 2; align-self: start; font-size: clamp(12px, 2.25vh, 17px); letter-spacing: .07em; }
-    body.ui-v44 .hud-power-bars { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; width: auto; }
-    body.ui-v44 #powerMeter { max-width: 100%; }
-    body.ui-v44 #hud .heat-meter { width: 100%; height: clamp(4px, 1.05vh, 7px); border: 1px solid #445575; border-top-color: #080f21; border-bottom-color: #7286a2; border-radius: 0; background: #07101f; box-shadow: inset 0 1px 0 rgba(0, 0, 0, .6); }
-    body.ui-v44 #hud .heat-meter::after { opacity: .8; }
-    body.ui-v44 #hud .heat-meter.overheated { border-color: var(--danger); }
-    body.ui-v44 #hud .weapon-legacy { color: var(--ui-signal); font-size: clamp(9px, 1.55vh, 12px); }
-    body.ui-v44 #hud > .hud-room {
+    body.ui-v44 .hud-pwr-head { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+    body.ui-v44 .hud-heat-head { grid-column: 2; grid-row: 2; display: flex; align-items: center; min-width: 0; }
+    body.ui-v44 .hud-meter-head .hud-label { font-size: clamp(9px, 1.45vh, 11px); letter-spacing: .12em; }
+    body.ui-v44 .hud-heat-head .hud-label { color: #ffc45a; }
+    body.ui-v44 #hud[data-overheat="1"] .hud-heat-head .hud-label { color: #ff5a64; animation: hpFlash .34s steps(2, end) infinite; }
+    body.ui-v44 #powerValue { font-size: clamp(12px, 2.25vh, 17px); letter-spacing: .07em; }
+    body.ui-v44 #powerMeter { grid-column: 3; grid-row: 1; justify-self: start; max-width: 100%; }
+    body.ui-v44 #heatMeter { grid-column: 3; grid-row: 2; justify-self: start; max-width: 100%; }
+    body.ui-v44 #heatMeter.warn { filter: drop-shadow(0 0 3px rgba(255, 180, 90, .55)); }
+    body.ui-v44 #heatMeter.overheated { filter: drop-shadow(0 0 4px rgba(255, 90, 100, .8)); }
+    body.ui-v44 #hud .weapon-legacy { grid-column: 3; grid-row: 1 / span 2; align-self: center; color: var(--ui-signal); font-size: clamp(9px, 1.55vh, 12px); }
+    body.ui-v44 #hud > .hud-side {
       --module-accent: #ffd36c;
       flex: 0 1 auto;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: flex-end;
-      gap: 3px;
-      padding: 3px 7px;
-      text-align: right;
+      gap: 4px;
+      padding: 4px 7px;
     }
-    body.ui-v44 .hud-room-row {
-      display: grid;
-      grid-template-columns: 13px minmax(0, 1fr) auto;
+    body.ui-v44 .hud-mini {
+      display: flex;
       align-items: center;
-      gap: clamp(3px, .55vw, 7px);
-      min-width: 0;
+      justify-content: flex-end;
+      gap: 5px;
+      min-width: 78px;
+      padding: 2px 8px;
+      border: 1px solid rgba(169, 192, 255, .22);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 42%),
+        linear-gradient(180deg, rgba(10, 20, 44, .85), rgba(4, 10, 26, .6));
+      clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
       line-height: 1;
     }
-    body.ui-v44 .hud-sigil-room { grid-column: 1; grid-row: 1; color: #ffd36c; }
-    body.ui-v44 #sector { grid-column: 2; min-width: 0; overflow: hidden; color: #fff6dc; font-size: clamp(9px, 1.7vh, 13px); letter-spacing: .055em; text-overflow: ellipsis; }
-    body.ui-v44 #credits { position: relative; grid-column: 3; font-size: clamp(11px, 2.1vh, 17px); letter-spacing: .04em; }
+    body.ui-v44 .hud-coins-box { border-color: rgba(255, 211, 108, .38); }
+    body.ui-v44 .hud-threats-box { border-color: rgba(143, 247, 232, .3); }
+    body.ui-v44 #credits { position: relative; font-size: clamp(11px, 2.1vh, 17px); letter-spacing: .04em; }
     body.ui-v44 #credits::before {
       width: .7em;
       height: .7em;
@@ -1553,7 +1502,7 @@
     @keyframes vitalBeat { 50% { transform: scale(1.16); filter: brightness(1.45); } }
     body.ui-v44 #hud.enter > .hud-hp { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) both; }
     body.ui-v44 #hud.enter > .hud-power { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) .05s both; }
-    body.ui-v44 #hud.enter > .hud-room { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) .1s both; }
+    body.ui-v44 #hud.enter > .hud-side { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) .1s both; }
     @keyframes hudModuleIn { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
 
     /* D-pad: a single machined cross with four independent inset caps and pixel-cut directional runes. */
@@ -1798,15 +1747,13 @@
     @media (max-width: 720px), (max-height: 480px) {
       body.ui-v44 #hud { height: clamp(40px, 9.8vh, 54px); gap: 2px; padding: 3px; }
       body.ui-v44 #hud > .hud-hp { grid-template-columns: 12px minmax(0, 1fr); column-gap: 3px; padding: 2px 4px; }
-      body.ui-v44 #hud > .hud-power { grid-template-columns: auto minmax(28px, 1fr); gap: 4px; padding: 2px 6px; }
-      body.ui-v44 #hud > .hud-room { gap: 2px; padding: 2px 5px; }
+      body.ui-v44 #hud > .hud-power { grid-template-columns: 12px auto minmax(28px, 1fr); column-gap: 4px; row-gap: 3px; padding: 2px 6px; }
+      body.ui-v44 #hud > .hud-side { gap: 3px; padding: 2px 5px; }
+      body.ui-v44 .hud-mini { min-width: 60px; padding: 1px 5px; }
       body.ui-v44 .hud-sigil { width: 12px; height: 12px; }
-      body.ui-v44 .hud-power-head { grid-template-columns: 11px auto; column-gap: 3px; }
-      body.ui-v44 .hud-room-row { grid-template-columns: 11px minmax(0, 1fr) auto; gap: 3px; }
-      body.ui-v44 #sector { font-size: clamp(8px, 2.1vh, 11px); }
       body.ui-v44 #credits { font-size: clamp(10px, 2.4vh, 14px); }
       body.ui-v44 #objective { font-size: clamp(7px, 1.65vh, 9px); letter-spacing: .045em; }
-      body.ui-v44 .hud-power-head .hud-label, body.ui-v44 #hpLabel { font-size: clamp(8px, 2vh, 10px); }
+      body.ui-v44 .hud-meter-head .hud-label, body.ui-v44 #hpLabel { font-size: clamp(8px, 2vh, 10px); }
       body.ui-v44 #powerValue { font-size: clamp(11px, 2.8vh, 15px); }
       body.ui-v44 .dpad-arrow b { font-size: max(8px, calc(var(--pad-size) * .064)); }
     }
@@ -1842,37 +1789,33 @@
         </svg>
       </span>
       <span id="hpLabel" class="hud-label">HP</span>
-      <canvas id="hpCanvas" class="hud-canvas" width="47" height="9" aria-hidden="true"></canvas>
+      <canvas id="hpCanvas" class="hud-canvas" width="87" height="9" aria-hidden="true"></canvas>
       <span id="health" class="visually-hidden" role="img" aria-label="Health"></span>
     </div>
     <div class="hud-power">
-      <div class="hud-power-head">
-        <span class="hud-sigil hud-sigil-power ui44-only" aria-hidden="true">
-          <svg viewBox="0 0 16 16" shape-rendering="crispEdges" focusable="false">
-            <path d="M9 1H5L2 8h4l-1 7 9-10H9z" fill="currentColor"/>
-          </svg>
-        </span>
+      <span class="hud-sigil hud-sigil-power ui44-only" aria-hidden="true">
+        <svg viewBox="0 0 16 16" shape-rendering="crispEdges" focusable="false">
+          <path d="M9 1H5L2 8h4l-1 7 9-10H9z" fill="currentColor"/>
+        </svg>
+      </span>
+      <div class="hud-meter-head hud-pwr-head">
         <span id="weaponLabel" class="hud-label">PWR</span>
         <b id="powerValue" class="hud-value">01</b>
       </div>
-      <div class="hud-power-bars">
-        <canvas id="powerMeter" class="hud-canvas" width="96" height="9" role="meter" aria-label="Red Laser power" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1"></canvas>
-        <div id="heatMeter" class="heat-meter" role="progressbar" aria-label="Laser heat" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" hidden><i id="heatFill"></i><i id="chargeFill" class="charge-fill"></i><b id="heatText" class="heat-text">HEAT</b></div>
-        <span id="weaponName" class="weapon-legacy" aria-live="polite" hidden>BLASTER 01</span>
+      <canvas id="powerMeter" class="hud-canvas" width="96" height="9" role="meter" aria-label="Red Laser power" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1"></canvas>
+      <div class="hud-meter-head hud-heat-head">
+        <span id="heatText" class="hud-label">HEAT</span>
       </div>
+      <canvas id="heatMeter" class="hud-canvas" width="96" height="9" role="progressbar" aria-label="Laser heat" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" hidden></canvas>
+      <span id="weaponName" class="weapon-legacy" aria-live="polite" hidden>BLASTER 01</span>
     </div>
-    <div class="hud-room">
-      <div class="hud-room-row">
-        <span class="hud-sigil hud-sigil-room ui44-only" aria-hidden="true">
-          <svg viewBox="0 0 16 16" shape-rendering="crispEdges" focusable="false">
-            <path d="M2 2h12v12H2z" fill="currentColor"/>
-            <path d="M4 4h8v2H4zM4 8h2v4H4zM10 8h2v4h-2z" fill="#0b1020"/>
-            <path d="M7 8h2v4H7z" fill="#fff1b8"/>
-          </svg>
-        </span>
-        <span id="sector" class="hud-value"></span><span id="credits" class="hud-value hud-coins" aria-label="Coins">0</span>
+    <div class="hud-side">
+      <div class="hud-mini hud-coins-box">
+        <span id="credits" class="hud-value hud-coins" aria-label="Coins">0</span>
       </div>
-      <span id="objective" class="hud-label"></span>
+      <div class="hud-mini hud-threats-box">
+        <span id="objective" class="hud-label"></span>
+      </div>
     </div>
   </header>
   <button id="pauseButton" class="hud-button" type="button" aria-label="Pause game" hidden>II</button>
@@ -2108,7 +2051,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 63;
+      const BUILD = 64;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -2270,12 +2213,24 @@
           armor: '#e6f6f4', armorShade: '#b3d1d0', suit: '#1e2f66', suitShade: '#13204a',
           gold: '#cfd8e3', goldShade: '#8a98ab', glow: '#b698de', boot: '#e6f6f4', bootShade: '#9fb6b8',
           cape: '#1b2a5a', capeLight: '#2c4284', capeShade: '#10193a', lining: '#cfd8e3', gun: '#4a5570', capeLen: 18
+        },
+        // Build 64 AUREL: the sharpened default. Same blonde + royal-cobalt cape identity as classic,
+        // but with extra highlight tiers (suitLight/goldLight/gunLight), a brighter teal tech-glow and a
+        // subtler cheek so the sculpted pauldrons, visor sensor and chest core read at integer zoom.
+        aurel: {
+          outline: '#0a0712', hair: '#ffd95e', hairShade: '#c78f28', hairLight: '#fff7c8',
+          skin: '#f4cba4', skinShade: '#cf9668', eye: '#16224e', cheek: '#e8a07e',
+          armor: '#fbfcff', armorShade: '#b9c2dc', suit: '#3a6cf0', suitShade: '#213f9e', suitLight: '#6f97ff',
+          gold: '#ffcf5e', goldShade: '#b07d24', goldLight: '#fff0b0', glow: '#86ffe8', boot: '#f2f4fc', bootShade: '#9aa3c0',
+          cape: '#2f59dc', capeLight: '#5a86ff', capeShade: '#182c7e', lining: '#ffcf5e', gun: '#525f7e', gunLight: '#7c8aa8', capeLen: 15
         }
       };
-      // Ice Scout is the hero (approved Build 36); ?hero=classic keeps the Royal Cobalt baseline reachable.
+      // Build 64: the sharpened Aurel is the default hero. ?hero=classic keeps the original Royal Cobalt
+      // baseline reachable (mirrors ?mobs=classic); ?hero=ice / ?hero=d keep the earlier explorations.
       const heroParam = new URLSearchParams(location.search).get('hero');
-      const RANGER = HERO_PALETTES[heroParam === 'ice' || heroParam === 'd' ? 'ice' : 'classic'];
-      const HERO_MODEL = heroParam === 'd' ? 'd' : 'classic';
+      const HERO_MODEL = heroParam === 'classic' ? 'classic' : heroParam === 'ice' ? 'ice' : heroParam === 'd' ? 'd' : 'aurel';
+      const RANGER = HERO_PALETTES[HERO_MODEL === 'ice' || HERO_MODEL === 'd' ? 'ice' : 'classic'];
+      const AUREL = HERO_PALETTES.aurel;
       const ROOMS = ['WEST HANGAR', 'SERVICE CONCOURSE', 'REACTOR WING'];
       let ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
       let stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
@@ -2399,7 +2354,7 @@
       };
       // Reel items that are not guns. The held gun pays out as +1 PWR too.
       const SLOT_ITEMS = {
-        hp: { name: '+1 HP', short: '+1 HP', line: 'Repairs one health cell.', color: '#5fe38a', light: '#c8ffd8', dark: '#2f8a52', bonus: true },
+        hp: { name: '+2 HP', short: '+2 HP', line: 'Repairs two health cells.', color: '#5fe38a', light: '#c8ffd8', dark: '#2f8a52', bonus: true },
         pwr: { name: '+1 PWR', short: '+1 PWR', line: 'One more power for any gun.', color: '#ef746f', light: '#ffd2bd', dark: '#9b2f45', bonus: true },
         none: { name: '', short: '', line: '', color: '#3d4f64', light: '#52617d', dark: '#1b2d43', blank: true }
       };
@@ -2690,13 +2645,13 @@
         hud: document.getElementById('hud'),
         health: document.getElementById('health'),
         objective: document.getElementById('objective'),
-        sector: document.getElementById('sector'),
+        side: document.querySelector('.hud-side'),
         credits: document.getElementById('credits'),
         weaponLabel: document.getElementById('weaponLabel'),
         weapon: document.getElementById('weaponName'),
         powerMeter: document.getElementById('powerMeter'),
         heatMeter: document.getElementById('heatMeter'),
-        heatFill: document.getElementById('heatFill'),
+        heatHead: document.querySelector('.hud-heat-head'),
         heatText: document.getElementById('heatText'),
         fireStick: document.querySelector('.fire-stick'),
         dpad: document.querySelector('.dpad-cross'),
@@ -2771,7 +2726,6 @@
       let padAim = null;
       let snapSweep = 0;
       let heatKick = 0;
-      let heatShown = -1;
       let snapGesture = null;
       let mouseFire = false;
       let previousJump = false;
@@ -2848,7 +2802,7 @@
           player: {
             x: spawnX, y: FLOOR - 26, w: 16, h: 26, vx: 0, vy: 0,
             face: 1, grounded: true, coyote: .1, jumpBuffer: 0,
-            fireCd: 0, muzzle: 0, invuln: 0, launchTime: 0, hp: 5, maxHp: 5,
+            fireCd: 0, muzzle: 0, invuln: 0, launchTime: 0, hp: 10, maxHp: 10,
             animPhase: 0, animMove: 0, landing: 0, turn: 0, aim: 0, recoil: 0, aimX: 1, aimY: 0, dropTime: 0,
             weapon: floor ? 'red' : stitch ? 'pulse' : 'blaster', power: 1, skillCd: 0, dash: null, downHeld: false,
             heat: 0, overheatTime: 0, overheated: false, charge: 0, heatAim: null, arcOn: false, arc: null, stun: 0,
@@ -3223,6 +3177,18 @@
           land() {
             tone(at, sfxBus, 'sine', 120, 50, .09, .06);
             noise(at, sfxBus, .05, .025, 'lowpass', 700);
+            noise(at + .02, sfxBus, .09, .014, 'highpass', 2600, 5200); // cape/fabric rustle on touchdown
+          },
+          // Heal: a warm rising two-note chime with a soft shimmer — a bright mending, not a pickup blip.
+          heal() {
+            chime([660, 990], .06, 'triangle', .22, .035);
+            tone(at + .12, sfxBus, 'sine', 1320, 1320, .3, .022);
+            noise(at, sfxBus, .18, .018, 'highpass', 4000, 8000);
+          },
+          // Turn skid: a short shoe scrape on metal when planting to reverse at speed.
+          skid() {
+            noise(at, sfxBus, .07, .022, 'bandpass', 2200, 1200, 1.6);
+            tone(at, sfxBus, 'sine', 180, 120, .05, .014);
           },
           thruster() {
             noise(at, sfxBus, .3, .07, 'bandpass', 500, 1700, 1.5);
@@ -4058,28 +4024,17 @@
         if (next !== 'playing') clearControls();
       }
 
+      // Heat is now a canvas meter (drawHeatConduit); this just decays the per-shot recoil kick
+      // that the renderer reads for its flash/shimmer. The fill itself tweens in drawHudMeters.
       function updateHeatMeter(dt) {
-        if (!game.floor) return;
         heatKick = Math.max(0, heatKick - dt * 6);
-        const ratio = clamp(game.player.heat / HEAT_MAX, 0, 1);
-        const charge = game.player.weapon === 'heat' ? game.player.charge : 0;
-        if (charge !== (ui.heatMeter.chargeShown || 0)) {
-          ui.heatMeter.chargeShown = charge;
-          ui.heatMeter.classList.toggle('charging', charge > 0);
-          ui.heatMeter.style.setProperty('--charge', charge.toFixed(3));
-        }
-        if (Math.abs(ratio - heatShown) > .003 || heatKick > 0) {
-          heatShown = ratio;
-          ui.heatMeter.style.setProperty('--heat', ratio.toFixed(3));
-          ui.heatMeter.style.setProperty('--kick', heatKick.toFixed(2));
-        }
       }
 
       function syncHud() {
         const p = game.player;
         ui.hud.classList.toggle('legacy', !game.floor);
         ui.health.setAttribute('aria-label', `${p.hp} of ${p.maxHp} HP`);
-        ui.hud.classList.toggle('low-hp', p.hp === 1);
+        ui.hud.classList.toggle('low-hp', p.hp <= 2);
         ui.hud.dataset.weapon = p.weapon;
         if (ui.fireStick && WEAPONS[p.weapon]) {
           ui.fireStick.style.setProperty('--fire', WEAPONS[p.weapon].color);
@@ -4096,11 +4051,12 @@
           ui.powerMeter.setAttribute('aria-valuetext', `${WEAPONS[p.weapon]?.name || 'Gun'} power ${p.power} of ${POWER_MAX}`);
           ui.powerValue.hidden = false;
           ui.powerValue.textContent = String(p.power).padStart(2, '0');
-          ui.heatMeter.style.setProperty('--heat', (p.heat / HEAT_MAX).toFixed(3));
+          ui.heatHead.hidden = false;
           ui.heatMeter.setAttribute('aria-valuenow', String(Math.round(p.heat)));
           ui.heatMeter.classList.toggle('overheated', p.overheated);
           ui.heatMeter.classList.toggle('warn', !p.overheated && p.heat >= HEAT_WARN);
           ui.heatText.textContent = p.overheated ? 'OVERHEAT' : 'HEAT';
+          ui.hud.dataset.overheat = p.overheated ? '1' : '0';
           ui.fireStick.classList.toggle('overheated', p.overheated);
           ui.weaponLabel.textContent = p.overheated ? 'COOL' : 'PWR';
           ui.snapGraphic.hidden = p.skillCd > 0;
@@ -4111,7 +4067,6 @@
           ui.pauseSnapGuide.textContent = 'Tap DASH to dash ahead, drag to aim, 1.3s recharge; K, Shift, 3, LB or RB';
           ui.swap.classList.toggle('ready', p.skillCd === 0);
           ui.swap.setAttribute('aria-label', p.skillCd > 0 ? `Dash ready in ${Math.ceil(p.skillCd)} seconds` : 'Tap to dash ahead, drag to aim the dash');
-          ui.sector.textContent = `ROOM ${game.floor.active + 1}/${FLOOR_ROOMS}`;
           ui.credits.hidden = false;
           ui.credits.textContent = String(run.credits);
           ui.objective.textContent = room.cleared ? (game.floor.active === FLOOR_ROOMS - 1 ? 'EXIT >>' : room.gate.open ? 'GO >>' : 'NEXT ROOM >>') : `THREATS ${remaining}`;
@@ -4121,6 +4076,7 @@
         ui.powerMeter.hidden = true;
         ui.powerValue.hidden = true;
         ui.heatMeter.hidden = true;
+        ui.heatHead.hidden = true;
         ui.credits.hidden = true;
         ui.fireStick.classList.remove('overheated');
         ui.weapon.hidden = false;
@@ -4141,7 +4097,6 @@
           ui.objective.textContent = game.circuit.exitGate.open ? 'REACH TEST EXIT  >'
             : game.circuit.timer > 0 ? 'BLASTER 1: SNAP CABLE  >'
               : game.circuit.door.open ? 'SNAP TO UPPER BEACON  >' : 'PULSE BOTH SOCKETS  >';
-          ui.sector.textContent = `CIRCUIT BAY  ${game.circuit.nodes.filter(node => node.charged).length} OF 2 SOCKETS`;
           return;
         }
         if (game.gate.open) ui.objective.textContent = 'REACH THE SHUTTLE  >';
@@ -4149,7 +4104,6 @@
         else if (game.gate.seen) ui.objective.textContent = '<  FIND PULSE MODULE';
         else ui.objective.textContent = 'INSPECT SEALED RELAY  >';
         const room = clamp(Math.floor((p.x + p.w / 2) / ROOM_W), 0, 2);
-        ui.sector.textContent = `SECTOR 0${room + 1}  ${ROOMS[room]}`;
       }
 
       // Floor saves: the run is written at every floor start and cleared on death or completion.
@@ -4219,6 +4173,11 @@
         if (bootBlocking()) return;
         if (variant === 'floor') newRun();
         if (variant === 'floor') applyDeckTheme();
+        // Build 64: HP rescaled to a 10-cell bar (damage/heals doubled). Migrate pre-64 saves proportionally.
+        if (resumeData && resumeData.maxHp !== 10) {
+          resumeData.hp = Math.round((resumeData.hp / (resumeData.maxHp || 5)) * 10);
+          resumeData.maxHp = 10;
+        }
         game = makeGame(variant, resumeData ? { hp: resumeData.hp, maxHp: resumeData.maxHp, power: resumeData.power, weapon: resumeData.weapon } : null);
         resumeData = null;
         if (variant === 'floor') saveRun();
@@ -4965,7 +4924,7 @@
         return reels;
       }
       // tier: 'gold' (room 5: re-spins for coins, the only one with jackpots), 'silver' (room 3: one spin,
-      // one gun, sometimes two), 'bronze' (a rare drop: one spin of +1 HP, +1 PWR and one gun).
+      // one gun, sometimes two), 'bronze' (a rare drop: one spin of +2 HP, +1 PWR and one gun).
       function tierReels(tier, golden) {
         if (tier === 'gold') return rollReels(golden);
         const p = game.player;
@@ -5075,9 +5034,9 @@
             f.orbs.splice(i, 1);
             equipWeapon(o.gun, o.jackpot);
             if (o.jackpot && o.bonus) {
-              if (o.bonus !== 'pwr') p.hp = Math.min(p.maxHp, p.hp + 1);
+              if (o.bonus !== 'pwr') p.hp = Math.min(p.maxHp, p.hp + 2);
               if (o.bonus !== 'hp') p.power = Math.min(POWER_MAX, p.power + 1);
-              popHead(o.bonus === 'both' ? '+1 HP  +1 PWR' : o.bonus === 'hp' ? '+1 HP' : '+1 PWR', '#ffd36c');
+              popHead(o.bonus === 'both' ? '+2 HP  +1 PWR' : o.bonus === 'hp' ? '+2 HP' : '+1 PWR', '#ffd36c');
               syncHud();
             }
           }
@@ -5087,9 +5046,10 @@
         const p = game.player;
         const item = slotItem(key);
         if (key === 'hp') {
-          const n = jackpot ? 3 : 1;
+          const n = jackpot ? 6 : 2;
           p.hp = Math.min(p.maxHp, p.hp + n);
           popHead(`+${n} HP`, '#7dff9a');
+          Sound.sfx('heal');
         } else if (key === 'pwr' || key === p.weapon) {
           // +PWR card, or the gun already in hand: power instead of a duplicate.
           const n = key === 'pwr' ? 1 : jackpot ? 2 : 1;
@@ -5115,7 +5075,7 @@
         ui.slotTitle.textContent = s.jackpot ? 'JACKPOT' : '';
         ui.slotTitle.hidden = !s.jackpot;
         ui.slotPanel.classList.toggle('silver', s.tier === 'silver');
-        const bonusText = s.bonus === 'both' ? '+1 HP and +1 PWR' : s.bonus === 'hp' ? '+1 HP' : '+1 PWR';
+        const bonusText = s.bonus === 'both' ? '+2 HP and +1 PWR' : s.bonus === 'hp' ? '+2 HP' : '+1 PWR';
         const jackpotText = key => key === p.weapon ? `${WEAPONS[key].name} held: +2 PWR, ${bonusText}` : `${WEAPONS[key].name} with ${bonusText}`;
         ui.slotSub.textContent = s.jackpot ? jackpotText(guns[0]) : s.tier !== 'gold' ? 'One spin. Take one, or discard.' : 'Take one or discard. Press DOWN to roll again.';
         ui.slotCards.style.setProperty('--n', String(guns.length));
@@ -6413,9 +6373,9 @@
 
       // ---------- HUD meters: pixel-art canvases drawn every frame at a whole-number scale.
       // Power is an energy conduit (current flows through the lit segments, a spark rides the tip,
-      // new segments ignite, lost ones crack); HP is five cells (hits shatter and drain, heals refill,
+      // new segments ignite, lost ones crack); HP is ten cells (hits shatter and drain, heals refill,
       // a heartbeat at 1 HP).
-      const hudMeters = { shownPower: -1, shownHp: -1, fx: [], t: 0, px: 2, powerW: 120 };
+      const hudMeters = { shownPower: -1, shownHp: -1, heatFill: 0, chargeFill: 0, fx: [], t: 0, px: 2, powerW: 96, meterH: 9 };
       const POWER_SKINS = {
         heat: [
           { lo: '#8a4a18', mid: '#e8892c', hi: '#ffc45a', core: '#fff0c8' },
@@ -6469,6 +6429,9 @@
       function layoutHud() {
         if (!ui.hud || !ui.powerMeter) return;
         hudMeters.px = cssH >= 620 ? 3 : 2;
+        // Taller meters on big screens; a slimmer 7px row on short/landscape phones so the two
+        // stacked PWR/HEAT rows still fit the compact plate without clipping.
+        hudMeters.meterH = cssH >= 620 ? 11 : cssH <= 480 ? 7 : 9;
         hudMeters.layoutDirty = true;
       }
       function sizeMeter(canvas, w, h) {
@@ -6484,21 +6447,24 @@
         const p = game.player;
         const M = hudMeters;
         M.t += dt;
+        const H = M.meterH;
         if (M.layoutDirty || !M.sized) {
-          // The conduit takes what is left after the measured HP, PWR and room blocks (plus the strip's
-          // gaps and padding), capped so it never stretches and the strip never overflows its plate.
+          // PWR and HEAT share one width (M.powerW) and one frame so they line up exactly. The pair
+          // takes what is left after the measured HP block, the PWR head and the Coins/Threats side
+          // panel (plus the strip's gaps and padding), capped so the strip never overflows its plate.
           const cells = Math.min(10, p.maxHp);
-          sizeMeter(ui.hpCanvas, cells * 8 + 7, 9);
+          sizeMeter(ui.hpCanvas, cells * 8 + 7, H);
           const maxW = parseFloat(getComputedStyle(ui.hud).maxWidth) || Math.min(cssW * .8, 640);
           const hpW = ui.hpCanvas.parentElement?.offsetWidth || (cells * 8 + 7) * M.px + 30;
-          const headW = ui.powerValue.parentElement?.offsetWidth || 40;
-          const roomW = Math.max(ui.sector.parentElement?.offsetWidth || 0, 104);
+          const headW = ui.powerValue.parentElement?.offsetWidth || 44;
+          const sideW = ui.side?.offsetWidth || 96;
           const gridGap = clamp(cssW * .024, 12, 26);
           const pad = clamp(cssW * .015, 10, 18);
           const inner = clamp(cssW * .01, 6, 12);
-          const avail = maxW - hpW - headW - roomW - inner - gridGap * 2 - pad * 2 - 10;
-          M.powerW = clamp(Math.floor(avail / M.px), 48, 96);
-          sizeMeter(ui.powerMeter, M.powerW, 9);
+          const avail = maxW - hpW - headW - sideW - inner - gridGap * 2 - pad * 2 - 14;
+          M.powerW = clamp(Math.floor(avail / M.px), 48, 110);
+          sizeMeter(ui.powerMeter, M.powerW, H);
+          sizeMeter(ui.heatMeter, M.powerW, H);
           M.layoutDirty = false;
           M.sized = (ui.hpCanvas.parentElement?.offsetWidth || 0) > 0 || !ui.hpCanvas.parentElement;
         }
@@ -6514,17 +6480,80 @@
         M.shownHp = p.hp;
         for (const f of M.fx) f.t += dt;
         M.fx = M.fx.filter(f => f.t < .6);
-        if (game.floor) drawPowerConduit(ui.powerMeter.getContext('2d'), M.powerW, 9, p.power, M.t, M.fx);
+        // HEAT fill tweens toward the live ratio: it spikes up fast on a shot and cools down smoothly,
+        // so the bar reads as a living gauge rather than a stepped DOM clip. Charge (heat weapon) eases too.
+        const heatTarget = clamp(p.heat / HEAT_MAX, 0, 1);
+        M.heatFill += (heatTarget - M.heatFill) * Math.min(1, dt * (heatTarget > M.heatFill ? 14 : 6));
+        if (Math.abs(heatTarget - M.heatFill) < .002) M.heatFill = heatTarget;
+        const chargeTarget = p.weapon === 'heat' ? clamp(p.charge, 0, 1) : 0;
+        M.chargeFill += (chargeTarget - M.chargeFill) * Math.min(1, dt * 18);
+        if (Math.abs(chargeTarget - M.chargeFill) < .002) M.chargeFill = chargeTarget;
+        if (game.floor) {
+          drawPowerConduit(ui.powerMeter.getContext('2d'), M.powerW, H, p.power, M.t, M.fx);
+          drawHeatConduit(ui.heatMeter.getContext('2d'), M.powerW, H, M.heatFill, M.chargeFill, M.t, heatKick, p.overheated);
+        }
         const cells = Math.min(10, p.maxHp);
-        drawHpBar(ui.hpCanvas.getContext('2d'), cells * 8 + 7, 9, clamp(p.hp, 0, cells), cells, M.t, M.fx.filter(f => f.i < cells));
+        drawHpBar(ui.hpCanvas.getContext('2d'), cells * 8 + 7, H, clamp(p.hp, 0, cells), cells, M.t, M.fx.filter(f => f.i < cells));
       }
-      // Shared slim frame for both bars: slanted ends, dark outline, lit top rim, dark bottom rim.
+      // Shared slim frame for all three bars: slanted ends, dark outline, lit top rim, dark bottom rim.
       function drawBarFrame(c, W, H) {
         for (let y = 0; y < H; y++) {
           const inset = Math.floor((H - 1 - y) / 3);
           c.fillStyle = y === 0 || y === H - 1 ? '#0b0814' : y === 1 ? '#7f9ccf' : y === H - 2 ? '#1a2240' : '#070d1c';
           c.fillRect(inset, y, W - inset - Math.floor(y / 3), 1);
         }
+      }
+      // HEAT: a continuous conduit in the SAME frame and width as PWR, so the two bars line up exactly.
+      // The fill tweens in drawHudMeters; here we render ember ticks, a bright leading edge, a travelling
+      // heat shimmer, a warn pulse, overheat alarm stripes, the heat-weapon charge overlay and the
+      // per-shot recoil flash (heatKick). Replaces the old DOM clip-path bar.
+      function drawHeatConduit(c, W, H, fill, charge, t, kick, overheated) {
+        const px = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+        c.clearRect(0, 0, W, H);
+        drawBarFrame(c, W, H);
+        const top = 2, ch = H - 4, x0 = 4, inner = W - 8;
+        const fw = Math.round(inner * clamp(fill, 0, 1));
+        const warn = fill >= HEAT_WARN / HEAT_MAX;
+        // Empty track with faint ember ticks.
+        px(x0, top, inner, 1, '#16243a');
+        px(x0, top + 1, inner, ch - 1, '#0d1626');
+        for (let x = x0 + 3; x < x0 + inner; x += 4) px(x, top + 1, 1, ch - 2, '#101c30');
+        if (fw > 0) {
+          // Colour ramp amber -> orange -> red as the gauge fills; overheat flips to alarm red.
+          const lo = overheated ? '#8f2442' : fill > .75 ? '#a83226' : '#8a4a18';
+          const mid = overheated ? '#ff5d66' : fill > .75 ? '#ff7a3c' : '#e8892c';
+          const hi = fill > .75 ? '#ffd08a' : '#ffc45a';
+          for (let x = 0; x < fw; x++) {
+            const sx = x0 + x;
+            const shimmer = Math.max(0, Math.sin(t * 10 - x * .55)) * (warn ? .9 : .5);
+            const stripe = overheated && ((x + Math.floor(t * 14)) % 6 < 3);
+            px(sx, top, 1, 1, stripe ? '#ffffff' : hi);
+            px(sx, top + 1, 1, ch - 2, stripe ? '#8f2442' : shimmer > .6 ? hi : mid);
+            px(sx, top + ch - 1, 1, 1, lo);
+          }
+          for (let x = x0 + 3; x < x0 + fw; x += 4) px(x, top + 1, 1, ch - 2, 'rgba(10,16,32,.5)');
+          px(x0 + fw - 1, top, 1, ch, '#fff6d8');
+          if (fw > 1) px(x0 + fw - 2, top + 1, 1, ch - 2, hi);
+        }
+        // Warn: the frame rims blink amber. Overheat: the whole well flashes red.
+        if (warn && !overheated && Math.sin(t * 8) > 0) {
+          c.globalAlpha = .5; px(1, 1, W - 2, 1, '#ffc45a'); px(1, H - 2, W - 2, 1, '#ffc45a'); c.globalAlpha = 1;
+        }
+        if (overheated && Math.sin(t * 16) > 0) {
+          c.globalAlpha = .35; px(x0, top, inner, ch, '#ff5a64'); c.globalAlpha = 1;
+        }
+        // Charge overlay (heat weapon): a gold fill from the left, white and flashing when fully charged.
+        if (charge > 0) {
+          const cw = Math.round(inner * charge);
+          c.globalAlpha = .92;
+          px(x0, top + 1, cw, ch - 2, charge >= 1 ? '#fff6d8' : '#ffe08a');
+          px(x0, top, cw, 1, '#ffffff');
+          if (cw > 0) px(x0 + cw - 1, top, 1, ch, '#ffffff');
+          c.globalAlpha = 1;
+          if (charge >= 1 && Math.sin(t * 24) > 0) { c.globalAlpha = .5; px(x0, top, inner, ch, '#ffffff'); c.globalAlpha = 1; }
+        }
+        // Per-shot recoil flash.
+        if (kick > 0) { c.globalAlpha = kick * .5; px(x0, top, inner, ch, '#fff0c8'); c.globalAlpha = 1; }
       }
       function drawPowerConduit(c, W, H, power, t, fx) {
         const px = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
@@ -6616,7 +6645,9 @@
           }
         }
       }
-      // HP: the same slim slanted frame as the conduit, five green segments, no gaps wider than 1px.
+      // HP: the same slim slanted frame as the conduit, ten green segments, no gaps wider than 1px.
+      // A slow glint sweeps the lit cells so the bar feels alive even at rest; damage/heal spawn
+      // shatter/heal FX and a low-HP heartbeat pulses the remaining cells.
       function drawHpBar(c, W, H, hp, maxHp, t, fx) {
         const px = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
         c.clearRect(0, 0, W, H);
@@ -6626,7 +6657,8 @@
         const segW = Math.max(3, Math.floor((W - 8 - (maxHp - 1)) / maxHp));
         const offset = 4 + Math.floor((W - 8 - (segW * maxHp + maxHp - 1)) / 2);
         const beatT = t % 1.1;
-        const beat = hp === 1 ? Math.max(0, 1 - Math.abs(beatT - .08) / .08) + Math.max(0, 1 - Math.abs(beatT - .3) / .08) * .7 : 0;
+        const beat = hp <= 2 ? Math.max(0, 1 - Math.abs(beatT - .08) / .08) + Math.max(0, 1 - Math.abs(beatT - .3) / .08) * .7 : 0;
+        const glintPos = (t * 5) % (maxHp + 8) - 4;
         for (let i = 0; i < maxHp; i++) {
           const sx = offset + i * (segW + 1);
           if (i < hp) {
@@ -6634,6 +6666,12 @@
             px(sx, top + 1, segW, ch - 2, '#5fe38a');
             px(sx, top + ch - 1, segW, 1, '#2f9a58');
             px(sx, top, 1, 1, '#ffffff');
+            const glint = 1 - Math.abs(i - glintPos) / 1.3;
+            if (glint > 0) {
+              c.globalAlpha = glint * .3;
+              px(sx, top, segW, ch, '#ffffff');
+              c.globalAlpha = 1;
+            }
             if (beat > 0) {
               c.globalAlpha = beat * .6;
               px(sx, top, segW, ch, '#ffffff');
@@ -6824,7 +6862,6 @@
           seed: run.seed
         };
         lift = { t: 0, dist: 0, done: false, deck: run.deck, floor: run.floor, fromDeck, fromFloor, summary, chimeAt: 0 };
-        ui.sector.textContent = 'LIFT';
         ui.objective.textContent = `${DECKS[run.deck].name} F${run.floor + 1}`;
         setMode('lift');
         Sound.sfx('lift');
@@ -7281,7 +7318,7 @@
       function hurt(direction) {
         const p = game.player;
         if (p.invuln > 0 || mode !== 'playing') return;
-        if (!dev.life) p.hp--;
+        if (!dev.life) p.hp -= 2;
         const hadPower = p.power;
         // UNLI life also shields PWR: a hit costs neither HP nor power while the toggle is on.
         if (game.floor && !dev.life) p.power = Math.max(1, p.power - 1);
@@ -7295,10 +7332,13 @@
         p.launchTime = 0;
         game.shake = 3;
         burst(p.x + p.w / 2, p.y + 12, PAL.danger, 12, 70);
+        // Hurt spark: a white impact ring plus a few hot flecks so a hit reads as a sharp sting.
+        game.particles.push({ type: 'ring', x: p.x + p.w / 2, y: p.y + 12, vx: 0, vy: 0, life: .22, maxLife: .22, color: '#ffd0c0', size: 13 });
+        for (let i = 0; i < 5; i++) game.particles.push({ type: 'twinkle', x: p.x + p.w / 2 + (Math.random() - .5) * 12, y: p.y + 12 + (Math.random() - .5) * 12, vx: (Math.random() - .5) * 70, vy: (Math.random() - .5) * 70, life: .3, maxLife: .3, color: i % 2 ? '#ffffff' : '#ff8f8f', size: 1 });
         syncHud();
         if (p.hp <= 0) endGame(false);
         else {
-          if (game.floor) popHead(dev.life ? 'UNLI LIFE' : hadPower > 1 ? '-1 HP  -1 PWR' : '-1 HP', dev.life ? '#7ff0e0' : '#ff5a64');
+          if (game.floor) popHead(dev.life ? 'UNLI LIFE' : hadPower > 1 ? '-2 HP  -1 PWR' : '-2 HP', dev.life ? '#7ff0e0' : '#ff5a64');
           Sound.sfx('hurt');
           Sound.sfx('grunt', (p.gruntN = ((p.gruntN || 0) + 1) % 2));
           game.hurtFlash = .3;
@@ -8651,7 +8691,7 @@
           }
         }
         p.fireCd = Math.max(0, p.fireCd - dt);
-        if (game.floor && p.hp === 1 && mode === 'playing') {
+        if (game.floor && p.hp <= 2 && mode === 'playing') {
           p.lowHpT = (p.lowHpT || 0) - dt;
           if (p.lowHpT <= 0) { p.lowHpT = 1.3; Sound.sfx('heartbeat'); }
         }
@@ -8696,7 +8736,14 @@
           trackAim(p, aimLock);
           if (p.launchTime === 0 && p.face !== previousFace) p.turn = 1;
         }
-        if (move && p.launchTime === 0 && p.face !== move && !aimLock) p.turn = 1;
+        if (move && p.launchTime === 0 && p.face !== move && !aimLock) {
+          p.turn = 1;
+          // Turn skid: planting to reverse at speed kicks a small dust scuff and a soft shoe scrape.
+          if (p.grounded && Math.abs(p.vx) > 70) {
+            burst(p.x + p.w / 2 - move * 4, p.y + p.h - 1, '#8293a1', 3, 26);
+            if (mode === 'playing') Sound.sfx('skid');
+          }
+        }
         if (move && p.launchTime === 0 && !aimLock) p.face = move;
         if (fire && !aimLock) {
           p.aimX = p.face;
@@ -8795,6 +8842,8 @@
           p.hairVY += 45;
           p.capeVY += 55;
           burst(p.x + p.w / 2, p.y + p.h, '#8293a1', 4, 22);
+          // Landing ring: a flat dust shockwave at the boots so a touchdown reads as weighted impact.
+          game.particles.push({ type: 'ring', x: p.x + p.w / 2, y: p.y + p.h, vx: 0, vy: 0, life: .2, maxLife: .2, color: '#9fb2c8', size: 11 });
         }
         const oldStep = Math.floor(p.animPhase / Math.PI);
         p.animPhase += dt * (3.8 + Math.abs(p.vx) * .13);
@@ -8867,9 +8916,13 @@
             if (drop.kind === 'hp' && p.hp >= p.maxHp) continue;
             game.floor.drops.splice(i, 1);
             if (drop.kind === 'hp') {
-              p.hp = Math.min(p.maxHp, p.hp + 1);
+              p.hp = Math.min(p.maxHp, p.hp + 2);
               burst(drop.x, drop.y, PAL.life, 13, 58);
-              popHead('+1 HP', '#7dff9a');
+              // Heal glint: a soft green ring plus rising sparkles so a repair reads as a bright mending.
+              game.particles.push({ type: 'ring', x: p.x + p.w / 2, y: p.y + 12, vx: 0, vy: 0, life: .3, maxLife: .3, color: '#9dffc0', size: 16 });
+              for (let i = 0; i < 6; i++) game.particles.push({ type: 'twinkle', x: p.x + p.w / 2 + (Math.random() - .5) * 14, y: p.y + 18 - Math.random() * 10, vx: (Math.random() - .5) * 16, vy: -28 - Math.random() * 22, life: .45, maxLife: .45, color: i % 2 ? '#e6fff0' : '#9dffc0', size: 1 });
+              if (mode === 'playing') Sound.sfx('heal');
+              popHead('+2 HP', '#7dff9a');
             } else if (drop.kind === 'mini') {
               spawnSlot('bronze', drop.x);
               popHead('BRONZE SLOTS', '#d9a066');
@@ -8985,10 +9038,11 @@
           for (const heal of game.heals) {
             if (!heal.taken && p.hp < p.maxHp && overlap(p, { x: heal.x - 6, y: heal.y - 7, w: 12, h: 14 })) {
               heal.taken = true;
-              p.hp++;
+              p.hp += 2;
               burst(heal.x, heal.y, PAL.warm, 12, 53);
-              showToast('SUIT PATCHED', 'Recovered one health cell.');
-              beep(560, .21, 'triangle', .04, 760);
+              game.particles.push({ type: 'ring', x: p.x + p.w / 2, y: p.y + 12, vx: 0, vy: 0, life: .3, maxLife: .3, color: '#9dffc0', size: 16 });
+              showToast('SUIT PATCHED', 'Recovered two health cells.');
+              Sound.sfx('heal');
               syncHud();
             }
           }
@@ -16311,6 +16365,212 @@
         return parts;
       }
 
+      // Build 64 AUREL: the sharpened default hero. Same 16x26 hitbox and blonde + cobalt-cape identity
+      // as the classic Ranger, but sculpted pauldrons, a teal visor sensor, a pulsing chest core, a gold
+      // belt, boot thruster vents and extra highlight tiers so she reads crisply at integer zoom.
+      function aurelParts(p, weaponColor) {
+        const parts = [];
+        const A = AUREL;
+        const R = (x, y, w, h, c, bare = false) => parts.push([0, Math.round(x), Math.round(y), w, h, c, bare]);
+        const L = (x0, y0, x1, y1, w, c) => parts.push([1, Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), w, c]);
+        const t = visualTime;
+        const run = p.grounded ? p.animMove : 0;
+        const phase = p.animPhase;
+        const stride = Math.sin(phase) * run;
+        const launch = p.launchTime > 0;
+        const air = !p.grounded;
+        const hurtT = Math.max(0, p.invuln - .85);
+        const breath = p.grounded && run < .2 && Math.sin(t * 2.4) > .3 ? 1 : 0;
+        const bob = p.grounded ? Math.round((1 - Math.abs(Math.cos(phase))) * run * 1.6) : 0;
+        const hipShift = Math.round(run * .6);
+        // Turn skid leans the torso back against the momentum; recoil and hurt kick it the other way.
+        const skid = p.turn > 0 && p.grounded && run > .3 ? p.turn : 0;
+        const ux = Math.round(run * 2.2 + (launch ? 2 : 0) - p.turn * 1.5 - skid * 1.2 - p.recoil - (hurtT > 0 ? 2 : 0));
+        const uy = Math.round(p.landing * 2) + bob - breath;
+        const aimOn = p.aim > .18 || p.muzzle > 0;
+        const aimLocalX = aimOn ? clamp(p.aimX * p.face, -1, 1) : 0;
+        const aimY = aimOn ? clamp(p.aimY, -1, 1) : 0;
+        const hx = ux + Math.round(run * 1.6) + (hurtT > 0 ? -1 : 0) + Math.round(aimLocalX * 1.25);
+        const hy = uy + (run > .5 ? 1 : 0) + Math.round(aimY * 1.6);
+        const core = .6 + Math.max(0, Math.sin(t * 3.2)) * .4; // chest-core pulse
+
+        // Cape: hangs from the back shoulder, shears with its spring, gold-trmed hem.
+        const cockpit = p.pose === 'cockpit';
+        const capeLen = cockpit ? -1 : A.capeLen;
+        const stream = Math.min(.6, Math.abs(p.capeX) / 14);
+        for (let i = 0; i <= capeLen; i++) {
+          const k = i / capeLen;
+          const cx = 4 + ux + p.capeX * k * k - k * 1.5;
+          const cy = 8 + uy + i * (1 - stream) + p.capeY * k * k;
+          const w = 2 + Math.round(k * 2);
+          R(cx - w + 1, cy, w, 2, i < 3 ? A.capeLight : i > capeLen - 2 ? A.capeShade : A.cape);
+          if (i > 2) R(cx - w + 1, cy, 1, 2, A.lining);
+          if (i === capeLen) R(cx - w + 1, cy + 1, w, 1, A.goldShade); // gold hem
+        }
+        if (!cockpit) R(4 + ux + p.capeX - 1.5 - 3, 9 + uy + capeLen * (1 - stream) + p.capeY, 4, 1, A.gold);
+
+        // Long hair flowing behind the shoulders, with a bright highlight strand.
+        for (const [bx, by, rx, ry, wt] of [[5, 1, -2, 5, 1], [5, 3, -2, 8, .85], [6, 5, -1, 9, .7]]) {
+          const tx = bx + rx + p.hairX * wt;
+          const ty = by + ry + p.hairY * wt;
+          L(bx + hx, by + hy, tx + hx, ty + hy, 2, A.hair);
+          L(bx + hx, by + hy + 1, tx + hx, ty + hy + 1, 1, A.hairShade);
+        }
+        R(4 + hx + p.hairX * .4, 5 + hy + p.hairY * .4, 1, 1, A.hairLight);
+        R(5 + hx + p.hairX * .6, 7 + hy + p.hairY * .6, 1, 1, A.hairLight);
+
+        // Back arm.
+        if (cockpit) {
+          L(4 + ux, 10 + uy, 6 + ux, 15 + uy, 2, A.suitShade);
+        } else if (air && !launch) {
+          L(4 + ux, 10 + uy, 2 + ux, 6 + uy, 2, A.suitShade);
+          R(1 + ux, 5 + uy, 2, 2, A.armorShade);
+        } else {
+          const swing = Math.round(-stride * 2.6);
+          L(4 + ux, 10 + uy, 3 + ux + swing, 15 + uy, 2, A.suitShade);
+          R(2 + ux + swing, 16 + uy, 2, 2, A.armorShade);
+        }
+
+        // Legs: stride from the run phase, tuck on the way up, reach on the way down.
+        const hipY = 16 + Math.min(uy, 1);
+        let back = [5, 25];
+        let front = [10, 25];
+        if (launch) {
+          back = [2, 23];
+          front = [7, 24];
+        } else if (air) {
+          back = p.vy < -40 ? [5, 22] : [4, 24];
+          front = p.vy < -40 ? [11, 21] : [10, 25];
+        } else if (run > .12) {
+          const lift = 3.2 * run;
+          front = [9 + stride * 4, 25 - Math.max(0, Math.cos(phase)) * lift];
+          back = [6 - stride * 4, 25 - Math.max(0, -Math.cos(phase)) * lift];
+        }
+        const leg = (hipX, foot, near) => {
+          const fx = Math.round(foot[0]);
+          const fy = Math.round(foot[1]);
+          const kx = Math.round((hipX + fx) / 2 + 1.5);
+          const ky = Math.round((hipY + fy) / 2);
+          L(hipX, hipY, kx, ky, 3, near ? A.suit : A.suitShade);
+          L(kx, ky, fx, fy - 3, 3, near ? A.armor : A.armorShade);
+          if (near) L(kx, ky, fx, fy - 3, 1, A.suitLight); // shin highlight
+          R(fx - 1, fy - 2, 5, 2, near ? A.boot : A.bootShade);
+          R(fx - 1, fy - 2, 5, 1, near ? A.gold : A.goldShade);
+          R(fx - 1, fy, 6, 1, near ? A.bootShade : '#6e7590');
+          // Boot thruster vent: a teal glow at the heel while airborne or launching.
+          if (air || launch) R(fx - 1, fy - 1, 2, 1, A.glow, true);
+          if (near) R(kx + 1, ky + 1, 1, 1, A.glow);
+        };
+        if (!cockpit) leg(6 + hipShift, back, false);
+
+        // Torso: white chest plate, gold chevron, broad sculpted shoulders, a pulsing teal core.
+        const tx = 5 + ux;
+        const ty = 8 + uy;
+        R(tx, ty, 6, 8, A.suit);
+        R(tx + 1, ty + 1, 5, 4, A.armor);
+        R(tx + 1, ty + 1, 5, 1, '#ffffff'); // crisp top highlight
+        R(tx + 1, ty + 4, 5, 1, A.armorShade);
+        R(tx, ty + 1, 1, 3, A.suitShade);
+        R(tx + 5, ty + 1, 1, 3, A.suitLight); // lit side
+        for (const [dx, dy] of [[1, 1], [2, 2], [3, 3], [4, 2], [5, 1]]) R(tx + dx, ty + dy, 1, 1, A.gold);
+        // Chest core gem: pulses brighter on a slow beat.
+        R(tx + 3, ty + 2, 1, 1, core > .85 ? '#ffffff' : A.glow, true);
+        R(tx + 2, ty + 5, 1, 2, A.suitShade);
+        R(tx + 1, ty - 1, 1, 1, A.armor);
+        R(tx + 5, ty - 1, 1, 1, A.gold);
+        // Gold belt with a teal buckle.
+        R(tx, ty + 7, 6, 1, A.gold);
+        R(tx + 2, ty + 7, 2, 1, A.goldLight);
+        R(tx + 3, ty + 7, 1, 1, A.glow, true);
+        // Back pauldron.
+        R(tx - 2, ty, 3, 3, A.armorShade);
+        R(tx - 2, ty, 3, 1, A.armor);
+        R(tx - 1, ty, 1, 1, A.gold);
+        if (!cockpit) leg(9 + hipShift, front, true);
+        // Front pauldron: sculpted plate with gold trim and a highlight.
+        R(tx + 5, ty, 4, 3, A.armor);
+        R(tx + 5, ty, 4, 1, A.gold);
+        R(tx + 5, ty, 1, 2, '#ffffff');
+        R(tx + 6, ty + 2, 3, 1, A.armorShade);
+        R(tx + 8, ty + 1, 1, 1, A.goldLight);
+
+        // Head: strong jaw, straight nose, swept blond crown, a teal visor sensor over the brow.
+        R(6 + hx, hy, 6, 6, A.skin);
+        R(7 + hx, 6 + hy, 5, 1, A.skin);
+        R(12 + hx, 2 + hy, 1, 2, A.skin);
+        R(7 + hx, 6 + hy, 2, 1, A.skinShade);
+        R(6 + hx, 4 + hy, 1, 2, A.skinShade);
+        R(7 + hx, 4 + hy, 1, 1, A.skinShade);
+        R(11 + hx, 5 + hy, 1, 1, A.skinShade);
+        R(7 + hx, 7 + hy, 4, 1, A.skinShade);
+        if (A.cheek) R(8 + hx, 5 + hy, 1, 1, A.cheek);
+        const eyeX = aimOn ? Math.round(aimLocalX * .65) : 0;
+        const eyeY = aimOn ? Math.round(aimY * .65) : 0;
+        const blink = t % 3.6 < .12 || hurtT > 0;
+        R(10 + hx + eyeX, 3 + hy + eyeY, 1, 1, blink ? A.skinShade : A.eye);
+        R(10 + hx + eyeX, 2 + hy + eyeY, 2, 1, A.hairShade);
+        // Visor sensor: a slim teal band across the brow that glints.
+        R(8 + hx, 2 + hy, 4, 1, A.gun);
+        R(9 + hx + eyeX, 2 + hy + eyeY, 2, 1, Math.sin(t * 2.1) > .7 ? '#ffffff' : A.glow, true);
+        R(6 + hx, hy - 2, 5, 1, A.hair);
+        R(5 + hx, hy - 1, 7, 1, A.hair);
+        R(4 + hx, hy - 1, 1, 2, A.hair);
+        R(8 + hx, hy, 3, 1, A.hair);
+        R(4 + hx, hy, 3, 6, A.hair);
+        R(6 + hx, 1 + hy, 1, 1, A.hair);
+        const lockX = Math.round(p.hairX * .15);
+        const lockY = Math.round(p.hairY * .2);
+        R(11 + hx, hy - 1, 1, 1, A.hair);
+        R(12 + hx + lockX, hy - 1 + lockY, 1, 1, A.hairLight);
+        R(12 + hx + lockX, hy + lockY, 1, 1, A.hair);
+        R(11 + hx, 1 + hy, 1, 1, A.hair);
+        R(7 + hx, hy - 2, 2, 1, A.hairLight);
+        R(9 + hx, hy - 1, 1, 1, A.hairLight);
+        R(6 + hx, hy - 1, 1, 1, A.hairLight);
+        R(5 + hx, 1 + hy, 1, 1, A.hairLight);
+        R(4 + hx, 3 + hy, 1, 3, A.hairShade);
+        R(5 + hx, 4 + hy, 1, 1, A.hairShade);
+
+        // Front arm and the laser pistol: aims anywhere, otherwise held low and ready.
+        const sx = 11 + ux;
+        const sy = 11 + uy;
+        if (cockpit) {
+          L(sx, sy, 15 + ux, 14 + uy, 2, A.suit);
+          R(14 + ux, 13 + uy, 3, 3, A.armor);
+          R(14 + ux, 13 + uy, 3, 1, A.gold);
+          return parts;
+        }
+        if (aimOn) {
+          const ax = Math.abs(p.aimX);
+          const ay = p.aimY;
+          const handX = sx + ax * 4;
+          const handY = sy + ay * 4;
+          const tipX = handX + ax * 6;
+          const tipY = handY + ay * 6;
+          L(sx, sy, handX, handY, 2, A.suit);
+          L(handX, handY, tipX, tipY, 2, A.gun);
+          L(handX, handY, tipX, tipY, 1, A.gunLight); // barrel highlight
+          R(handX - 1, handY - 1, 3, 3, A.armor);
+          R(handX - 1, handY - 1, 3, 1, A.gold);
+          R(tipX, tipY, 2, 2, weaponColor, true);
+          if (p.muzzle > 0) {
+            const flicker = Math.floor(t * 42) % 2;
+            const fx = tipX + ax * 3;
+            const fy = tipY + ay * 3;
+            R(fx - 2, fy - 2 - flicker, 4 + flicker, 4 + flicker, weaponColor, true);
+            R(fx + ax * 3, fy + ay * 3, 2, 2, PAL.cream, true);
+          }
+        } else {
+          L(sx, sy, 12 + ux, 14 + uy, 2, A.suit);
+          R(12 + ux, 14 + uy, 2, 2, A.armor);
+          R(13 + ux, 15 + uy, 4, 2, A.gun);
+          R(13 + ux, 15 + uy, 4, 1, A.gunLight);
+          R(13 + ux, 17 + uy, 1, 1, A.gun);
+          R(16 + ux, 15 + uy, 1, 1, weaponColor, true);
+        }
+        return parts;
+      }
+
       const HERO_SCALE = 1.18;
       const heroX = v => Math.round((v - 8) * HERO_SCALE + 8);
       const heroY = v => Math.round((v - 26) * HERO_SCALE + 26);
@@ -16400,13 +16660,19 @@
             run: p.grounded ? p.animMove : 0, phase: p.animPhase, air: !p.grounded, aim: aimDir, hurt: p.invuln > .85, landing: p.landing > .5,
             blink: visualTime % 3.6 < .12 || p.invuln > .85 });
         } else {
-          const parts = rangerParts(p, weaponColor).map(scaleHeroPart);
+          const HP = HERO_MODEL === 'aurel' ? AUREL : RANGER;
+          const parts = (HERO_MODEL === 'aurel' ? aurelParts : rangerParts)(p, weaponColor).map(scaleHeroPart);
           g.translate(x + (p.face < 0 ? p.w : 0), y);
           g.scale(p.face, 1);
+          // Weight: squash on landing, a slight stretch while rising. Pivot at the feet (local 8,26)
+          // so the boots stay planted while the body compresses/extends.
+          const sq = p.landing;
+          if (sq > 0) { g.translate(8, 26); g.scale(1 + sq * .1, 1 - sq * .14); g.translate(-8, -26); }
+          else if (!p.grounded && p.vy < -60) { g.translate(8, 26); g.scale(.95, 1.07); g.translate(-8, -26); }
           for (const part of parts) {
             if (part[0] === 0) {
-              if (!part[6]) rect(part[1] - 1, part[2] - 1, part[3] + 2, part[4] + 2, RANGER.outline);
-            } else pixelLine(part[1] - 1, part[2] - 1, part[3] - 1, part[4] - 1, RANGER.outline, part[5] + 2);
+              if (!part[6]) rect(part[1] - 1, part[2] - 1, part[3] + 2, part[4] + 2, HP.outline);
+            } else pixelLine(part[1] - 1, part[2] - 1, part[3] - 1, part[4] - 1, HP.outline, part[5] + 2);
           }
           for (const part of parts) {
             if (part[0] === 0) rect(part[1], part[2], part[3], part[4], part[5]);
@@ -16415,11 +16681,13 @@
         }
         g.restore();
         if (game.floor && p.muzzle > 0) {
-          // Nozzle flash: a short star in the gun's colour with a white heart, shrinking as it fades.
+          // Per-weapon nozzle flash: each gun spits a signature shape in its own colour, shrinking as it
+          // fades, over a soft additive glow. Keeps the white-hot heart so every shot reads as a discharge.
           const k = clamp(p.muzzle / .09, 0, 1);
           const mx = x + p.w / 2 + p.face * 4 + p.aimX * 17;
           const my = y + 8 + p.aimY * 14;
           const r = 2 + Math.round(k * 4);
+          const aimA = Math.atan2(p.aimY, p.aimX || p.face);
           g.save();
           g.globalCompositeOperation = 'lighter';
           g.imageSmoothingEnabled = true;
@@ -16427,10 +16695,48 @@
           g.drawImage(lightSprite(weaponColor), mx - r * 3, my - r * 3, r * 6, r * 6);
           g.restore();
           g.imageSmoothingEnabled = false;
-          const pts = [];
-          for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .4 : r; const a = i * Math.PI / 4 + p.aimX * .3; pts.push([mx + Math.cos(a) * rr, my + Math.sin(a) * rr]); }
-          fillPoly(pts, weaponColor);
+          g.save();
+          g.globalAlpha = clamp(k * 1.2, 0, 1);
+          const w = p.weapon;
+          if (w === 'heat') {
+            // Flame teardrop licking forward along the aim.
+            g.translate(mx, my); g.rotate(aimA);
+            fillPoly([[0, -r * .5], [r * 1.8, -r * .2], [r * 2.4, 0], [r * 1.8, r * .2], [0, r * .5]], '#ff8a2a');
+            fillPoly([[0, -r * .3], [r * 1.4, 0], [0, r * .3]], '#ffd08a');
+          } else if (w === 'arc') {
+            // A jagged lightning fork.
+            pixelLine(mx, my, mx + Math.cos(aimA) * r * 1.6, my + Math.sin(aimA) * r * 1.6 - r, '#bfe6ff', 1);
+            pixelLine(mx + Math.cos(aimA) * r * 1.6, my + Math.sin(aimA) * r * 1.6 - r, mx + Math.cos(aimA) * r * 2.4, my + Math.sin(aimA) * r * 2.4, '#4aa8ff', 1);
+          } else if (w === 'spark') {
+            // A spread of pellet sparks in a forward fan.
+            for (let i = -2; i <= 2; i++) { const a = aimA + i * .22; rect(mx + Math.cos(a) * r * 1.8, my + Math.sin(a) * r * 1.8, 2, 2, i === 0 ? '#fff7b0' : '#ffe95a'); }
+          } else if (w === 'acid') {
+            // A splash of globs.
+            for (const [dx, dy] of [[1.6, -.6], [2, .3], [1.2, .9], [2.4, -.2]]) rect(mx + dx * r * .7, my + dy * r * .7, 2, 2, '#5fe36b');
+          } else if (w === 'plasma') {
+            // A contained orb with a bright halo ring.
+            pixelCircle(mx, my, r, '#b07cff');
+            for (let a = 0; a < 10; a++) rect(mx + Math.cos(a * Math.PI / 5) * (r + 1), my + Math.sin(a * Math.PI / 5) * (r + 1), 1, 1, '#e2ccff');
+          } else if (w === 'void') {
+            // A dark core collapsing inward behind a bright rim.
+            pixelCircle(mx, my, r, '#18181f');
+            for (let a = 0; a < 12; a++) rect(mx + Math.cos(a * Math.PI / 6) * r, my + Math.sin(a * Math.PI / 6) * r, 1, 1, '#d8d8e0');
+          } else if (w === 'rainbow') {
+            const spec = ['#ff5a64', '#ffd36c', '#5fe36b', '#4aa8ff', '#b07cff', '#ffffff'];
+            const pts = [];
+            for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .4 : r; const a = i * Math.PI / 5 + aimA; pts.push([mx + Math.cos(a) * rr, my + Math.sin(a) * rr]); }
+            fillPoly(pts, spec[Math.floor(visualTime * 12) % 6]);
+          } else if (w === 'pulse') {
+            // An expanding teal ring.
+            for (let a = 0; a < 14; a++) rect(mx + Math.cos(a * Math.PI / 7) * r, my + Math.sin(a * Math.PI / 7) * r, 1, 1, PAL.pulse);
+          } else {
+            // Red laser / blaster: a tight four-point star.
+            const pts = [];
+            for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .35 : r; const a = i * Math.PI / 4 + aimA; pts.push([mx + Math.cos(a) * rr, my + Math.sin(a) * rr]); }
+            fillPoly(pts, weaponColor);
+          }
           rect(mx - 1, my - 1, 2, 2, '#ffffff');
+          g.restore();
         }
         if (game.floor && (p.overheated || p.heat >= HEAT_WARN)) drawHeatWarning(x + 8, y - 14, p);
       }

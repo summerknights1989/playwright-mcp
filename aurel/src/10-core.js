@@ -21,7 +21,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 63;
+      const BUILD = 64;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -183,12 +183,24 @@
           armor: '#e6f6f4', armorShade: '#b3d1d0', suit: '#1e2f66', suitShade: '#13204a',
           gold: '#cfd8e3', goldShade: '#8a98ab', glow: '#b698de', boot: '#e6f6f4', bootShade: '#9fb6b8',
           cape: '#1b2a5a', capeLight: '#2c4284', capeShade: '#10193a', lining: '#cfd8e3', gun: '#4a5570', capeLen: 18
+        },
+        // Build 64 AUREL: the sharpened default. Same blonde + royal-cobalt cape identity as classic,
+        // but with extra highlight tiers (suitLight/goldLight/gunLight), a brighter teal tech-glow and a
+        // subtler cheek so the sculpted pauldrons, visor sensor and chest core read at integer zoom.
+        aurel: {
+          outline: '#0a0712', hair: '#ffd95e', hairShade: '#c78f28', hairLight: '#fff7c8',
+          skin: '#f4cba4', skinShade: '#cf9668', eye: '#16224e', cheek: '#e8a07e',
+          armor: '#fbfcff', armorShade: '#b9c2dc', suit: '#3a6cf0', suitShade: '#213f9e', suitLight: '#6f97ff',
+          gold: '#ffcf5e', goldShade: '#b07d24', goldLight: '#fff0b0', glow: '#86ffe8', boot: '#f2f4fc', bootShade: '#9aa3c0',
+          cape: '#2f59dc', capeLight: '#5a86ff', capeShade: '#182c7e', lining: '#ffcf5e', gun: '#525f7e', gunLight: '#7c8aa8', capeLen: 15
         }
       };
-      // Ice Scout is the hero (approved Build 36); ?hero=classic keeps the Royal Cobalt baseline reachable.
+      // Build 64: the sharpened Aurel is the default hero. ?hero=classic keeps the original Royal Cobalt
+      // baseline reachable (mirrors ?mobs=classic); ?hero=ice / ?hero=d keep the earlier explorations.
       const heroParam = new URLSearchParams(location.search).get('hero');
-      const RANGER = HERO_PALETTES[heroParam === 'ice' || heroParam === 'd' ? 'ice' : 'classic'];
-      const HERO_MODEL = heroParam === 'd' ? 'd' : 'classic';
+      const HERO_MODEL = heroParam === 'classic' ? 'classic' : heroParam === 'ice' ? 'ice' : heroParam === 'd' ? 'd' : 'aurel';
+      const RANGER = HERO_PALETTES[HERO_MODEL === 'ice' || HERO_MODEL === 'd' ? 'ice' : 'classic'];
+      const AUREL = HERO_PALETTES.aurel;
       const ROOMS = ['WEST HANGAR', 'SERVICE CONCOURSE', 'REACTOR WING'];
       let ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
       let stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
@@ -312,7 +324,7 @@
       };
       // Reel items that are not guns. The held gun pays out as +1 PWR too.
       const SLOT_ITEMS = {
-        hp: { name: '+1 HP', short: '+1 HP', line: 'Repairs one health cell.', color: '#5fe38a', light: '#c8ffd8', dark: '#2f8a52', bonus: true },
+        hp: { name: '+2 HP', short: '+2 HP', line: 'Repairs two health cells.', color: '#5fe38a', light: '#c8ffd8', dark: '#2f8a52', bonus: true },
         pwr: { name: '+1 PWR', short: '+1 PWR', line: 'One more power for any gun.', color: '#ef746f', light: '#ffd2bd', dark: '#9b2f45', bonus: true },
         none: { name: '', short: '', line: '', color: '#3d4f64', light: '#52617d', dark: '#1b2d43', blank: true }
       };

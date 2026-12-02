@@ -224,6 +224,18 @@
           land() {
             tone(at, sfxBus, 'sine', 120, 50, .09, .06);
             noise(at, sfxBus, .05, .025, 'lowpass', 700);
+            noise(at + .02, sfxBus, .09, .014, 'highpass', 2600, 5200); // cape/fabric rustle on touchdown
+          },
+          // Heal: a warm rising two-note chime with a soft shimmer — a bright mending, not a pickup blip.
+          heal() {
+            chime([660, 990], .06, 'triangle', .22, .035);
+            tone(at + .12, sfxBus, 'sine', 1320, 1320, .3, .022);
+            noise(at, sfxBus, .18, .018, 'highpass', 4000, 8000);
+          },
+          // Turn skid: a short shoe scrape on metal when planting to reverse at speed.
+          skid() {
+            noise(at, sfxBus, .07, .022, 'bandpass', 2200, 1200, 1.6);
+            tone(at, sfxBus, 'sine', 180, 120, .05, .014);
           },
           thruster() {
             noise(at, sfxBus, .3, .07, 'bandpass', 500, 1700, 1.5);

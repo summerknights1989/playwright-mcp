@@ -184,13 +184,13 @@
         hud: document.getElementById('hud'),
         health: document.getElementById('health'),
         objective: document.getElementById('objective'),
-        sector: document.getElementById('sector'),
+        side: document.querySelector('.hud-side'),
         credits: document.getElementById('credits'),
         weaponLabel: document.getElementById('weaponLabel'),
         weapon: document.getElementById('weaponName'),
         powerMeter: document.getElementById('powerMeter'),
         heatMeter: document.getElementById('heatMeter'),
-        heatFill: document.getElementById('heatFill'),
+        heatHead: document.querySelector('.hud-heat-head'),
         heatText: document.getElementById('heatText'),
         fireStick: document.querySelector('.fire-stick'),
         dpad: document.querySelector('.dpad-cross'),
@@ -265,7 +265,6 @@
       let padAim = null;
       let snapSweep = 0;
       let heatKick = 0;
-      let heatShown = -1;
       let snapGesture = null;
       let mouseFire = false;
       let previousJump = false;
@@ -342,7 +341,7 @@
           player: {
             x: spawnX, y: FLOOR - 26, w: 16, h: 26, vx: 0, vy: 0,
             face: 1, grounded: true, coyote: .1, jumpBuffer: 0,
-            fireCd: 0, muzzle: 0, invuln: 0, launchTime: 0, hp: 5, maxHp: 5,
+            fireCd: 0, muzzle: 0, invuln: 0, launchTime: 0, hp: 10, maxHp: 10,
             animPhase: 0, animMove: 0, landing: 0, turn: 0, aim: 0, recoil: 0, aimX: 1, aimY: 0, dropTime: 0,
             weapon: floor ? 'red' : stitch ? 'pulse' : 'blaster', power: 1, skillCd: 0, dash: null, downHeld: false,
             heat: 0, overheatTime: 0, overheated: false, charge: 0, heatAim: null, arcOn: false, arc: null, stun: 0,

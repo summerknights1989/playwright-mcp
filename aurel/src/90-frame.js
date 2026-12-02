@@ -177,6 +177,212 @@
         return parts;
       }
 
+      // Build 64 AUREL: the sharpened default hero. Same 16x26 hitbox and blonde + cobalt-cape identity
+      // as the classic Ranger, but sculpted pauldrons, a teal visor sensor, a pulsing chest core, a gold
+      // belt, boot thruster vents and extra highlight tiers so she reads crisply at integer zoom.
+      function aurelParts(p, weaponColor) {
+        const parts = [];
+        const A = AUREL;
+        const R = (x, y, w, h, c, bare = false) => parts.push([0, Math.round(x), Math.round(y), w, h, c, bare]);
+        const L = (x0, y0, x1, y1, w, c) => parts.push([1, Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), w, c]);
+        const t = visualTime;
+        const run = p.grounded ? p.animMove : 0;
+        const phase = p.animPhase;
+        const stride = Math.sin(phase) * run;
+        const launch = p.launchTime > 0;
+        const air = !p.grounded;
+        const hurtT = Math.max(0, p.invuln - .85);
+        const breath = p.grounded && run < .2 && Math.sin(t * 2.4) > .3 ? 1 : 0;
+        const bob = p.grounded ? Math.round((1 - Math.abs(Math.cos(phase))) * run * 1.6) : 0;
+        const hipShift = Math.round(run * .6);
+        // Turn skid leans the torso back against the momentum; recoil and hurt kick it the other way.
+        const skid = p.turn > 0 && p.grounded && run > .3 ? p.turn : 0;
+        const ux = Math.round(run * 2.2 + (launch ? 2 : 0) - p.turn * 1.5 - skid * 1.2 - p.recoil - (hurtT > 0 ? 2 : 0));
+        const uy = Math.round(p.landing * 2) + bob - breath;
+        const aimOn = p.aim > .18 || p.muzzle > 0;
+        const aimLocalX = aimOn ? clamp(p.aimX * p.face, -1, 1) : 0;
+        const aimY = aimOn ? clamp(p.aimY, -1, 1) : 0;
+        const hx = ux + Math.round(run * 1.6) + (hurtT > 0 ? -1 : 0) + Math.round(aimLocalX * 1.25);
+        const hy = uy + (run > .5 ? 1 : 0) + Math.round(aimY * 1.6);
+        const core = .6 + Math.max(0, Math.sin(t * 3.2)) * .4; // chest-core pulse
+
+        // Cape: hangs from the back shoulder, shears with its spring, gold-trmed hem.
+        const cockpit = p.pose === 'cockpit';
+        const capeLen = cockpit ? -1 : A.capeLen;
+        const stream = Math.min(.6, Math.abs(p.capeX) / 14);
+        for (let i = 0; i <= capeLen; i++) {
+          const k = i / capeLen;
+          const cx = 4 + ux + p.capeX * k * k - k * 1.5;
+          const cy = 8 + uy + i * (1 - stream) + p.capeY * k * k;
+          const w = 2 + Math.round(k * 2);
+          R(cx - w + 1, cy, w, 2, i < 3 ? A.capeLight : i > capeLen - 2 ? A.capeShade : A.cape);
+          if (i > 2) R(cx - w + 1, cy, 1, 2, A.lining);
+          if (i === capeLen) R(cx - w + 1, cy + 1, w, 1, A.goldShade); // gold hem
+        }
+        if (!cockpit) R(4 + ux + p.capeX - 1.5 - 3, 9 + uy + capeLen * (1 - stream) + p.capeY, 4, 1, A.gold);
+
+        // Long hair flowing behind the shoulders, with a bright highlight strand.
+        for (const [bx, by, rx, ry, wt] of [[5, 1, -2, 5, 1], [5, 3, -2, 8, .85], [6, 5, -1, 9, .7]]) {
+          const tx = bx + rx + p.hairX * wt;
+          const ty = by + ry + p.hairY * wt;
+          L(bx + hx, by + hy, tx + hx, ty + hy, 2, A.hair);
+          L(bx + hx, by + hy + 1, tx + hx, ty + hy + 1, 1, A.hairShade);
+        }
+        R(4 + hx + p.hairX * .4, 5 + hy + p.hairY * .4, 1, 1, A.hairLight);
+        R(5 + hx + p.hairX * .6, 7 + hy + p.hairY * .6, 1, 1, A.hairLight);
+
+        // Back arm.
+        if (cockpit) {
+          L(4 + ux, 10 + uy, 6 + ux, 15 + uy, 2, A.suitShade);
+        } else if (air && !launch) {
+          L(4 + ux, 10 + uy, 2 + ux, 6 + uy, 2, A.suitShade);
+          R(1 + ux, 5 + uy, 2, 2, A.armorShade);
+        } else {
+          const swing = Math.round(-stride * 2.6);
+          L(4 + ux, 10 + uy, 3 + ux + swing, 15 + uy, 2, A.suitShade);
+          R(2 + ux + swing, 16 + uy, 2, 2, A.armorShade);
+        }
+
+        // Legs: stride from the run phase, tuck on the way up, reach on the way down.
+        const hipY = 16 + Math.min(uy, 1);
+        let back = [5, 25];
+        let front = [10, 25];
+        if (launch) {
+          back = [2, 23];
+          front = [7, 24];
+        } else if (air) {
+          back = p.vy < -40 ? [5, 22] : [4, 24];
+          front = p.vy < -40 ? [11, 21] : [10, 25];
+        } else if (run > .12) {
+          const lift = 3.2 * run;
+          front = [9 + stride * 4, 25 - Math.max(0, Math.cos(phase)) * lift];
+          back = [6 - stride * 4, 25 - Math.max(0, -Math.cos(phase)) * lift];
+        }
+        const leg = (hipX, foot, near) => {
+          const fx = Math.round(foot[0]);
+          const fy = Math.round(foot[1]);
+          const kx = Math.round((hipX + fx) / 2 + 1.5);
+          const ky = Math.round((hipY + fy) / 2);
+          L(hipX, hipY, kx, ky, 3, near ? A.suit : A.suitShade);
+          L(kx, ky, fx, fy - 3, 3, near ? A.armor : A.armorShade);
+          if (near) L(kx, ky, fx, fy - 3, 1, A.suitLight); // shin highlight
+          R(fx - 1, fy - 2, 5, 2, near ? A.boot : A.bootShade);
+          R(fx - 1, fy - 2, 5, 1, near ? A.gold : A.goldShade);
+          R(fx - 1, fy, 6, 1, near ? A.bootShade : '#6e7590');
+          // Boot thruster vent: a teal glow at the heel while airborne or launching.
+          if (air || launch) R(fx - 1, fy - 1, 2, 1, A.glow, true);
+          if (near) R(kx + 1, ky + 1, 1, 1, A.glow);
+        };
+        if (!cockpit) leg(6 + hipShift, back, false);
+
+        // Torso: white chest plate, gold chevron, broad sculpted shoulders, a pulsing teal core.
+        const tx = 5 + ux;
+        const ty = 8 + uy;
+        R(tx, ty, 6, 8, A.suit);
+        R(tx + 1, ty + 1, 5, 4, A.armor);
+        R(tx + 1, ty + 1, 5, 1, '#ffffff'); // crisp top highlight
+        R(tx + 1, ty + 4, 5, 1, A.armorShade);
+        R(tx, ty + 1, 1, 3, A.suitShade);
+        R(tx + 5, ty + 1, 1, 3, A.suitLight); // lit side
+        for (const [dx, dy] of [[1, 1], [2, 2], [3, 3], [4, 2], [5, 1]]) R(tx + dx, ty + dy, 1, 1, A.gold);
+        // Chest core gem: pulses brighter on a slow beat.
+        R(tx + 3, ty + 2, 1, 1, core > .85 ? '#ffffff' : A.glow, true);
+        R(tx + 2, ty + 5, 1, 2, A.suitShade);
+        R(tx + 1, ty - 1, 1, 1, A.armor);
+        R(tx + 5, ty - 1, 1, 1, A.gold);
+        // Gold belt with a teal buckle.
+        R(tx, ty + 7, 6, 1, A.gold);
+        R(tx + 2, ty + 7, 2, 1, A.goldLight);
+        R(tx + 3, ty + 7, 1, 1, A.glow, true);
+        // Back pauldron.
+        R(tx - 2, ty, 3, 3, A.armorShade);
+        R(tx - 2, ty, 3, 1, A.armor);
+        R(tx - 1, ty, 1, 1, A.gold);
+        if (!cockpit) leg(9 + hipShift, front, true);
+        // Front pauldron: sculpted plate with gold trim and a highlight.
+        R(tx + 5, ty, 4, 3, A.armor);
+        R(tx + 5, ty, 4, 1, A.gold);
+        R(tx + 5, ty, 1, 2, '#ffffff');
+        R(tx + 6, ty + 2, 3, 1, A.armorShade);
+        R(tx + 8, ty + 1, 1, 1, A.goldLight);
+
+        // Head: strong jaw, straight nose, swept blond crown, a teal visor sensor over the brow.
+        R(6 + hx, hy, 6, 6, A.skin);
+        R(7 + hx, 6 + hy, 5, 1, A.skin);
+        R(12 + hx, 2 + hy, 1, 2, A.skin);
+        R(7 + hx, 6 + hy, 2, 1, A.skinShade);
+        R(6 + hx, 4 + hy, 1, 2, A.skinShade);
+        R(7 + hx, 4 + hy, 1, 1, A.skinShade);
+        R(11 + hx, 5 + hy, 1, 1, A.skinShade);
+        R(7 + hx, 7 + hy, 4, 1, A.skinShade);
+        if (A.cheek) R(8 + hx, 5 + hy, 1, 1, A.cheek);
+        const eyeX = aimOn ? Math.round(aimLocalX * .65) : 0;
+        const eyeY = aimOn ? Math.round(aimY * .65) : 0;
+        const blink = t % 3.6 < .12 || hurtT > 0;
+        R(10 + hx + eyeX, 3 + hy + eyeY, 1, 1, blink ? A.skinShade : A.eye);
+        R(10 + hx + eyeX, 2 + hy + eyeY, 2, 1, A.hairShade);
+        // Visor sensor: a slim teal band across the brow that glints.
+        R(8 + hx, 2 + hy, 4, 1, A.gun);
+        R(9 + hx + eyeX, 2 + hy + eyeY, 2, 1, Math.sin(t * 2.1) > .7 ? '#ffffff' : A.glow, true);
+        R(6 + hx, hy - 2, 5, 1, A.hair);
+        R(5 + hx, hy - 1, 7, 1, A.hair);
+        R(4 + hx, hy - 1, 1, 2, A.hair);
+        R(8 + hx, hy, 3, 1, A.hair);
+        R(4 + hx, hy, 3, 6, A.hair);
+        R(6 + hx, 1 + hy, 1, 1, A.hair);
+        const lockX = Math.round(p.hairX * .15);
+        const lockY = Math.round(p.hairY * .2);
+        R(11 + hx, hy - 1, 1, 1, A.hair);
+        R(12 + hx + lockX, hy - 1 + lockY, 1, 1, A.hairLight);
+        R(12 + hx + lockX, hy + lockY, 1, 1, A.hair);
+        R(11 + hx, 1 + hy, 1, 1, A.hair);
+        R(7 + hx, hy - 2, 2, 1, A.hairLight);
+        R(9 + hx, hy - 1, 1, 1, A.hairLight);
+        R(6 + hx, hy - 1, 1, 1, A.hairLight);
+        R(5 + hx, 1 + hy, 1, 1, A.hairLight);
+        R(4 + hx, 3 + hy, 1, 3, A.hairShade);
+        R(5 + hx, 4 + hy, 1, 1, A.hairShade);
+
+        // Front arm and the laser pistol: aims anywhere, otherwise held low and ready.
+        const sx = 11 + ux;
+        const sy = 11 + uy;
+        if (cockpit) {
+          L(sx, sy, 15 + ux, 14 + uy, 2, A.suit);
+          R(14 + ux, 13 + uy, 3, 3, A.armor);
+          R(14 + ux, 13 + uy, 3, 1, A.gold);
+          return parts;
+        }
+        if (aimOn) {
+          const ax = Math.abs(p.aimX);
+          const ay = p.aimY;
+          const handX = sx + ax * 4;
+          const handY = sy + ay * 4;
+          const tipX = handX + ax * 6;
+          const tipY = handY + ay * 6;
+          L(sx, sy, handX, handY, 2, A.suit);
+          L(handX, handY, tipX, tipY, 2, A.gun);
+          L(handX, handY, tipX, tipY, 1, A.gunLight); // barrel highlight
+          R(handX - 1, handY - 1, 3, 3, A.armor);
+          R(handX - 1, handY - 1, 3, 1, A.gold);
+          R(tipX, tipY, 2, 2, weaponColor, true);
+          if (p.muzzle > 0) {
+            const flicker = Math.floor(t * 42) % 2;
+            const fx = tipX + ax * 3;
+            const fy = tipY + ay * 3;
+            R(fx - 2, fy - 2 - flicker, 4 + flicker, 4 + flicker, weaponColor, true);
+            R(fx + ax * 3, fy + ay * 3, 2, 2, PAL.cream, true);
+          }
+        } else {
+          L(sx, sy, 12 + ux, 14 + uy, 2, A.suit);
+          R(12 + ux, 14 + uy, 2, 2, A.armor);
+          R(13 + ux, 15 + uy, 4, 2, A.gun);
+          R(13 + ux, 15 + uy, 4, 1, A.gunLight);
+          R(13 + ux, 17 + uy, 1, 1, A.gun);
+          R(16 + ux, 15 + uy, 1, 1, weaponColor, true);
+        }
+        return parts;
+      }
+
       const HERO_SCALE = 1.18;
       const heroX = v => Math.round((v - 8) * HERO_SCALE + 8);
       const heroY = v => Math.round((v - 26) * HERO_SCALE + 26);
@@ -266,13 +472,19 @@
             run: p.grounded ? p.animMove : 0, phase: p.animPhase, air: !p.grounded, aim: aimDir, hurt: p.invuln > .85, landing: p.landing > .5,
             blink: visualTime % 3.6 < .12 || p.invuln > .85 });
         } else {
-          const parts = rangerParts(p, weaponColor).map(scaleHeroPart);
+          const HP = HERO_MODEL === 'aurel' ? AUREL : RANGER;
+          const parts = (HERO_MODEL === 'aurel' ? aurelParts : rangerParts)(p, weaponColor).map(scaleHeroPart);
           g.translate(x + (p.face < 0 ? p.w : 0), y);
           g.scale(p.face, 1);
+          // Weight: squash on landing, a slight stretch while rising. Pivot at the feet (local 8,26)
+          // so the boots stay planted while the body compresses/extends.
+          const sq = p.landing;
+          if (sq > 0) { g.translate(8, 26); g.scale(1 + sq * .1, 1 - sq * .14); g.translate(-8, -26); }
+          else if (!p.grounded && p.vy < -60) { g.translate(8, 26); g.scale(.95, 1.07); g.translate(-8, -26); }
           for (const part of parts) {
             if (part[0] === 0) {
-              if (!part[6]) rect(part[1] - 1, part[2] - 1, part[3] + 2, part[4] + 2, RANGER.outline);
-            } else pixelLine(part[1] - 1, part[2] - 1, part[3] - 1, part[4] - 1, RANGER.outline, part[5] + 2);
+              if (!part[6]) rect(part[1] - 1, part[2] - 1, part[3] + 2, part[4] + 2, HP.outline);
+            } else pixelLine(part[1] - 1, part[2] - 1, part[3] - 1, part[4] - 1, HP.outline, part[5] + 2);
           }
           for (const part of parts) {
             if (part[0] === 0) rect(part[1], part[2], part[3], part[4], part[5]);
@@ -281,11 +493,13 @@
         }
         g.restore();
         if (game.floor && p.muzzle > 0) {
-          // Nozzle flash: a short star in the gun's colour with a white heart, shrinking as it fades.
+          // Per-weapon nozzle flash: each gun spits a signature shape in its own colour, shrinking as it
+          // fades, over a soft additive glow. Keeps the white-hot heart so every shot reads as a discharge.
           const k = clamp(p.muzzle / .09, 0, 1);
           const mx = x + p.w / 2 + p.face * 4 + p.aimX * 17;
           const my = y + 8 + p.aimY * 14;
           const r = 2 + Math.round(k * 4);
+          const aimA = Math.atan2(p.aimY, p.aimX || p.face);
           g.save();
           g.globalCompositeOperation = 'lighter';
           g.imageSmoothingEnabled = true;
@@ -293,10 +507,48 @@
           g.drawImage(lightSprite(weaponColor), mx - r * 3, my - r * 3, r * 6, r * 6);
           g.restore();
           g.imageSmoothingEnabled = false;
-          const pts = [];
-          for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .4 : r; const a = i * Math.PI / 4 + p.aimX * .3; pts.push([mx + Math.cos(a) * rr, my + Math.sin(a) * rr]); }
-          fillPoly(pts, weaponColor);
+          g.save();
+          g.globalAlpha = clamp(k * 1.2, 0, 1);
+          const w = p.weapon;
+          if (w === 'heat') {
+            // Flame teardrop licking forward along the aim.
+            g.translate(mx, my); g.rotate(aimA);
+            fillPoly([[0, -r * .5], [r * 1.8, -r * .2], [r * 2.4, 0], [r * 1.8, r * .2], [0, r * .5]], '#ff8a2a');
+            fillPoly([[0, -r * .3], [r * 1.4, 0], [0, r * .3]], '#ffd08a');
+          } else if (w === 'arc') {
+            // A jagged lightning fork.
+            pixelLine(mx, my, mx + Math.cos(aimA) * r * 1.6, my + Math.sin(aimA) * r * 1.6 - r, '#bfe6ff', 1);
+            pixelLine(mx + Math.cos(aimA) * r * 1.6, my + Math.sin(aimA) * r * 1.6 - r, mx + Math.cos(aimA) * r * 2.4, my + Math.sin(aimA) * r * 2.4, '#4aa8ff', 1);
+          } else if (w === 'spark') {
+            // A spread of pellet sparks in a forward fan.
+            for (let i = -2; i <= 2; i++) { const a = aimA + i * .22; rect(mx + Math.cos(a) * r * 1.8, my + Math.sin(a) * r * 1.8, 2, 2, i === 0 ? '#fff7b0' : '#ffe95a'); }
+          } else if (w === 'acid') {
+            // A splash of globs.
+            for (const [dx, dy] of [[1.6, -.6], [2, .3], [1.2, .9], [2.4, -.2]]) rect(mx + dx * r * .7, my + dy * r * .7, 2, 2, '#5fe36b');
+          } else if (w === 'plasma') {
+            // A contained orb with a bright halo ring.
+            pixelCircle(mx, my, r, '#b07cff');
+            for (let a = 0; a < 10; a++) rect(mx + Math.cos(a * Math.PI / 5) * (r + 1), my + Math.sin(a * Math.PI / 5) * (r + 1), 1, 1, '#e2ccff');
+          } else if (w === 'void') {
+            // A dark core collapsing inward behind a bright rim.
+            pixelCircle(mx, my, r, '#18181f');
+            for (let a = 0; a < 12; a++) rect(mx + Math.cos(a * Math.PI / 6) * r, my + Math.sin(a * Math.PI / 6) * r, 1, 1, '#d8d8e0');
+          } else if (w === 'rainbow') {
+            const spec = ['#ff5a64', '#ffd36c', '#5fe36b', '#4aa8ff', '#b07cff', '#ffffff'];
+            const pts = [];
+            for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .4 : r; const a = i * Math.PI / 5 + aimA; pts.push([mx + Math.cos(a) * rr, my + Math.sin(a) * rr]); }
+            fillPoly(pts, spec[Math.floor(visualTime * 12) % 6]);
+          } else if (w === 'pulse') {
+            // An expanding teal ring.
+            for (let a = 0; a < 14; a++) rect(mx + Math.cos(a * Math.PI / 7) * r, my + Math.sin(a * Math.PI / 7) * r, 1, 1, PAL.pulse);
+          } else {
+            // Red laser / blaster: a tight four-point star.
+            const pts = [];
+            for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .35 : r; const a = i * Math.PI / 4 + aimA; pts.push([mx + Math.cos(a) * rr, my + Math.sin(a) * rr]); }
+            fillPoly(pts, weaponColor);
+          }
           rect(mx - 1, my - 1, 2, 2, '#ffffff');
+          g.restore();
         }
         if (game.floor && (p.overheated || p.heat >= HEAT_WARN)) drawHeatWarning(x + 8, y - 14, p);
       }

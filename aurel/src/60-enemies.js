@@ -1306,7 +1306,7 @@
           }
         }
         p.fireCd = Math.max(0, p.fireCd - dt);
-        if (game.floor && p.hp === 1 && mode === 'playing') {
+        if (game.floor && p.hp <= 2 && mode === 'playing') {
           p.lowHpT = (p.lowHpT || 0) - dt;
           if (p.lowHpT <= 0) { p.lowHpT = 1.3; Sound.sfx('heartbeat'); }
         }
@@ -1351,7 +1351,14 @@
           trackAim(p, aimLock);
           if (p.launchTime === 0 && p.face !== previousFace) p.turn = 1;
         }
-        if (move && p.launchTime === 0 && p.face !== move && !aimLock) p.turn = 1;
+        if (move && p.launchTime === 0 && p.face !== move && !aimLock) {
+          p.turn = 1;
+          // Turn skid: planting to reverse at speed kicks a small dust scuff and a soft shoe scrape.
+          if (p.grounded && Math.abs(p.vx) > 70) {
+            burst(p.x + p.w / 2 - move * 4, p.y + p.h - 1, '#8293a1', 3, 26);
+            if (mode === 'playing') Sound.sfx('skid');
+          }
+        }
         if (move && p.launchTime === 0 && !aimLock) p.face = move;
         if (fire && !aimLock) {
           p.aimX = p.face;
@@ -1450,6 +1457,8 @@
           p.hairVY += 45;
           p.capeVY += 55;
           burst(p.x + p.w / 2, p.y + p.h, '#8293a1', 4, 22);
+          // Landing ring: a flat dust shockwave at the boots so a touchdown reads as weighted impact.
+          game.particles.push({ type: 'ring', x: p.x + p.w / 2, y: p.y + p.h, vx: 0, vy: 0, life: .2, maxLife: .2, color: '#9fb2c8', size: 11 });
         }
         const oldStep = Math.floor(p.animPhase / Math.PI);
         p.animPhase += dt * (3.8 + Math.abs(p.vx) * .13);
@@ -1522,9 +1531,13 @@
             if (drop.kind === 'hp' && p.hp >= p.maxHp) continue;
             game.floor.drops.splice(i, 1);
             if (drop.kind === 'hp') {
-              p.hp = Math.min(p.maxHp, p.hp + 1);
+              p.hp = Math.min(p.maxHp, p.hp + 2);
               burst(drop.x, drop.y, PAL.life, 13, 58);
-              popHead('+1 HP', '#7dff9a');
+              // Heal glint: a soft green ring plus rising sparkles so a repair reads as a bright mending.
+              game.particles.push({ type: 'ring', x: p.x + p.w / 2, y: p.y + 12, vx: 0, vy: 0, life: .3, maxLife: .3, color: '#9dffc0', size: 16 });
+              for (let i = 0; i < 6; i++) game.particles.push({ type: 'twinkle', x: p.x + p.w / 2 + (Math.random() - .5) * 14, y: p.y + 18 - Math.random() * 10, vx: (Math.random() - .5) * 16, vy: -28 - Math.random() * 22, life: .45, maxLife: .45, color: i % 2 ? '#e6fff0' : '#9dffc0', size: 1 });
+              if (mode === 'playing') Sound.sfx('heal');
+              popHead('+2 HP', '#7dff9a');
             } else if (drop.kind === 'mini') {
               spawnSlot('bronze', drop.x);
               popHead('BRONZE SLOTS', '#d9a066');
@@ -1640,10 +1653,11 @@
           for (const heal of game.heals) {
             if (!heal.taken && p.hp < p.maxHp && overlap(p, { x: heal.x - 6, y: heal.y - 7, w: 12, h: 14 })) {
               heal.taken = true;
-              p.hp++;
+              p.hp += 2;
               burst(heal.x, heal.y, PAL.warm, 12, 53);
-              showToast('SUIT PATCHED', 'Recovered one health cell.');
-              beep(560, .21, 'triangle', .04, 760);
+              game.particles.push({ type: 'ring', x: p.x + p.w / 2, y: p.y + 12, vx: 0, vy: 0, life: .3, maxLife: .3, color: '#9dffc0', size: 16 });
+              showToast('SUIT PATCHED', 'Recovered two health cells.');
+              Sound.sfx('heal');
               syncHud();
             }
           }

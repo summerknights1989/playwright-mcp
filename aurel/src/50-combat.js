@@ -677,9 +677,9 @@
 
       // ---------- HUD meters: pixel-art canvases drawn every frame at a whole-number scale.
       // Power is an energy conduit (current flows through the lit segments, a spark rides the tip,
-      // new segments ignite, lost ones crack); HP is five cells (hits shatter and drain, heals refill,
+      // new segments ignite, lost ones crack); HP is ten cells (hits shatter and drain, heals refill,
       // a heartbeat at 1 HP).
-      const hudMeters = { shownPower: -1, shownHp: -1, fx: [], t: 0, px: 2, powerW: 120 };
+      const hudMeters = { shownPower: -1, shownHp: -1, heatFill: 0, chargeFill: 0, fx: [], t: 0, px: 2, powerW: 96, meterH: 9 };
       const POWER_SKINS = {
         heat: [
           { lo: '#8a4a18', mid: '#e8892c', hi: '#ffc45a', core: '#fff0c8' },
@@ -733,6 +733,9 @@
       function layoutHud() {
         if (!ui.hud || !ui.powerMeter) return;
         hudMeters.px = cssH >= 620 ? 3 : 2;
+        // Taller meters on big screens; a slimmer 7px row on short/landscape phones so the two
+        // stacked PWR/HEAT rows still fit the compact plate without clipping.
+        hudMeters.meterH = cssH >= 620 ? 11 : cssH <= 480 ? 7 : 9;
         hudMeters.layoutDirty = true;
       }
       function sizeMeter(canvas, w, h) {
@@ -748,21 +751,24 @@
         const p = game.player;
         const M = hudMeters;
         M.t += dt;
+        const H = M.meterH;
         if (M.layoutDirty || !M.sized) {
-          // The conduit takes what is left after the measured HP, PWR and room blocks (plus the strip's
-          // gaps and padding), capped so it never stretches and the strip never overflows its plate.
+          // PWR and HEAT share one width (M.powerW) and one frame so they line up exactly. The pair
+          // takes what is left after the measured HP block, the PWR head and the Coins/Threats side
+          // panel (plus the strip's gaps and padding), capped so the strip never overflows its plate.
           const cells = Math.min(10, p.maxHp);
-          sizeMeter(ui.hpCanvas, cells * 8 + 7, 9);
+          sizeMeter(ui.hpCanvas, cells * 8 + 7, H);
           const maxW = parseFloat(getComputedStyle(ui.hud).maxWidth) || Math.min(cssW * .8, 640);
           const hpW = ui.hpCanvas.parentElement?.offsetWidth || (cells * 8 + 7) * M.px + 30;
-          const headW = ui.powerValue.parentElement?.offsetWidth || 40;
-          const roomW = Math.max(ui.sector.parentElement?.offsetWidth || 0, 104);
+          const headW = ui.powerValue.parentElement?.offsetWidth || 44;
+          const sideW = ui.side?.offsetWidth || 96;
           const gridGap = clamp(cssW * .024, 12, 26);
           const pad = clamp(cssW * .015, 10, 18);
           const inner = clamp(cssW * .01, 6, 12);
-          const avail = maxW - hpW - headW - roomW - inner - gridGap * 2 - pad * 2 - 10;
-          M.powerW = clamp(Math.floor(avail / M.px), 48, 96);
-          sizeMeter(ui.powerMeter, M.powerW, 9);
+          const avail = maxW - hpW - headW - sideW - inner - gridGap * 2 - pad * 2 - 14;
+          M.powerW = clamp(Math.floor(avail / M.px), 48, 110);
+          sizeMeter(ui.powerMeter, M.powerW, H);
+          sizeMeter(ui.heatMeter, M.powerW, H);
           M.layoutDirty = false;
           M.sized = (ui.hpCanvas.parentElement?.offsetWidth || 0) > 0 || !ui.hpCanvas.parentElement;
         }
@@ -778,17 +784,80 @@
         M.shownHp = p.hp;
         for (const f of M.fx) f.t += dt;
         M.fx = M.fx.filter(f => f.t < .6);
-        if (game.floor) drawPowerConduit(ui.powerMeter.getContext('2d'), M.powerW, 9, p.power, M.t, M.fx);
+        // HEAT fill tweens toward the live ratio: it spikes up fast on a shot and cools down smoothly,
+        // so the bar reads as a living gauge rather than a stepped DOM clip. Charge (heat weapon) eases too.
+        const heatTarget = clamp(p.heat / HEAT_MAX, 0, 1);
+        M.heatFill += (heatTarget - M.heatFill) * Math.min(1, dt * (heatTarget > M.heatFill ? 14 : 6));
+        if (Math.abs(heatTarget - M.heatFill) < .002) M.heatFill = heatTarget;
+        const chargeTarget = p.weapon === 'heat' ? clamp(p.charge, 0, 1) : 0;
+        M.chargeFill += (chargeTarget - M.chargeFill) * Math.min(1, dt * 18);
+        if (Math.abs(chargeTarget - M.chargeFill) < .002) M.chargeFill = chargeTarget;
+        if (game.floor) {
+          drawPowerConduit(ui.powerMeter.getContext('2d'), M.powerW, H, p.power, M.t, M.fx);
+          drawHeatConduit(ui.heatMeter.getContext('2d'), M.powerW, H, M.heatFill, M.chargeFill, M.t, heatKick, p.overheated);
+        }
         const cells = Math.min(10, p.maxHp);
-        drawHpBar(ui.hpCanvas.getContext('2d'), cells * 8 + 7, 9, clamp(p.hp, 0, cells), cells, M.t, M.fx.filter(f => f.i < cells));
+        drawHpBar(ui.hpCanvas.getContext('2d'), cells * 8 + 7, H, clamp(p.hp, 0, cells), cells, M.t, M.fx.filter(f => f.i < cells));
       }
-      // Shared slim frame for both bars: slanted ends, dark outline, lit top rim, dark bottom rim.
+      // Shared slim frame for all three bars: slanted ends, dark outline, lit top rim, dark bottom rim.
       function drawBarFrame(c, W, H) {
         for (let y = 0; y < H; y++) {
           const inset = Math.floor((H - 1 - y) / 3);
           c.fillStyle = y === 0 || y === H - 1 ? '#0b0814' : y === 1 ? '#7f9ccf' : y === H - 2 ? '#1a2240' : '#070d1c';
           c.fillRect(inset, y, W - inset - Math.floor(y / 3), 1);
         }
+      }
+      // HEAT: a continuous conduit in the SAME frame and width as PWR, so the two bars line up exactly.
+      // The fill tweens in drawHudMeters; here we render ember ticks, a bright leading edge, a travelling
+      // heat shimmer, a warn pulse, overheat alarm stripes, the heat-weapon charge overlay and the
+      // per-shot recoil flash (heatKick). Replaces the old DOM clip-path bar.
+      function drawHeatConduit(c, W, H, fill, charge, t, kick, overheated) {
+        const px = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+        c.clearRect(0, 0, W, H);
+        drawBarFrame(c, W, H);
+        const top = 2, ch = H - 4, x0 = 4, inner = W - 8;
+        const fw = Math.round(inner * clamp(fill, 0, 1));
+        const warn = fill >= HEAT_WARN / HEAT_MAX;
+        // Empty track with faint ember ticks.
+        px(x0, top, inner, 1, '#16243a');
+        px(x0, top + 1, inner, ch - 1, '#0d1626');
+        for (let x = x0 + 3; x < x0 + inner; x += 4) px(x, top + 1, 1, ch - 2, '#101c30');
+        if (fw > 0) {
+          // Colour ramp amber -> orange -> red as the gauge fills; overheat flips to alarm red.
+          const lo = overheated ? '#8f2442' : fill > .75 ? '#a83226' : '#8a4a18';
+          const mid = overheated ? '#ff5d66' : fill > .75 ? '#ff7a3c' : '#e8892c';
+          const hi = fill > .75 ? '#ffd08a' : '#ffc45a';
+          for (let x = 0; x < fw; x++) {
+            const sx = x0 + x;
+            const shimmer = Math.max(0, Math.sin(t * 10 - x * .55)) * (warn ? .9 : .5);
+            const stripe = overheated && ((x + Math.floor(t * 14)) % 6 < 3);
+            px(sx, top, 1, 1, stripe ? '#ffffff' : hi);
+            px(sx, top + 1, 1, ch - 2, stripe ? '#8f2442' : shimmer > .6 ? hi : mid);
+            px(sx, top + ch - 1, 1, 1, lo);
+          }
+          for (let x = x0 + 3; x < x0 + fw; x += 4) px(x, top + 1, 1, ch - 2, 'rgba(10,16,32,.5)');
+          px(x0 + fw - 1, top, 1, ch, '#fff6d8');
+          if (fw > 1) px(x0 + fw - 2, top + 1, 1, ch - 2, hi);
+        }
+        // Warn: the frame rims blink amber. Overheat: the whole well flashes red.
+        if (warn && !overheated && Math.sin(t * 8) > 0) {
+          c.globalAlpha = .5; px(1, 1, W - 2, 1, '#ffc45a'); px(1, H - 2, W - 2, 1, '#ffc45a'); c.globalAlpha = 1;
+        }
+        if (overheated && Math.sin(t * 16) > 0) {
+          c.globalAlpha = .35; px(x0, top, inner, ch, '#ff5a64'); c.globalAlpha = 1;
+        }
+        // Charge overlay (heat weapon): a gold fill from the left, white and flashing when fully charged.
+        if (charge > 0) {
+          const cw = Math.round(inner * charge);
+          c.globalAlpha = .92;
+          px(x0, top + 1, cw, ch - 2, charge >= 1 ? '#fff6d8' : '#ffe08a');
+          px(x0, top, cw, 1, '#ffffff');
+          if (cw > 0) px(x0 + cw - 1, top, 1, ch, '#ffffff');
+          c.globalAlpha = 1;
+          if (charge >= 1 && Math.sin(t * 24) > 0) { c.globalAlpha = .5; px(x0, top, inner, ch, '#ffffff'); c.globalAlpha = 1; }
+        }
+        // Per-shot recoil flash.
+        if (kick > 0) { c.globalAlpha = kick * .5; px(x0, top, inner, ch, '#fff0c8'); c.globalAlpha = 1; }
       }
       function drawPowerConduit(c, W, H, power, t, fx) {
         const px = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
@@ -880,7 +949,9 @@
           }
         }
       }
-      // HP: the same slim slanted frame as the conduit, five green segments, no gaps wider than 1px.
+      // HP: the same slim slanted frame as the conduit, ten green segments, no gaps wider than 1px.
+      // A slow glint sweeps the lit cells so the bar feels alive even at rest; damage/heal spawn
+      // shatter/heal FX and a low-HP heartbeat pulses the remaining cells.
       function drawHpBar(c, W, H, hp, maxHp, t, fx) {
         const px = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
         c.clearRect(0, 0, W, H);
@@ -890,7 +961,8 @@
         const segW = Math.max(3, Math.floor((W - 8 - (maxHp - 1)) / maxHp));
         const offset = 4 + Math.floor((W - 8 - (segW * maxHp + maxHp - 1)) / 2);
         const beatT = t % 1.1;
-        const beat = hp === 1 ? Math.max(0, 1 - Math.abs(beatT - .08) / .08) + Math.max(0, 1 - Math.abs(beatT - .3) / .08) * .7 : 0;
+        const beat = hp <= 2 ? Math.max(0, 1 - Math.abs(beatT - .08) / .08) + Math.max(0, 1 - Math.abs(beatT - .3) / .08) * .7 : 0;
+        const glintPos = (t * 5) % (maxHp + 8) - 4;
         for (let i = 0; i < maxHp; i++) {
           const sx = offset + i * (segW + 1);
           if (i < hp) {
@@ -898,6 +970,12 @@
             px(sx, top + 1, segW, ch - 2, '#5fe38a');
             px(sx, top + ch - 1, segW, 1, '#2f9a58');
             px(sx, top, 1, 1, '#ffffff');
+            const glint = 1 - Math.abs(i - glintPos) / 1.3;
+            if (glint > 0) {
+              c.globalAlpha = glint * .3;
+              px(sx, top, segW, ch, '#ffffff');
+              c.globalAlpha = 1;
+            }
             if (beat > 0) {
               c.globalAlpha = beat * .6;
               px(sx, top, segW, ch, '#ffffff');
@@ -1088,7 +1166,6 @@
           seed: run.seed
         };
         lift = { t: 0, dist: 0, done: false, deck: run.deck, floor: run.floor, fromDeck, fromFloor, summary, chimeAt: 0 };
-        ui.sector.textContent = 'LIFT';
         ui.objective.textContent = `${DECKS[run.deck].name} F${run.floor + 1}`;
         setMode('lift');
         Sound.sfx('lift');
@@ -1545,7 +1622,7 @@
       function hurt(direction) {
         const p = game.player;
         if (p.invuln > 0 || mode !== 'playing') return;
-        if (!dev.life) p.hp--;
+        if (!dev.life) p.hp -= 2;
         const hadPower = p.power;
         // UNLI life also shields PWR: a hit costs neither HP nor power while the toggle is on.
         if (game.floor && !dev.life) p.power = Math.max(1, p.power - 1);
@@ -1559,10 +1636,13 @@
         p.launchTime = 0;
         game.shake = 3;
         burst(p.x + p.w / 2, p.y + 12, PAL.danger, 12, 70);
+        // Hurt spark: a white impact ring plus a few hot flecks so a hit reads as a sharp sting.
+        game.particles.push({ type: 'ring', x: p.x + p.w / 2, y: p.y + 12, vx: 0, vy: 0, life: .22, maxLife: .22, color: '#ffd0c0', size: 13 });
+        for (let i = 0; i < 5; i++) game.particles.push({ type: 'twinkle', x: p.x + p.w / 2 + (Math.random() - .5) * 12, y: p.y + 12 + (Math.random() - .5) * 12, vx: (Math.random() - .5) * 70, vy: (Math.random() - .5) * 70, life: .3, maxLife: .3, color: i % 2 ? '#ffffff' : '#ff8f8f', size: 1 });
         syncHud();
         if (p.hp <= 0) endGame(false);
         else {
-          if (game.floor) popHead(dev.life ? 'UNLI LIFE' : hadPower > 1 ? '-1 HP  -1 PWR' : '-1 HP', dev.life ? '#7ff0e0' : '#ff5a64');
+          if (game.floor) popHead(dev.life ? 'UNLI LIFE' : hadPower > 1 ? '-2 HP  -1 PWR' : '-2 HP', dev.life ? '#7ff0e0' : '#ff5a64');
           Sound.sfx('hurt');
           Sound.sfx('grunt', (p.gruntN = ((p.gruntN || 0) + 1) % 2));
           game.hurtFlash = .3;

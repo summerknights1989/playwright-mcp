@@ -117,28 +117,17 @@
         if (next !== 'playing') clearControls();
       }
 
+      // Heat is now a canvas meter (drawHeatConduit); this just decays the per-shot recoil kick
+      // that the renderer reads for its flash/shimmer. The fill itself tweens in drawHudMeters.
       function updateHeatMeter(dt) {
-        if (!game.floor) return;
         heatKick = Math.max(0, heatKick - dt * 6);
-        const ratio = clamp(game.player.heat / HEAT_MAX, 0, 1);
-        const charge = game.player.weapon === 'heat' ? game.player.charge : 0;
-        if (charge !== (ui.heatMeter.chargeShown || 0)) {
-          ui.heatMeter.chargeShown = charge;
-          ui.heatMeter.classList.toggle('charging', charge > 0);
-          ui.heatMeter.style.setProperty('--charge', charge.toFixed(3));
-        }
-        if (Math.abs(ratio - heatShown) > .003 || heatKick > 0) {
-          heatShown = ratio;
-          ui.heatMeter.style.setProperty('--heat', ratio.toFixed(3));
-          ui.heatMeter.style.setProperty('--kick', heatKick.toFixed(2));
-        }
       }
 
       function syncHud() {
         const p = game.player;
         ui.hud.classList.toggle('legacy', !game.floor);
         ui.health.setAttribute('aria-label', `${p.hp} of ${p.maxHp} HP`);
-        ui.hud.classList.toggle('low-hp', p.hp === 1);
+        ui.hud.classList.toggle('low-hp', p.hp <= 2);
         ui.hud.dataset.weapon = p.weapon;
         if (ui.fireStick && WEAPONS[p.weapon]) {
           ui.fireStick.style.setProperty('--fire', WEAPONS[p.weapon].color);
@@ -155,11 +144,12 @@
           ui.powerMeter.setAttribute('aria-valuetext', `${WEAPONS[p.weapon]?.name || 'Gun'} power ${p.power} of ${POWER_MAX}`);
           ui.powerValue.hidden = false;
           ui.powerValue.textContent = String(p.power).padStart(2, '0');
-          ui.heatMeter.style.setProperty('--heat', (p.heat / HEAT_MAX).toFixed(3));
+          ui.heatHead.hidden = false;
           ui.heatMeter.setAttribute('aria-valuenow', String(Math.round(p.heat)));
           ui.heatMeter.classList.toggle('overheated', p.overheated);
           ui.heatMeter.classList.toggle('warn', !p.overheated && p.heat >= HEAT_WARN);
           ui.heatText.textContent = p.overheated ? 'OVERHEAT' : 'HEAT';
+          ui.hud.dataset.overheat = p.overheated ? '1' : '0';
           ui.fireStick.classList.toggle('overheated', p.overheated);
           ui.weaponLabel.textContent = p.overheated ? 'COOL' : 'PWR';
           ui.snapGraphic.hidden = p.skillCd > 0;
@@ -170,7 +160,6 @@
           ui.pauseSnapGuide.textContent = 'Tap DASH to dash ahead, drag to aim, 1.3s recharge; K, Shift, 3, LB or RB';
           ui.swap.classList.toggle('ready', p.skillCd === 0);
           ui.swap.setAttribute('aria-label', p.skillCd > 0 ? `Dash ready in ${Math.ceil(p.skillCd)} seconds` : 'Tap to dash ahead, drag to aim the dash');
-          ui.sector.textContent = `ROOM ${game.floor.active + 1}/${FLOOR_ROOMS}`;
           ui.credits.hidden = false;
           ui.credits.textContent = String(run.credits);
           ui.objective.textContent = room.cleared ? (game.floor.active === FLOOR_ROOMS - 1 ? 'EXIT >>' : room.gate.open ? 'GO >>' : 'NEXT ROOM >>') : `THREATS ${remaining}`;
@@ -180,6 +169,7 @@
         ui.powerMeter.hidden = true;
         ui.powerValue.hidden = true;
         ui.heatMeter.hidden = true;
+        ui.heatHead.hidden = true;
         ui.credits.hidden = true;
         ui.fireStick.classList.remove('overheated');
         ui.weapon.hidden = false;
@@ -200,7 +190,6 @@
           ui.objective.textContent = game.circuit.exitGate.open ? 'REACH TEST EXIT  >'
             : game.circuit.timer > 0 ? 'BLASTER 1: SNAP CABLE  >'
               : game.circuit.door.open ? 'SNAP TO UPPER BEACON  >' : 'PULSE BOTH SOCKETS  >';
-          ui.sector.textContent = `CIRCUIT BAY  ${game.circuit.nodes.filter(node => node.charged).length} OF 2 SOCKETS`;
           return;
         }
         if (game.gate.open) ui.objective.textContent = 'REACH THE SHUTTLE  >';
@@ -208,7 +197,6 @@
         else if (game.gate.seen) ui.objective.textContent = '<  FIND PULSE MODULE';
         else ui.objective.textContent = 'INSPECT SEALED RELAY  >';
         const room = clamp(Math.floor((p.x + p.w / 2) / ROOM_W), 0, 2);
-        ui.sector.textContent = `SECTOR 0${room + 1}  ${ROOMS[room]}`;
       }
 
       // Floor saves: the run is written at every floor start and cleared on death or completion.
@@ -278,6 +266,11 @@
         if (bootBlocking()) return;
         if (variant === 'floor') newRun();
         if (variant === 'floor') applyDeckTheme();
+        // Build 64: HP rescaled to a 10-cell bar (damage/heals doubled). Migrate pre-64 saves proportionally.
+        if (resumeData && resumeData.maxHp !== 10) {
+          resumeData.hp = Math.round((resumeData.hp / (resumeData.maxHp || 5)) * 10);
+          resumeData.maxHp = 10;
+        }
         game = makeGame(variant, resumeData ? { hp: resumeData.hp, maxHp: resumeData.maxHp, power: resumeData.power, weapon: resumeData.weapon } : null);
         resumeData = null;
         if (variant === 'floor') saveRun();
@@ -1024,7 +1017,7 @@
         return reels;
       }
       // tier: 'gold' (room 5: re-spins for coins, the only one with jackpots), 'silver' (room 3: one spin,
-      // one gun, sometimes two), 'bronze' (a rare drop: one spin of +1 HP, +1 PWR and one gun).
+      // one gun, sometimes two), 'bronze' (a rare drop: one spin of +2 HP, +1 PWR and one gun).
       function tierReels(tier, golden) {
         if (tier === 'gold') return rollReels(golden);
         const p = game.player;
@@ -1134,9 +1127,9 @@
             f.orbs.splice(i, 1);
             equipWeapon(o.gun, o.jackpot);
             if (o.jackpot && o.bonus) {
-              if (o.bonus !== 'pwr') p.hp = Math.min(p.maxHp, p.hp + 1);
+              if (o.bonus !== 'pwr') p.hp = Math.min(p.maxHp, p.hp + 2);
               if (o.bonus !== 'hp') p.power = Math.min(POWER_MAX, p.power + 1);
-              popHead(o.bonus === 'both' ? '+1 HP  +1 PWR' : o.bonus === 'hp' ? '+1 HP' : '+1 PWR', '#ffd36c');
+              popHead(o.bonus === 'both' ? '+2 HP  +1 PWR' : o.bonus === 'hp' ? '+2 HP' : '+1 PWR', '#ffd36c');
               syncHud();
             }
           }
@@ -1146,9 +1139,10 @@
         const p = game.player;
         const item = slotItem(key);
         if (key === 'hp') {
-          const n = jackpot ? 3 : 1;
+          const n = jackpot ? 6 : 2;
           p.hp = Math.min(p.maxHp, p.hp + n);
           popHead(`+${n} HP`, '#7dff9a');
+          Sound.sfx('heal');
         } else if (key === 'pwr' || key === p.weapon) {
           // +PWR card, or the gun already in hand: power instead of a duplicate.
           const n = key === 'pwr' ? 1 : jackpot ? 2 : 1;
@@ -1174,7 +1168,7 @@
         ui.slotTitle.textContent = s.jackpot ? 'JACKPOT' : '';
         ui.slotTitle.hidden = !s.jackpot;
         ui.slotPanel.classList.toggle('silver', s.tier === 'silver');
-        const bonusText = s.bonus === 'both' ? '+1 HP and +1 PWR' : s.bonus === 'hp' ? '+1 HP' : '+1 PWR';
+        const bonusText = s.bonus === 'both' ? '+2 HP and +1 PWR' : s.bonus === 'hp' ? '+2 HP' : '+1 PWR';
         const jackpotText = key => key === p.weapon ? `${WEAPONS[key].name} held: +2 PWR, ${bonusText}` : `${WEAPONS[key].name} with ${bonusText}`;
         ui.slotSub.textContent = s.jackpot ? jackpotText(guns[0]) : s.tier !== 'gold' ? 'One spin. Take one, or discard.' : 'Take one or discard. Press DOWN to roll again.';
         ui.slotCards.style.setProperty('--n', String(guns.length));

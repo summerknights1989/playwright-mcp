@@ -3,12 +3,15 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 63 — "FULL-FRAME PLAYFIELD" (the integer-zoom scene fills the screen edge-to-edge AND the
-  playfield grows into the extra rows: the floor + platform band + spawn heights drop by `scene.height − 240`,
-  so taller screens get more playable headroom instead of wasted ground; an active run shifts with the floor on
-  resize. Title/menu space art — planet, nebula, stars, asteroids — now renders to the live scene height so the
-  planet fills the bottom with no exposed cache edge. At 240px the layout is byte-identical to Build 62;
-  on top of Build 62 "CORE RENDERING, DASH OVERHAUL & DEV MODE")
+- **Current build:** 64 — "AUREL OVERHAUL & BOTTOM HUD REDESIGN" (the bottom HUD is enlarged with layered depth
+  and floats ~5% above the screen edge; PWR and Overheat are now twin canvas meters sharing one frame/width so
+  they line up exactly; HP/PWR/Overheat are dynamic animated bars; HP is a true 10-cell scale with damage/heals
+  doubled so hits-to-die is unchanged; the room number is gone and Coins + Threats Remaining sit in two separate
+  mini-containers. Aurel herself is redrawn at the same 16×26 hitbox — blonde + cobalt-cape identity kept, with a
+  teal visor sensor, pulsing chest core, gold belt, sculpted pauldrons and boot vents — plus a fuller animation
+  set, per-weapon muzzle flashes, landing ring / turn-skid / hurt-spark / heal-glint VFX and refined procedural
+  SFX. The original Royal Cobalt hero stays reachable at `?hero=classic`, mirroring `?mobs=classic`;
+  on top of Build 63 "FULL-FRAME PLAYFIELD")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -39,7 +42,50 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 63 — FULL-FRAME PLAYFIELD (this pass)
+## Build 64 — AUREL OVERHAUL & BOTTOM HUD REDESIGN (this pass)
+
+User: *"Aurel overhaul — character looks/design, animations, VFX and SFX brought up to the sharpened visual
+standard. Bottom HUD complete overhaul — enlarge it with stronger depth and visual harmony; leave ~5% empty
+space between the HUD and the bottom edge; PWR and Overheat bars must line up; upgrade HP/PWR/Overheat into
+dynamic animated bars; HP max/scale = 10; remove the room number; show Coins and Threats Remaining in two
+separate rows, each inside its own smaller GUI container."* HP scale chosen as **option A** (true `maxHp = 10`,
+damage/heals doubled ⇒ identical hits-to-die).
+
+1. **HP rescale (option A).** `maxHp = 10`; the single damage entry `hurt()` now does `p.hp -= 2` and every heal
+   `+2` (jackpot gun-card heal `6`), so five hits still kill and balance is unchanged. Low-HP gates moved to
+   `hp <= 2` (HUD class, bar heartbeat, heartbeat SFX). Pre-64 saves migrate to the 10-cell scale on resume.
+   Pop-ups/item text updated to the new scale (`-2 HP`, `+2 HP`, "Repairs two health cells"); PWR is unchanged
+   (1–20). The HP renderer already supported ten cells.
+2. **Bottom HUD redesign.** The plate is larger (`clamp(56px,11vh,96px)`, base `clamp(48px,11vh,100px)`) with
+   layered bevel/rims/gradient border and floats at `bottom: calc(5vh + safe-area)` — a ~5% gap above the screen
+   edge (verified 36px @720, 19.5px @390). The touch safe-band between D-pad and FIRE is preserved. The room
+   number (`#sector`) is removed. **Coins** and **Threats Remaining** each live in their own framed mini-container,
+   stacked in a right-hand side panel. **PWR and Overheat are now both canvas meters** (`#powerMeter`, `#heatMeter`)
+   in one grid column at one shared width (`M.powerW`) and the same `drawBarFrame`, so they align pixel-exactly
+   (the old DOM clip-path heat bar was the root cause of the misalignment). Width math drops the room block and
+   measures the side panel; meters are 11px tall on big screens, 7px on short/landscape phones so both rows fit.
+3. **Dynamic animated bars.** HP: ten cells with a travelling glint, shatter/heal FX and a low-HP heartbeat.
+   PWR: per-weapon flow skins + ignite/crack FX (kept). Overheat: a new `drawHeatConduit` with a fill that tweens
+   up fast / cools smooth, ember ticks, a bright leading edge, a travelling shimmer, warn pulse, overheat alarm
+   stripes, the heat-weapon charge overlay and a per-shot recoil flash. Proof: `shots/b64-hud-desktop.png`,
+   `shots/b64-hud-phone.png`, `shots/b64-hud-heat.png`.
+4. **Aurel overhaul.** New default `aurelParts` renderer + sharpened `AUREL` palette at the same 16×26 hitbox,
+   keeping the blonde + royal-cobalt cape identity: teal visor sensor, pulsing chest core, gold belt + buckle,
+   sculpted pauldrons, boot thruster vents, gold-hemmed cape, extra highlight tiers. Fuller animation: idle
+   breath/core pulse, run lean + stride, jump stretch / apex / fall poses, **landing squash**, **turn skid**
+   (lean + dust + scuff), fire recoil, dash ghosts. **Per-weapon muzzle flashes** (laser star, heat flame, arc
+   fork, spark fan, acid splash, plasma orb, void implosion, rainbow spectrum, pulse ring). New VFX: landing ring,
+   turn-skid dust, hurt spark (ring + flecks), heal glint (ring + rising sparkles). Refined SFX: landing cape
+   rustle, a warm `heal` chime, a `skid` scrape. `?hero=classic` keeps the original Royal Cobalt baseline reachable
+   (mirrors `?mobs=classic`); `?hero=ice` / `?hero=d` keep the earlier explorations. Proof:
+   `shots/b64-hero-aurel.png` vs `shots/b64-hero-classic.png`, `shots/b64-hero-land.png` (squash),
+   `shots/b64-hero-action.png` (running + firing + new HUD).
+
+Verified: smokes **205/205 + 144/144**; HUD geometry probe (PWR/HEAT aligned, ~5% bottom gap, no room number,
+two mini-containers) PASS on desktop + phone; hero portrait/action probes 0 page errors. `?mobs=classic` and
+`?hero=classic` baselines reachable. Bullet-pattern polish remains deferred (Build 63 note).
+
+## Build 63 — FULL-FRAME PLAYFIELD
 
 User: *"The elements need to be moved now since the screen has been expanded. Like the edge of the planet in
 main menu is exposed. In game the floor below has space — clear that gap below to expand the playing field.
