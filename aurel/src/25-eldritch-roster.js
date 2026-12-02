@@ -17,25 +17,26 @@
       // Per-species identity: name, title, glow (light / bullets), ichor (hit / death fluid),
       // body tones [dark, mid, light, hi], eye colour, and a parametric voice.
       const ELD = {
-        robot:          { name: 'PALE AUGUR',       glow: '#9fe8ff', ichor: '#bfe9ff', body: ['#20242e', '#3a4150', '#c9c2ae', '#f4ecd8'], eye: '#d8f6ff', voice: { f: 220, type: 'sawtooth', form: 1200, wet: .5 } },
+        robot:          { name: 'RIVET MK.I',       glow: '#ff6a4d', ichor: '#ffb0a0', body: ['#141c28', '#2e3c4e', '#5a6e82', '#8fa4b8'], eye: '#ff3b44', voice: { f: 240, type: 'square', form: 1600, wet: .12 } },
+        enforcer:       { name: 'PISTON MK.II',     glow: '#ff5a3c', ichor: '#ffab98', body: ['#101822', '#283648', '#50647a', '#8298ac'], eye: '#ff3b44', voice: { f: 190, type: 'sawtooth', form: 1300, wet: .12 } },
         slime:          { name: 'GRAVE MILK',       glow: '#c27bff', ichor: '#a86aff', body: ['#2a1245', '#4a2078', '#6e36a8', '#9a5ed0'], eye: '#e8d4ff', voice: { f: 140, type: 'sine', form: 520, wet: .8 } },
         sentry:         { name: 'WICK SENTINEL',    glow: '#ffc25b', ichor: '#ffd98a', body: ['#241a10', '#4e3a1e', '#a8823e', '#e8c878'], eye: '#fff0c0', voice: { f: 320, type: 'triangle', form: 1800, wet: .3 } },
         ceiling:        { name: 'CHOIR OF ONE',     glow: '#d68ad6', ichor: '#e9b6e9', body: ['#2a1424', '#5a2e50', '#a86a9a', '#e0a6d0'], eye: '#ffe0f4', voice: { f: 180, type: 'sine', form: 900, wet: .7 } },
         infected:       { name: 'HUSK CANTOR',      glow: '#b698de', ichor: '#cdb2f0', body: ['#1c1626', '#3a2e4e', '#7a6a96', '#b6a6cc'], eye: '#e6d8ff', voice: { f: 110, type: 'square', form: 620, wet: .6 } },
         infectedSentry: { name: 'SUTURE SERAPH',    glow: '#c4a0ff', ichor: '#d8c2ff', body: ['#20142e', '#42285e', '#8a5ec0', '#c4a0ee'], eye: '#f0e4ff', voice: { f: 400, type: 'sawtooth', form: 2600, wet: .4 } },
         bigslime:       { name: 'BROOD CHANCEL',    glow: '#c27bff', ichor: '#a86aff', body: ['#1e0c38', '#3a1860', '#582a8c', '#7e42b4'], eye: '#e8d4ff', voice: { f: 80, type: 'sine', form: 300, wet: .9 } },
-        warden:         { name: 'JAW BULWARK',      glow: '#f4b66f', ichor: '#ffd0a0', body: ['#241a12', '#4e3a26', '#c9b896', '#f4ecd8'], eye: '#ffe6b0', voice: { f: 90, type: 'square', form: 700, wet: .5 } },
+        warden:         { name: 'BULWARK MK.III',   glow: '#ff7a4d', ichor: '#ffc0a8', body: ['#161e2a', '#323e50', '#5e7080', '#94a8b8'], eye: '#ff3b44', voice: { f: 120, type: 'square', form: 900, wet: .1 } },
         hunter:         { name: 'FEVER APOSTLE',    glow: '#b06aff', ichor: '#a86aff', body: ['#241040', '#421c6e', '#62309c', '#8a4ec0'], eye: '#e0ccff', voice: { f: 500, type: 'sawtooth', form: 3000, wet: .35 } },
-        wardenPrime:    { name: 'PYRE HIEROPHANT',  glow: '#ffc25b', ichor: '#ff9a3c', body: ['#2a1408', '#5e2e12', '#c47a3a', '#ffc26b'], eye: '#fff0c0', voice: { f: 150, type: 'sawtooth', form: 1100, wet: .5 } },
+        wardenPrime:    { name: 'REGENT MK.IV',     glow: '#ff8a3c', ichor: '#ffc890', body: ['#1a2230', '#3a4658', '#6a7c8c', '#a0b2c0'], eye: '#ff3b44', voice: { f: 150, type: 'sawtooth', form: 1100, wet: .1 } },
         alphaHunter:    { name: 'SPINE THRONE',     glow: '#b87aff', ichor: '#9a5aff', body: ['#180830', '#301256', '#4c2280', '#6e36a8'], eye: '#dcc8ff', voice: { f: 260, type: 'square', form: 2000, wet: .4 } },
-        foreman:        { name: 'OSSUARY LANCE',    glow: '#ffb45a', ichor: '#ffd08a', body: ['#241a10', '#4e3a22', '#c9b896', '#f4ecd8'], eye: '#fff0c0', title: 'IT HAS ALWAYS KNOWN YOUR NAME.', voice: { f: 70, type: 'sawtooth', form: 400, wet: .5 } },
+        foreman:        { name: 'MARSHAL MK.V',     glow: '#ff5a2c', ichor: '#ffb080', body: ['#1a2230', '#3a4658', '#6a7c8c', '#a0b2c0'], eye: '#ff3b44', title: 'THE LEGION KNOWS YOUR NAME.', voice: { f: 70, type: 'sawtooth', form: 500, wet: .1 } },
         tarmother:      { name: 'MOTHER BELOW',     glow: '#c27bff', ichor: '#a86aff', body: ['#120626', '#260e48', '#421c70', '#62309c'], eye: '#e8d4ff', title: 'SHE WAS HERE BEFORE THE SHIP.', voice: { f: 60, type: 'sine', form: 250, wet: .9 } },
         amalgam:        { name: 'THE CHIASM',       glow: '#7ff0e0', ichor: '#b698de', body: ['#101c22', '#24404e', '#5e8a9a', '#a6e0d8'], eye: '#eafffa', title: 'THE AXES DO NOT AGREE.', voice: { f: 130, type: 'square', form: 1500, wet: .5 } },
         nullCantor:     { name: 'THE UNCHOIR*',     glow: '#c4a0ff', ichor: '#e8e0ff', body: ['#160e22', '#2e1e44', '#6a5a92', '#c4b2e8'], eye: '#f4f0ff', title: 'PROVISIONAL TEST PATTERN.', voice: { f: 200, type: 'sine', form: 1000, wet: .6 } }
       };
       // Build 50 display data, restored verbatim when ?mobs=classic so the baseline reads exactly as before.
       const ELD_LEGACY = {
-        robot: ['RIVET HOUND', '#7ff0e0'], slime: ['MORROW SLUG', '#a86aff'], sentry: ['KESTREL EYE', '#7ff0e0'],
+        robot: ['RIVET HOUND', '#7ff0e0'], enforcer: ['RIVET MK.II', '#7ff0e0'], slime: ['MORROW SLUG', '#a86aff'], sentry: ['KESTREL EYE', '#7ff0e0'],
         ceiling: ['CHOIR DRIP', '#b698de'], infected: ['GRIEF HUSK', '#b698de'], infectedSentry: ['SUTURE KITE', '#b698de'],
         bigslime: ['BROODWELL', '#c27bff'], warden: ['LOCKJAW BULWARK', '#f4b66f'], hunter: ['FEVER POUNCER', '#ff8ad6'],
         wardenPrime: ['CINDER REGENT', '#ffc25b'], alphaHunter: ['SPINE SOVEREIGN', '#ff8ad6'],
@@ -61,7 +62,7 @@
       // The namespace the integration points call. Methods are attached in 65 (logic) and 85 (render).
       const ELDRITCH = {
         SFX_KEYS: ['eldAggro', 'eldWindup', 'eldShard', 'eldOrb', 'eldBell', 'eldRain', 'eldWave',
-          'eldMineTick', 'eldMinePop', 'eldDeath', 'eldDeathBig', 'eldBossFall', 'eldWhisper']
+          'eldMineTick', 'eldMinePop', 'eldDeath', 'eldDeathBig', 'eldBossFall', 'eldWhisper', 'mechThrust']
       };
       const eldOf = e => ELD[e.species] || ELD.robot;
       // Soft cap: patterns ask before spawning so a busy room never melts the frame rate.

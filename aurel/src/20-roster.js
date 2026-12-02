@@ -7,18 +7,19 @@
       const TIER4_HUNTER_HP = 300;
       const CEIL_Y = 37;
       const SPECIES = {
-        robot: { kind: 'walker', tier: 1, hp: TIER1_HP, w: 34, h: 39, name: 'RIVET HOUND', design: 'rivet', glow: '#7ff0e0', scale: 1.3 },
+        robot: { kind: 'walker', tier: 1, hp: TIER1_HP, w: 20, h: 26, name: 'RIVET HOUND', design: 'rivet', glow: '#7ff0e0', scale: 1, family: 'robot', mech: true },
+        enforcer: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 26, h: 32, name: 'PISTON MK.II', design: 'rivet', glow: '#7ff0e0', scale: 1, family: 'robot', mech: true },
         slime: { kind: 'slime', tier: 1, hp: TIER1_HP, w: 26, h: 18, name: 'MORROW SLUG', design: 'morrow', glow: '#a86aff', organic: true },
         sentry: { kind: 'sentry', tier: 1, hp: TIER1_HP, w: 34, h: 21, name: 'KESTREL EYE', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1.3 },
         ceiling: { kind: 'ceiling', tier: 2, hp: TIER2_HP, w: 24, h: 16, name: 'CHOIR DRIP', design: 'choir', glow: '#b698de', organic: true, ceiling: true },
         infected: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 34, h: 39, name: 'GRIEF HUSK', design: 'grief', glow: '#b698de', organic: true, infected: true, scale: 1.3 },
         infectedSentry: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 21, name: 'SUTURE KITE', design: 'suture', glow: '#b698de', organic: true, air: true, infected: true, scale: 1.3 },
         bigslime: { kind: 'slime', tier: 3, hp: TIER3_HP, w: 40, h: 30, name: 'BROODWELL', design: 'brood', glow: '#c27bff', organic: true, big: true, ceilDrop: true },
-        warden: { kind: 'walker', tier: 3, hp: TIER3_HP, w: 34, h: 39, name: 'LOCKJAW BULWARK', design: 'lockjaw', glow: '#f4b66f', armored: true, scale: 1.3 },
+        warden: { kind: 'walker', tier: 3, hp: TIER3_HP, w: 32, h: 40, name: 'LOCKJAW BULWARK', design: 'lockjaw', glow: '#f4b66f', armored: true, scale: 1, family: 'robot', mech: true },
         hunter: { kind: 'slime', tier: 2, hp: TIER2_HP, w: 32, h: 24, name: 'FEVER POUNCER', design: 'fever', glow: '#b06aff', organic: true, hunter: true, ceilDrop: true },
-        wardenPrime: { kind: 'walker', tier: 4, hp: TIER4_WARDEN_HP, w: 34, h: 39, name: 'CINDER REGENT', design: 'regent', glow: '#ffc25b', armored: true, scale: 1.3 },
+        wardenPrime: { kind: 'walker', tier: 4, hp: TIER4_WARDEN_HP, w: 36, h: 46, name: 'CINDER REGENT', design: 'regent', glow: '#ffc25b', armored: true, scale: 1, family: 'robot', mech: true, hover: true },
         alphaHunter: { kind: 'slime', tier: 4, hp: TIER4_HUNTER_HP, w: 50, h: 36, name: 'SPINE SOVEREIGN', design: 'sovereign', glow: '#b87aff', organic: true, hunter: true, doubleLeap: true, ceilDrop: true },
-        foreman: { kind: 'boss', tier: 5, hp: 900, w: 56, h: 64, name: 'SPINDLE MARSHAL', design: 'marshal', glow: '#ffb45a', boss: 'foreman', scale: 2.1, title: 'THE LANCE KNOWS YOUR NAME.' },
+        foreman: { kind: 'boss', tier: 5, hp: 900, w: 56, h: 64, name: 'SPINDLE MARSHAL', design: 'marshal', glow: '#ffb45a', boss: 'foreman', scale: 1, family: 'robot', mech: true, hover: true, title: 'THE LANCE KNOWS YOUR NAME.' },
         tarmother: { kind: 'boss', tier: 5, hp: 1000, w: 144, h: 92, name: 'MOTHER OF SILT', design: 'mother', glow: '#c27bff', organic: true, boss: 'tarmother', big: true, title: 'EVERY SHADOW IS HERS.' },
         amalgam: { kind: 'boss', tier: 5, hp: 1200, w: 60, h: 62, name: 'CHIASM ENGINE', design: 'chiasm', glow: '#7ff0e0', boss: 'amalgam', scale: 2, title: 'THE AXES DO NOT AGREE.' },
         nullCantor: { kind: 'boss', tier: 5, hp: 780, w: 48, h: 58, name: 'NULL CANTOR*', design: 'cantor', glow: '#c4a0ff', boss: 'nullCantor', testOnly: true, provisional: true, title: 'PROVISIONAL TEST PATTERN.' }
@@ -27,7 +28,7 @@
       const SPECIES_KEYS = Object.keys(SPECIES);
       // The room's 20-100% maps linearly into its difficulty class. Basics and Moderates cap at two
       // simultaneous attackers; Hard, Specials, and Bosses may field three.
-      const TIER_CLASS = { robot: 0, slime: 0, sentry: 0, ceiling: 1, infected: 1, infectedSentry: 1, hunter: 1,
+      const TIER_CLASS = { robot: 0, enforcer: 1, slime: 0, sentry: 0, ceiling: 1, infected: 1, infectedSentry: 1, hunter: 1,
         bigslime: 2, warden: 2, wardenPrime: 3, alphaHunter: 3, foreman: 4, tarmother: 4, amalgam: 4 };
       const TIER_BANDS = [[.2, .45], [.4, .65], [.6, .8], [.85, 1]];
       const BOSS_LEVEL = { foreman: .85, tarmother: .95, amalgam: 1 };
@@ -54,8 +55,8 @@
       function speciesPool(deck, floor) {
         let pool;
         if (deck === 0) pool = floor === 0 ? ['robot', 'robot', 'slime', 'slime', 'sentry'] : ['robot', 'slime', 'slime', 'sentry', 'ceiling'];
-        else if (deck === 1) pool = ['robot', 'slime', 'sentry', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden'] : []);
-        else pool = ['robot', 'slime', 'sentry', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
+        else if (deck === 1) pool = ['robot', 'enforcer', 'slime', 'sentry', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden'] : []);
+        else pool = ['robot', 'enforcer', 'slime', 'sentry', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
         // Build 53: CHOIR OF ONE is retired from the eldritch roster — the goo family takes the ceiling
         // niche (T2–T4 slimes hang and drop). Classic keeps the original ceiling slime.
         if (!MOBS_CLASSIC) pool = pool.map(k => k === 'ceiling' ? (deck === 2 ? 'bigslime' : 'hunter') : k);

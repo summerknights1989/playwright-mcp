@@ -108,6 +108,31 @@
           e.flingTime = Math.max(0, e.flingTime - dt);
           e.x = clamp(e.x + e.flingVx * dt, e.lo, e.hi);
         }
+        // Build 57 thruster hover skill (T4 REGENT): lift off, hold altitude, strafe and fire aerial
+        // fans, then settle back to the deck. Ground tiers never enter this branch (sp.hover unset).
+        if (sp.hover && e.kind === 'walker') {
+          e.hoverCd = Math.max(0, (e.hoverCd || 0) - dt);
+          const pxh = p.x + p.w / 2, disth = pxh - e.x, activeh = e.room === game.floor.active;
+          if (!e.hovering && e.grounded && e.hoverCd <= 0 && e.awareness >= 1 && activeh && Math.abs(disth) < A.reach) {
+            e.hovering = true; e.hoverT = 1.9; e.hoverBaseY = e.y; e.grounded = false; e.surface = null; e.vy = 0;
+            e.intent = null; e.chargeTime = 0; Sound.sfx('mechThrust', ELD_VOICE(e));
+          }
+          if (e.hovering) {
+            e.hoverT -= dt;
+            const targetY = (e.hoverBaseY ?? (FLOOR - H)) - 26;
+            e.y += (targetY - e.y) * Math.min(1, dt * 5); e.vy = 0;
+            e.dir = Math.sign(disth) || e.dir;
+            e.x = clamp(e.x + e.dir * 30 * A.move * dt, e.lo, e.hi);
+            e.attackTimer -= dt;
+            if (e.attackTimer <= 0 && activeh && Math.abs(disth) < A.reach + 40) {
+              const aim = robotAim(e, p, e.dir), base = Math.atan2(aim.uy, aim.ux);
+              eldFan(e, aim.mx, aim.my, base, 5, .16, A.shotSpeed + 16, 'shard');
+              eldMuzzle(e, aim.mx, aim.my); Sound.sfx('eldShard', ELD_VOICE(e)); e.attackTimer = .5;
+            }
+            if (e.hoverT <= 0) { e.hovering = false; e.hoverCd = 5 + Math.random() * 3; e.vy = 20; }
+            return;
+          }
+        }
         if (!e.grounded) {
           const oldFeet = e.y + H;
           e.vy = Math.min(e.vy + 640 * dt, 420); e.y += e.vy * dt;
@@ -203,6 +228,7 @@
           let intent;
           const r = Math.random();
           if (e.species === 'robot') intent = r < .6 ? 'fan' : 'gnash';
+          else if (e.species === 'enforcer') intent = r < .55 ? 'burst' : 'fan';
           else if (e.species === 'infected') intent = r < .55 ? 'fan' : 'toll';
           else if (e.species === 'warden') intent = r < .5 ? 'burst' : 'gnash';
           else intent = levelGap < 18 && r < .3 ? 'wave' : r < .5 ? 'fan' : r < .78 ? 'pyre' : 'gnash';
@@ -540,6 +566,30 @@
         eldAmbient(e, dt);
         if (!e.introduced && active) { e.introduced = true; f.bossBanner = 3; f.bossName = sp.name; f.bossTitle = sp.title; Sound.sfx('eldAggro', { ...ELD_VOICE(e), vol: 1.4 }); }
         if (e.grounded && !e.surface) { e.surface = surfaceBelow(e.x, e.y + H); settleRobotPatrol(e); }
+        // Build 57 MARSHAL thruster hover (T5): periodically lift on thrusters, rain a radial barrage
+        // from altitude, then settle back to the deck. First lift comes a few seconds into the fight.
+        if (sp.hover && e.species === 'foreman') {
+          e.hoverCd = Math.max(0, (e.hoverCd ?? 5) - dt);
+          if (!e.hovering && e.grounded && e.hoverCd <= 0 && active && !e.intent && e.chargeTime <= 0 && !e.spiral) {
+            e.hovering = true; e.hoverT = 2.2; e.hoverBaseY = e.y; e.grounded = false; e.surface = null; e.vy = 0;
+            Sound.sfx('mechThrust', { ...ELD_VOICE(e), vol: 1.2 });
+          }
+          if (e.hovering) {
+            e.hoverT -= dt;
+            const targetY = (e.hoverBaseY ?? (FLOOR - H)) - 34;
+            e.y += (targetY - e.y) * Math.min(1, dt * 4); e.vy = 0;
+            e.dir = Math.sign(distance) || e.dir;
+            e.x = clamp(e.x + e.dir * 24 * dt, e.lo + 20, e.hi - 20);
+            e.attackTimer -= dt;
+            if (e.attackTimer <= 0 && active) {
+              const cx = e.x, cy = e.y + H * .4, ga = Math.atan2(p.y + p.h / 2 - cy, px - cx);
+              eldRing(e, cx, cy, 10, A.shotSpeed + 10, ga, 1.4, {});
+              Sound.sfx('eldOrb', ELD_VOICE(e)); e.attackTimer = .7;
+            }
+            if (e.hoverT <= 0) { e.hovering = false; e.hoverCd = 6 + Math.random() * 3; e.vy = 30; }
+            return;
+          }
+        }
         if (!e.grounded) {
           if (fallActor(e, dt)) {
             e.squash = 1;

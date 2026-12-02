@@ -654,11 +654,191 @@
         });
       }
 
+      // ---------- Build 57 STEEL LEGION: uninfected robot family (T1–T5). Sci-fi terminator chassis
+      // that share the hull's material language — dark recess + lit top-left bevel, rivets, a cyan
+      // environment glint and ambient occlusion. Indicator lamps idle dim and blaze RED when the unit
+      // turns aggressive (intent / windup / charge / awareness). T4/T5 ride thrusters (hover skill).
+      const MECH_RED = '#ff3b44', MECH_REDHI = '#ffa090', MECH_CYAN = '#7ff0e0', MECH_AMBER = '#ffb45a';
+      function mechAggro(e) {
+        const wind = e.intent ? clamp(1 - e.windup / Math.max(.001, e.windupMax || 1), 0, 1) : 0;
+        const hot = (e.intent || e.chargeTime > 0 || e.volley > 0) ? .5 : 0;
+        const aware = clamp((e.awareness || 0) - 1, 0, 1) * .3;
+        return clamp(Math.max(hot + wind * .5, aware), 0, 1);
+      }
+      // Recessed indicator lamp: dark socket, dim lens at rest, blazing red + bloom when hot.
+      function mechLight(x, y, r, k, col) {
+        const c = col || MECH_RED;
+        rect(x - r - 1, y - r - 1, r * 2 + 3, r * 2 + 3, '#05030a');
+        pixelCircle(x, y, r, k < .45 ? '#40181c' : c);
+        if (k >= .45) rect(x - 1, y - 1, 2, 2, MECH_REDHI);
+        if (k > .55) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.globalAlpha = Math.min(.85, (k - .55) * 1.6); g.drawImage(lightSprite(c), x - r * 3, y - r * 3, r * 6, r * 6); g.restore(); g.imageSmoothingEnabled = false; }
+      }
+      // Beveled armor box: recess outline, mid fill, lit top-left bevel, dark bottom-right recess.
+      function mechBox(x, y, w, h, b) {
+        rect(x, y, w, h, b[0]);
+        rect(x + 1, y + 1, w - 2, h - 2, b[1]);
+        rect(x + 1, y + 1, w - 2, 1, b[2]);
+        rect(x + 1, y + 1, 1, h - 2, b[2]);
+        rect(x + 1, y + h - 2, w - 2, 1, b[0]);
+        rect(x + w - 2, y + 2, 1, h - 3, b[0]);
+      }
+      function mechRivet(x, y, b) { rect(x, y, 1, 1, b[3]); rect(x, y + 1, 1, 1, b[0]); }
+      function mechPiston(x0, y0, x1, y1, w, b) {
+        pixelLine(x0, y0, x1, y1, b[0], w + 1);
+        pixelLine(x0, y0, x1, y1, b[2], Math.max(1, w - 1));
+      }
+      function mechGlint(x, y, w) { rect(x, y, w, 1, MECH_CYAN); }
+      // Thruster exhaust plume (downward), k = thrust 0..1.
+      function mechThrust(x, y, len, k, t) {
+        if (k <= .02) return;
+        const flick = Math.sin(t * 34 + x * 2) * .5 + .5;
+        const L = len * (.5 + k * .7 + flick * .25);
+        g.save(); g.globalCompositeOperation = 'lighter';
+        fillPoly([[x - 3, y], [x + 3, y], [x + 1, y + L], [x - 1, y + L]], '#ff7a3c');
+        fillPoly([[x - 2, y], [x + 2, y], [x, y + L * .65]], '#ffe08a');
+        g.globalAlpha = .45; g.imageSmoothingEnabled = true; g.drawImage(lightSprite('#ff8a3c'), x - 7, y - 2, 14, L + 8);
+        g.restore(); g.imageSmoothingEnabled = false;
+      }
+      // T1 — RIVET MK.I: light bipedal scout, cyclops optic, arm cannon. As tall as the MC (26).
+      function drawRivet(e, cam, p) {
+        const { feet, t, wind, seed } = p, d = p.d, b = d.body, k = mechAggro(e);
+        const bob = e.grounded ? Math.abs(Math.sin(t * 10 + seed)) : 0;
+        const recoil = e.volley > 0 || (e.intent && wind > .8) ? 1 : 0;
+        artFrame(p, feet, () => {
+          const cy = -bob;
+          for (const [lx, ph] of [[-4, 0], [4, Math.PI]]) {
+            const sw = e.grounded ? Math.sin(t * 10 + seed + ph) * 2 : 0;
+            mechPiston(lx, -11 + cy, lx + sw, -2, 2, b);
+            rect(lx + sw - 2, -2, 4, 2, b[0]); rect(lx + sw - 2, -2, 4, 1, b[2]);
+          }
+          mechBox(-5, -14 + cy, 10, 4, b);
+          mechBox(-6, -22 + cy, 12, 9, b);
+          mechGlint(-5, -21 + cy, 6); mechRivet(-4, -16 + cy, b); mechRivet(3, -16 + cy, b);
+          mechLight(0, -18 + cy, 2, k);
+          mechBox(-7, -22 + cy, 3, 4, b);
+          mechBox(-4, -26 + cy, 8, 5, b);
+          mechLight(1, -24 + cy, 2, k);
+          pixelLine(-2, -26 + cy, -3, -30 + cy, b[2], 1); rect(-3, -31 + cy, 1, 2, k > .5 ? MECH_RED : MECH_CYAN);
+          mechBox(4 - recoil, -19 + cy, 7, 4, b); rect(10 - recoil, -18 + cy, 2, 2, b[0]);
+          mechLight(11 - recoil, -17 + cy, 1, k);
+        });
+      }
+      // T2 — PISTON MK.II: medium assault frame, twin shoulder pistons, visor slit, arm rifle.
+      function drawPiston(e, cam, p) {
+        const { feet, t, wind, seed } = p, d = p.d, b = d.body, k = mechAggro(e);
+        const bob = e.grounded ? Math.abs(Math.sin(t * 8 + seed)) * 1.2 : 0;
+        const recoil = e.volley > 0 ? 1.5 : 0;
+        artFrame(p, feet, () => {
+          const cy = -bob;
+          for (const [lx, ph] of [[-6, 0], [6, Math.PI]]) {
+            const sw = e.grounded ? Math.sin(t * 8 + seed + ph) * 2.5 : 0;
+            mechPiston(lx, -13 + cy, lx + sw, -2, 3, b);
+            rect(lx + sw - 3, -2, 6, 2, b[0]); rect(lx + sw - 3, -2, 6, 1, b[2]);
+          }
+          mechBox(-7, -16 + cy, 14, 4, b);
+          mechBox(-9, -27 + cy, 18, 12, b);
+          mechGlint(-8, -26 + cy, 8);
+          for (let i = 0; i < 3; i++) mechRivet(-7 + i * 6, -22 + cy, b);
+          mechLight(0, -21 + cy, 2, k);
+          mechBox(-12, -28 + cy, 4, 7, b); mechBox(8, -28 + cy, 4, 7, b);
+          mechLight(-10, -26 + cy, 1, k); mechLight(10, -26 + cy, 1, k);
+          mechBox(-5, -32 + cy, 10, 6, b);
+          rect(-3, -29 + cy, 7, 2, k < .45 ? '#40181c' : MECH_RED);
+          if (k >= .45) { g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true; g.globalAlpha = k * .6; g.drawImage(lightSprite(MECH_RED), -6, -32 + cy, 12, 8); g.restore(); g.imageSmoothingEnabled = false; }
+          mechBox(6 - recoil, -24 + cy, 9, 4, b); rect(14 - recoil, -23 + cy, 3, 2, b[0]);
+          mechLight(16 - recoil, -22 + cy, 1, k);
+        });
+      }
+      // T3 — BULWARK MK.III: heavy armored slab, big shoulder plates, recessed head, shield arm.
+      function drawBulwark(e, cam, p) {
+        const { feet, t, wind, seed } = p, d = p.d, b = d.body, k = mechAggro(e);
+        const crouch = e.intent === 'gnash' ? wind * 3 : e.chargeTime > 0 ? 3 : 0;
+        const bob = e.grounded ? Math.abs(Math.sin(t * 6 + seed)) : 0;
+        artFrame(p, feet, () => {
+          const cy = -crouch - bob;
+          for (const lx of [-9, 9]) {
+            const sw = e.grounded ? Math.sin(t * 6 + seed + (lx > 0 ? Math.PI : 0)) * 2 : 0;
+            mechBox(lx - 4 + sw, -10 + cy, 8, 10, b);
+            rect(lx - 5 + sw, -2, 10, 2, b[0]); rect(lx - 5 + sw, -2, 10, 1, b[2]);
+          }
+          fillPoly([[-15, -12 + cy], [-14, -36 + cy], [14, -36 + cy], [15, -12 + cy]], b[0]);
+          fillPoly([[-12, -14 + cy], [-11, -34 + cy], [11, -34 + cy], [12, -14 + cy]], b[1]);
+          fillPoly([[-11, -34 + cy], [11, -34 + cy], [10, -32 + cy], [-10, -32 + cy]], b[2]);
+          mechGlint(-10, -33 + cy, 9);
+          for (let i = 0; i < 3; i++) { rect(-11, -30 + i * 7 + cy, 22, 1, b[0]); mechRivet(-10, -28 + i * 7 + cy, b); mechRivet(9, -28 + i * 7 + cy, b); }
+          mechLight(0, -24 + cy, 3, k);
+          mechBox(-18, -36 + cy, 6, 10, b); mechBox(12, -36 + cy, 6, 10, b);
+          mechLight(-15, -32 + cy, 1, k); mechLight(15, -32 + cy, 1, k);
+          mechBox(-4, -40 + cy, 8, 5, b);
+          mechLight(0, -38 + cy, 2, k);
+          const raise = e.intent === 'burst' ? wind * 2 : 0;
+          mechBox(13, -30 + cy - raise, 5, 16, b); rect(17, -28 + cy - raise, 1, 12, b[3]);
+          mechLight(15, -22 + cy - raise, 1, k);
+        });
+      }
+      // T4 — REGENT MK.IV: elite hover frame, thruster legs, heat-sink fins, crown sensors, dual cannons.
+      function drawRegent(e, cam, p) {
+        const { feet, t, wind, seed } = p, d = p.d, b = d.body, k = mechAggro(e);
+        const hov = e.hovering ? 1 : 0;
+        const bob = Math.sin(t * 3 + seed) * (hov ? 2 : 1);
+        const recoil = e.volley > 0 ? 1.5 : 0;
+        artFrame(p, feet, () => {
+          const cy = -bob;
+          for (const lx of [-7, 7]) {
+            mechPiston(lx, -16 + cy, lx * 1.3, -4 + cy, 3, b);
+            mechBox(lx * 1.3 - 3, -6 + cy, 6, 5, b);
+            if (hov || !e.grounded) mechThrust(lx * 1.3, -1 + cy, 12, hov ? 1 : .5, t);
+          }
+          fillPoly([[-10, -16 + cy], [-8, -38 + cy], [8, -38 + cy], [10, -16 + cy]], b[0]);
+          fillPoly([[-8, -18 + cy], [-6, -36 + cy], [6, -36 + cy], [8, -18 + cy]], b[1]);
+          fillPoly([[-6, -36 + cy], [6, -36 + cy], [5, -34 + cy], [-5, -34 + cy]], b[2]);
+          mechGlint(-5, -35 + cy, 6); mechLight(0, -27 + cy, 3, k);
+          for (const fx of [-11, 11]) {
+            fillPoly([[fx, -34 + cy], [fx + (fx > 0 ? 5 : -5), -30 + cy], [fx + (fx > 0 ? 4 : -4), -18 + cy], [fx, -20 + cy]], b[0]);
+            rect(fx + (fx > 0 ? 1 : -2), -30 + cy, 1, 10, k > .5 ? MECH_RED : b[2]);
+          }
+          mechBox(-5, -44 + cy, 10, 7, b); mechLight(0, -41 + cy, 2, k);
+          for (const cx of [-4, 0, 4]) { pixelLine(cx, -44 + cy, cx, -47 + cy, b[2], 1); rect(cx, -48 + cy, 1, 2, k > .5 ? MECH_RED : MECH_CYAN); }
+          mechBox(7 - recoil, -32 + cy, 9, 3, b); mechBox(7 - recoil, -24 + cy, 9, 3, b);
+          mechLight(15 - recoil, -31 + cy, 1, k); mechLight(15 - recoil, -23 + cy, 1, k);
+          mechBox(-12, -38 + cy, 4, 6, b); mechBox(8, -38 + cy, 4, 6, b);
+        });
+      }
+      // T5 — MARSHAL MK.V: command boss, thruster skirt, massive torso, shoulder cannons, command crown.
+      function drawMarshal(e, cam, p) {
+        const { feet, t, wind, seed } = p, d = p.d, b = d.body, k = mechAggro(e);
+        const hov = e.hovering ? 1 : 0;
+        const bob = Math.sin(t * 2 + seed) * (hov ? 2.5 : 1);
+        const recoil = (e.volley > 0 || (e.intent === 'fan' && wind > .8)) ? 2 : 0;
+        artFrame(p, feet, () => {
+          const cy = -bob;
+          fillPoly([[-20, -16 + cy], [20, -16 + cy], [16, -4 + cy], [-16, -4 + cy]], b[0]);
+          fillPoly([[-17, -15 + cy], [17, -15 + cy], [14, -6 + cy], [-14, -6 + cy]], b[1]);
+          for (const tx of [-12, -4, 4, 12]) { mechBox(tx - 3, -6 + cy, 6, 4, b); if (hov || !e.grounded) mechThrust(tx, -2 + cy, 16, hov ? 1 : .6, t); }
+          mechLight(-14, -10 + cy, 1, k); mechLight(14, -10 + cy, 1, k);
+          fillPoly([[-22, -18 + cy], [-20, -52 + cy], [20, -52 + cy], [22, -18 + cy]], b[0]);
+          fillPoly([[-19, -20 + cy], [-17, -50 + cy], [17, -50 + cy], [19, -20 + cy]], b[1]);
+          fillPoly([[-17, -50 + cy], [17, -50 + cy], [15, -47 + cy], [-15, -47 + cy]], b[2]);
+          mechGlint(-15, -48 + cy, 14);
+          mechBox(-12, -44 + cy, 24, 18, b);
+          for (let i = 0; i < 3; i++) { mechRivet(-10, -42 + i * 6 + cy, b); mechRivet(9, -42 + i * 6 + cy, b); }
+          mechLight(0, -35 + cy, 4, k);
+          mechBox(-28, -52 + cy, 9, 14, b); mechBox(19, -52 + cy, 9, 14, b);
+          rect(-26, -54 + cy, 5, 3, b[0]); rect(21, -54 + cy, 5, 3, b[0]);
+          mechLight(-24, -46 + cy, 2, k); mechLight(24, -46 + cy, 2, k);
+          mechBox(-8, -62 + cy, 16, 11, b); mechLight(0, -57 + cy, 3, k);
+          for (const cx of [-6, -2, 2, 6]) { pixelLine(cx, -62 + cy, cx, -66 + cy, b[2], 1); rect(cx, -67 + cy, 1, 2, k > .5 ? MECH_RED : MECH_AMBER); }
+          mechBox(18 - recoil, -40 + cy, 12, 5, b); rect(29 - recoil, -39 + cy, 3, 3, b[0]);
+          mechLight(31 - recoil, -38 + cy, 1, k);
+          for (const vx of [-24, 24]) { rect(vx, -44 + cy, 2, 16, b[0]); rect(vx, -42 + cy, 1, 12, k > .5 ? MECH_RED : b[2]); }
+        });
+      }
+
       const ELD_DRAW = {
-        robot: drawPaleAugur, slime: drawGraveMilk, sentry: drawWickSentinel, ceiling: drawChoirOfOne,
-        infected: drawHuskCantor, infectedSentry: drawSutureSeraph, bigslime: drawBroodChancel, warden: drawJawBulwark,
-        hunter: drawFeverApostle, wardenPrime: drawPyreHierophant, alphaHunter: drawSpineThrone,
-        foreman: drawOssuaryLance, tarmother: drawMotherBelow, amalgam: drawTheChiasm, nullCantor: drawTheUnchoir
+        robot: drawRivet, enforcer: drawPiston, slime: drawGraveMilk, sentry: drawWickSentinel, ceiling: drawChoirOfOne,
+        infected: drawHuskCantor, infectedSentry: drawSutureSeraph, bigslime: drawBroodChancel, warden: drawBulwark,
+        hunter: drawFeverApostle, wardenPrime: drawRegent, alphaHunter: drawSpineThrone,
+        foreman: drawMarshal, tarmother: drawMotherBelow, amalgam: drawTheChiasm, nullCantor: drawTheUnchoir
       };
 
       // ---------- telegraphs: every pattern shows its intent before it fires ----------

@@ -131,20 +131,20 @@ ok(!!A, 'harness hook exposed');
 if (!A) process.exit(1);
 section('load');
 ok(A.BUILD >= 51, 'BUILD >= 51 (got ' + A.BUILD + ')');
-ok(Object.keys(A.SPECIES).length === 15, '15 species (got ' + Object.keys(A.SPECIES).length + ')');
+ok(Object.keys(A.SPECIES).length === 16, '16 species (got ' + Object.keys(A.SPECIES).length + ')');
 ok(A.mobsClassic === CLASSIC, 'mobsClassic flag matches query (' + A.mobsClassic + ')');
 
 // ---------- table invariants vs Build 50 baseline ----------
-// Build 53 approved geometry: slime family one-per-tier; T5 MOTHER BELOW doubled to 144x92.
-// CHOIR OF ONE (ceiling) is retired from the eldritch roster (classic keeps it); T2–T4 goo hang/drop.
+// Build 57 STEEL LEGION geometry: uninfected robot family one-per-tier, T1 RIVET as tall as the MC (26),
+// scaling up to the T5 MARSHAL boss. Slime family unchanged (Build 53/54). CHOIR OF ONE retired in eld.
 const BASE = {
-  robot: ['walker', 1, 120, 34, 39], slime: ['slime', 1, 120, 26, 18], sentry: ['sentry', 1, 120, 34, 21],
+  robot: ['walker', 1, 120, 20, 26], enforcer: ['walker', 2, 180, 26, 32], slime: ['slime', 1, 120, 26, 18], sentry: ['sentry', 1, 120, 34, 21],
   ceiling: ['ceiling', 2, 180, 24, 16], infected: ['walker', 2, 180, 34, 39], infectedSentry: ['sentry', 2, 180, 34, 21],
-  hunter: ['slime', 2, 180, 32, 24], bigslime: ['slime', 3, 240, 40, 30], warden: ['walker', 3, 240, 34, 39],
-  wardenPrime: ['walker', 4, 360, 34, 39], alphaHunter: ['slime', 4, 300, 50, 36],
+  hunter: ['slime', 2, 180, 32, 24], bigslime: ['slime', 3, 240, 40, 30], warden: ['walker', 3, 240, 32, 40],
+  wardenPrime: ['walker', 4, 360, 36, 46], alphaHunter: ['slime', 4, 300, 50, 36],
   foreman: ['boss', 5, 900, 56, 64], tarmother: ['boss', 5, 1000, 144, 92], amalgam: ['boss', 5, 1200, 60, 62], nullCantor: ['boss', 5, 780, 48, 58]
 };
-section('geometry / HP (Build 53 approved tables)');
+section('geometry / HP (Build 57 robot ladder + Build 53 slime tables)');
 for (const [k, [kind, tier, hp, w, h]] of Object.entries(BASE)) {
   const sp = A.SPECIES[k];
   ok(sp && sp.kind === kind && sp.tier === tier && sp.hp === hp && sp.w === w && sp.h === h,
@@ -290,6 +290,32 @@ if (!CLASSIC) {
   } else ok(false, 'spit produced a projectile to check landing');
 } else {
   console.log('  (classic path: eld spit telegraph not asserted)');
+}
+
+// ---------- Build 57 STEEL LEGION: uninfected robot family (T1–T5), one per tier ----------
+section('steel legion (robot family)');
+if (!CLASSIC) {
+  const ladder = ['robot', 'enforcer', 'warden', 'wardenPrime', 'foreman'];
+  ok(ladder.every(k => A.SPECIES[k].family === 'robot' && A.SPECIES[k].mech === true), 'all 5 uninfected robots flagged as the robot family');
+  ok(A.SPECIES.robot.h === 26, 'T1 RIVET is as tall as the MC (26px)');
+  let asc = true; for (let i = 1; i < ladder.length; i++) if (A.SPECIES[ladder[i]].h <= A.SPECIES[ladder[i - 1]].h) asc = false;
+  ok(asc, 'robot size ladder strictly increases T1 -> T5');
+  ok(A.SPECIES.wardenPrime.hover === true && A.SPECIES.foreman.hover === true, 'T4 REGENT + T5 MARSHAL have the thruster hover skill');
+  ok(!A.SPECIES.robot.hover && !A.SPECIES.enforcer.hover && !A.SPECIES.warden.hover, 'T1–T3 robots are ground units');
+  seedRng(5700);
+  const g1 = freshGame(); g1.player.x = 300; g1.player.invuln = 1e9;
+  const en = A.spawnSpecies('enforcer', 400, 194, 0, .7); en.awareness = 2; en.calmT = 99;
+  let enIntent = false;
+  for (let i = 0; i < 240; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); if (en.intent === 'burst' || en.intent === 'fan') enIntent = true; }
+  ok(enIntent, 'T2 ENFORCER joins the fight and attacks (burst / fan)');
+  seedRng(5701);
+  const g2 = freshGame(); g2.player.x = 350; g2.player.invuln = 1e9;
+  const wp = A.spawnSpecies('wardenPrime', 400, 194, 0, .9); wp.awareness = 2; wp.calmT = 99; wp.hoverCd = 0;
+  const groundY = wp.y; let hovered = false, lifted = false;
+  for (let i = 0; i < 300; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); if (wp.hovering) hovered = true; if (wp.y < groundY - 12) lifted = true; }
+  ok(hovered && lifted, 'T4 REGENT thruster-hover lifts it off the deck');
+} else {
+  console.log('  (classic path: STEEL LEGION overhaul is eldritch-only)');
 }
 
 // ---------- SFX: every eldritch voice creates audio nodes ----------

@@ -559,6 +559,14 @@
             noise(at, out, .35, .05, 'lowpass', v.form, 120, 1);
             noise(at + .04, out, .2, .03, 'bandpass', v.form * .7, 200, 1.5);
           },
+          // Build 57 STEEL LEGION thruster: ignition whoosh + sustained burn for the T4/T5 hover skill.
+          mechThrust({ pan = 0, vol = 1, key = 'robot' } = {}) {
+            const v = (ELD[key] || ELD.robot).voice, out = panned(pan, vol * .8);
+            noise(at, out, .5, .05, 'lowpass', v.form * 1.2, 200, 1);
+            noise(at, out, .45, .03, 'bandpass', v.form * 2, v.form * .5, 1.5);
+            tone(at, out, 'sawtooth', v.f * .5, v.f * .3, .5, .04, .02);
+            tone(at, out, 'sine', v.f * .25, v.f * .2, .55, .05, .03);
+          },
           eldMineTick({ pan = 0, vol = 1, key = 'robot' } = {}) {
             const v = (ELD[key] || ELD.robot).voice, out = panned(pan, vol * .6);
             tone(at, out, 'square', v.f * 4, v.f * 4, .025, .016);
