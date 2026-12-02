@@ -42,6 +42,12 @@
       function eldOrb(e, mx, my, ux, uy, speed, o = {}) {
         return eldPush({ sp: e.species, x: mx - 4, y: my - 4, w: 9, h: 9, vx: ux * speed, vy: uy * speed, dirX: ux, dirY: uy, life: o.life || 3.4, glow: o.glow, shape: 'orb' });
       }
+      // A lobbed goo orb that follows the exact ballistic arc shown by the telegraph (drawLobArc /
+      // drawLobTarget). Build 56: the spit used to fire a straight orb along the lob's initial tangent,
+      // so the outline landed at the player's feet while the shot sailed over them. Now it flies the arc.
+      function eldLob(e, sx, sy, lob, o = {}) {
+        return eldPush({ sp: e.species, x: sx - 4, y: sy - 4, w: 9, h: 9, vx: lob.vx, vy: lob.vy, g: lob.g, dirX: Math.sign(lob.vx) || 1, dirY: 0, life: o.life || 3, glow: o.glow, shape: 'orb' });
+      }
       function eldWisp(e, mx, my, ux, uy, speed, o = {}) {
         const b = eldOrb(e, mx, my, ux, uy, speed, o);
         if (b) { b.shape = 'wisp'; b.wisp = { amp: o.amp || 26, freq: o.freq || 7, base: uy * speed }; b.vx = ux * speed; }
@@ -321,11 +327,11 @@
             const was = e.intent;
             const dir = Math.sign(distance) || e.dir; e.dir = dir;
             if (e.intent === 'spit') {
-              const speed = A.shotSpeed + 6;
+              // Fire the locked lob's actual arc so the projectile matches the telegraphed landing point.
               if (sp.big) {
                 const lobs = e.lobs || tarFanLobs(e.x, e.y + 4, p, .2, 5, 1);
-                for (const lob of lobs) { const a = Math.atan2(lob.vy, lob.vx); eldOrb(e, e.x, e.y + 4, Math.cos(a), Math.sin(a), speed, { life: 2.6 }); }
-              } else { const lob = e.lob || lobAt(e.x, e.y + 4, p); const a = Math.atan2(lob.vy, lob.vx); eldOrb(e, e.x, e.y + 4, Math.cos(a), Math.sin(a), speed * .8, { life: 2.8 }); }
+                for (const lob of lobs) eldLob(e, e.x, e.y + 4, lob, { life: 2.6 });
+              } else eldLob(e, e.x, e.y + 4, e.lob || lobAt(e.x, e.y + 4, p), { life: 2.8 });
               eldMuzzle(e, e.x, e.y + 4); Sound.sfx('eldOrb', ELD_VOICE(e)); e.lob = null; e.lobs = null;
             } else if (e.intent === 'wail') {
               eldRing(e, e.x, e.y + H / 2, 4, 76, 0, .01, { rot: Math.PI / 4 }); e.spikeT = .26; e.squash = .6;

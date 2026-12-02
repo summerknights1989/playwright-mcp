@@ -670,7 +670,9 @@
           const n = it === 'cross' ? 5 : it === 'fan' && (e.species === 'wardenPrime' || e.kind === 'boss') ? 5 : it === 'volley' ? 3 : 3;
           drawAimFan(e.aimLock, cam, n, it === 'cross' ? .22 : .12, glow, .5 + k * .3, 132);
         }
-        if ((it === 'toll' || it === 'pyre' || it === 'spit') && e.lob) { drawLobArc(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow, e.lobs ? .2 : 0); drawLobTarget(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow); }
+        if ((it === 'toll' || it === 'pyre') && e.lob) { drawLobArc(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow, e.lobs ? .2 : 0); drawLobTarget(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow); }
+        // Goo spit fires from the mouth (e.x, e.y+4) — draw the arc + landing target from that exact point.
+        if (it === 'spit' && e.lob) { drawLobArc(e.x, e.y + 4, e.lob, cam, glow, 0); drawLobTarget(e.x, e.y + 4, e.lob, cam, glow); }
         if (it === 'spit' && e.lobs) for (const lob of e.lobs) drawLobArc(e.x, e.y + 4, lob, cam, glow, 0);
         if (it === 'crossbells' && e.lobs) for (const s of e.lobs) { drawLobArc(s.sx, s.sy, s.lob, cam, glow, 0); drawLobTarget(s.sx, s.sy, s.lob, cam, glow); }
         if (it === 'gnash' || e.chargeTime > 0) drawMachineChargeLane(e, cam, glow);

@@ -265,6 +265,33 @@ if (!CLASSIC && A.GOO_TEMPER) {
   console.log('  (classic path: goo temperament not asserted)');
 }
 
+// ---------- Build 56 projectile telegraph match: the spit flies the arc it outlines ----------
+section('projectile telegraph match');
+if (!CLASSIC) {
+  seedRng(5150);
+  const gg = freshGame();
+  const pp = gg.player; pp.x = 300; pp.invuln = 1e9;
+  const ee = A.spawnSpecies('slime', 400, 194, 0, .9);
+  ee.awareness = 2; ee.calmT = 99; ee.attackTimer = 0; gg.floor.attackCooldown = 0;
+  ee.grounded = true; ee.jumpCd = 999; ee.intent = 'spit'; ee.windup = ee.windupMax = .6;
+  let lob = null, bullet = null;
+  const before = gg.bullets.length;
+  for (let i = 0; i < 120 && !bullet; i++) {
+    if (ee.lob && !lob) lob = { ...ee.lob };
+    A.visualTime += 1 / 60; A.update(1 / 60, PAD);
+    if (gg.bullets.length > before) bullet = gg.bullets[gg.bullets.length - 1];
+  }
+  ok(!!bullet && bullet.g > 0, 'goo spit projectile is ballistic (has gravity), not a straight shot');
+  ok(!!bullet && !!lob && Math.abs(bullet.vx - lob.vx) < 1, 'spit horizontal velocity equals the locked lob (flies toward the outlined target)');
+  if (bullet && lob) {
+    const targetX = pp.x + (pp.w || 14) / 2;
+    const landX = bullet.x + bullet.vx * lob.tf;
+    ok(Math.abs(landX - targetX) < 20, `spit lands at the telegraphed target (land ${landX.toFixed(0)} vs target ${targetX.toFixed(0)})`);
+  } else ok(false, 'spit produced a projectile to check landing');
+} else {
+  console.log('  (classic path: eld spit telegraph not asserted)');
+}
+
 // ---------- SFX: every eldritch voice creates audio nodes ----------
 section('audio voices');
 if (!CLASSIC && A.eldritch && A.eldritch.SFX_KEYS) {

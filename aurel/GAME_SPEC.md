@@ -3,13 +3,44 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 55 — "GOO TRAIL + TEMPER" (floor-respecting motion trail + per-tier attack/spacing
-  nerf, on top of Build 54 "VOLUMETRIC GOO")
+- **Current build:** 56 — "TRUE ARC" (goo spit projectile now flies the telegraphed lob arc, on top of
+  Build 55 "GOO TRAIL + TEMPER")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V20 (`HEII_V20.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
 
-## Build 55 — goo trail fix + aggression temper (this pass)
+## Build 56 — projectile telegraph match (this pass)
+
+Direction (user): *"Enemy projectile targeting bugged. Some attacks show an outline but go in a different
+direction. Fix."*
+
+### Root cause
+The eldritch **goo spit** (T1–T4) drew a ballistic lob telegraph (`drawLobArc` / `drawLobTarget` — an arc
+landing at the player's feet) but fired a **straight** `eldOrb` along the lob's *initial tangent*. A lob's
+initial angle points upward to compensate for gravity, so the straight orb sailed up-and-over the player
+while the outline landed at their feet — outline and projectile disagreed. Two compounding issues:
+1. **Trajectory:** `eldOrb` has no gravity; the spit fired `cos/sin(lobAngle) * speed` straight, not the arc.
+2. **Origin:** the spit telegraph was drawn from the toll/pyre muzzle offset (`e.x+dir*12, e.y+10`) instead
+   of the goo's actual mouth (`e.x, e.y+4`).
+Classic spit (`spitTar`) and eld toll/pyre (`eldBell`) were already ballistic and correct — the goo spit was
+the outlier. No other attack fires straight along a lob angle (verified by search).
+
+### Fix
+- **`eldLob` helper** (`65-eldritch-enemies.js`): fires an orb with the locked lob's exact `vx/vy/g`, so it
+  follows the same ballistic arc the telegraph draws (bullet update already applies `b.g`).
+- **Goo spit firing** now uses `eldLob` for the single spit and each fan lob (T3), from `e.x, e.y+4`.
+- **Spit telegraph origin** corrected to `e.x, e.y+4` with a landing target; toll/pyre keep their own offset.
+- Hitboxes, damage, windup/telegraph floors, intervals and the Build 55 temper are all unchanged — only the
+  projectile's flight path now matches its outline.
+
+### Verification (agent self-verification)
+- Real headless-Chromium frame read back: the spit orb visibly arcs down toward the player
+  (`aurel/shots/spit-projectile-arc.png`); telegraph reference `spit-telegraph.png`.
+- Smoke **108/108 eld + 80/80 classic ALL GREEN**. New regression checks force a spit and assert the fired
+  projectile **has gravity**, its **horizontal velocity equals the locked lob**, and it **lands at the
+  telegraphed target** (within 20px).
+
+## Build 55 — goo trail fix + aggression temper
 
 Direction (user): *the underside of the slimes has ~4 vertical thin lines that follow the model
 everywhere and go past the floor (looked like a jump trail). Fix it: slime residue must never pass the
@@ -241,8 +272,9 @@ and every attack telegraphs.
 ### Verification
 - `node tools/smoke.mjs` — runs the full IIFE in a recording DOM/Audio stub; asserts load, 15 species,
   geometry/HP preserved, per-species spawn→attack→render→death, telegraph floors, and that every eldritch
-  SFX voice synthesizes audio nodes. `--classic` runs the baseline path. Build 55: **105/105 eld + 80/80
-  classic ALL GREEN** (adds goo-temperament table checks + in-loop attack-count/spacing behavior checks).
+  SFX voice synthesizes audio nodes. `--classic` runs the baseline path. Build 56: **108/108 eld + 80/80
+  classic ALL GREEN** (adds projectile-telegraph-match checks: spit is ballistic, matches the locked lob,
+  and lands at the outlined target).
 - Live preview: `node tools/serve.mjs` (port 8080).
 - Visual verification: `node tools/shot.mjs` / `shot-game.mjs` render real headless-Chromium frames
   (isolated install in `/.scratch`; see `tools/SCREENSHOTS.md`). Visual/animation changes are
@@ -251,10 +283,10 @@ and every attack telegraphs.
   remain user-verified.
 
 ### Feature truth
-- Build 55 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
-  Active eld roster = 14 (CHOIR OF ONE retired); goo family T1–T5 volumetric, with a floor-respecting
-  motion trail (idle = clean) and per-tier attack interval + standoff/retreat/pack-spacing (T1 basic, T4
-  aggressive). Hitboxes, HP, sizes, ceiling behaviors unchanged.
+- Build 56 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
+  Active eld roster = 14 (CHOIR OF ONE retired); goo family T1–T5 volumetric, floor-respecting motion trail,
+  per-tier attack interval + standoff/retreat/pack-spacing (T1 basic, T4 aggressive), and spit projectiles
+  that fly the telegraphed lob arc (outline = landing point). Hitboxes, HP, sizes, ceiling behaviors unchanged.
 - Baseline Build 50 mobs: **reachable** via `?mobs=classic` (15 species incl. the ceiling slime); classic
   slimes keep the original aggression (the Build 55 temper is eldritch-only).
 - Build 53 goo look: **reachable** at its pinned commit `3a28c30` download (baseline preserved per HEII).
