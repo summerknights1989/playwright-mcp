@@ -135,21 +135,26 @@ ok(Object.keys(A.SPECIES).length === 15, '15 species (got ' + Object.keys(A.SPEC
 ok(A.mobsClassic === CLASSIC, 'mobsClassic flag matches query (' + A.mobsClassic + ')');
 
 // ---------- table invariants vs Build 50 baseline ----------
-// Build 52 approved geometry: the slime family is now one-per-tier (slime T1, hunter T2, bigslime T3,
-// alphaHunter T4, tarmother T5) with escalating hitboxes. Hunter retiered 3->2 (hp 240->180).
+// Build 53 approved geometry: slime family one-per-tier; T5 MOTHER BELOW doubled to 144x92.
+// CHOIR OF ONE (ceiling) is retired from the eldritch roster (classic keeps it); T2–T4 goo hang/drop.
 const BASE = {
   robot: ['walker', 1, 120, 34, 39], slime: ['slime', 1, 120, 26, 18], sentry: ['sentry', 1, 120, 34, 21],
   ceiling: ['ceiling', 2, 180, 24, 16], infected: ['walker', 2, 180, 34, 39], infectedSentry: ['sentry', 2, 180, 34, 21],
   hunter: ['slime', 2, 180, 32, 24], bigslime: ['slime', 3, 240, 40, 30], warden: ['walker', 3, 240, 34, 39],
   wardenPrime: ['walker', 4, 360, 34, 39], alphaHunter: ['slime', 4, 300, 50, 36],
-  foreman: ['boss', 5, 900, 56, 64], tarmother: ['boss', 5, 1000, 72, 46], amalgam: ['boss', 5, 1200, 60, 62], nullCantor: ['boss', 5, 780, 48, 58]
+  foreman: ['boss', 5, 900, 56, 64], tarmother: ['boss', 5, 1000, 144, 92], amalgam: ['boss', 5, 1200, 60, 62], nullCantor: ['boss', 5, 780, 48, 58]
 };
-section('geometry / HP preserved from Build 50');
+section('geometry / HP (Build 53 approved tables)');
 for (const [k, [kind, tier, hp, w, h]] of Object.entries(BASE)) {
   const sp = A.SPECIES[k];
   ok(sp && sp.kind === kind && sp.tier === tier && sp.hp === hp && sp.w === w && sp.h === h,
     `${k} keeps kind/tier/hp/w/h (${sp && [sp.kind, sp.tier, sp.hp, sp.w, sp.h].join(',')})`);
 }
+// Build 53: ceiling retirement + goo ceiling-drop flags
+ok(CLASSIC ? !A.SPECIES.ceiling.retired : (A.SPECIES.ceiling.retired === true && !A.SPECIES.ceiling.eld),
+  'CHOIR OF ONE retired in eld / active in classic');
+for (const k of ['hunter', 'bigslime', 'alphaHunter']) ok(A.SPECIES[k].ceilDrop === true, `${k} can hang from the ceiling`);
+ok(!A.SPECIES.slime.ceilDrop && !A.SPECIES.tarmother.ceilDrop, 'T1 / T5 goo stay ground-bound');
 
 // ---------- deterministic RNG ----------
 function seedRng(seed) {
@@ -181,9 +186,10 @@ section('per-species: spawn, attack, render, death');
 const keys = Object.keys(A.SPECIES);
 const report = [];
 for (const key of keys) {
+  const sp = A.SPECIES[key];
+  if (!CLASSIC && sp.retired) { report.push(`${key.padEnd(15)} RETIRED (eld)`); continue; }
   seedRng(1234 + keys.indexOf(key) * 77);
   const g = freshGame();
-  const sp = A.SPECIES[key];
   const p = g.player;
   const feetY = sp.air ? 110 : sp.ceiling ? 37 : 194; // FLOOR=194
   const ex = p.x + 120;
@@ -239,16 +245,64 @@ if (!CLASSIC && A.eldritch && A.eldritch.SFX_KEYS) {
 // ---------- floor generation sweep: every deck x floor builds without error ----------
 section('floor generation sweep');
 {
-  let genOk = true, bosses = 0;
+  let genOk = true, bosses = 0, ceilMobs = 0, hangMobs = 0;
   try {
     for (let deck = 0; deck < 3; deck++) for (let floor = 0; floor < 3; floor++) {
       const lvl = A.generateFloor(9000 + deck * 100 + floor, deck, floor);
       if (!lvl.enemies.length || !lvl.platforms.length) genOk = false;
       if (lvl.enemies.some(e => e.kind === 'boss')) bosses++;
+      ceilMobs += lvl.enemies.filter(e => e.species === 'ceiling').length;
+      hangMobs += lvl.enemies.filter(e => e.hang).length;
     }
   } catch (err) { genOk = false; console.error('  gen crash', err.message); }
   ok(genOk, 'all 9 deck/floor layouts generate');
   ok(bosses === 3, 'one boss floor per deck (' + bosses + ')');
+  if (!CLASSIC) {
+    ok(ceilMobs === 0, 'no CHOIR OF ONE in eld rooms (' + ceilMobs + ')');
+    ok(hangMobs > 0, 'ceiling goo spawns in eld rooms (' + hangMobs + ' hanging)');
+  } else {
+    ok(ceilMobs > 0, 'classic keeps ceiling slimes (' + ceilMobs + ')');
+    ok(hangMobs === 0, 'classic has no goo hangs (' + hangMobs + ')');
+  }
+}
+
+// ---------- Build 53 ceiling goo: hang -> telegraphed drop -> ground; T4 reclimb ----------
+section('ceiling goo (hang / drop / reclimb)');
+if (!CLASSIC) {
+  // hang -> drop: a hanging hunter above the player must telegraph (>= .5s) then fall and land.
+  seedRng(777);
+  let g = freshGame();
+  const p = g.player;
+  const def = A.enemyDef('hunter', p.x + 8, 37, 0, .9, 0, 1280); def.hang = true;
+  const e = A.initEnemy(def, 0); g.enemies.push(e);
+  e.awareness = 2; e.calmT = 99; e.attackTimer = 0; g.floor.attackCooldown = 0;
+  p.x = e.x - 8; p.y = 168;
+  ok(e.hanging === true && e.grounded === false && e.y === 37, 'hunter spawns hanging at the ceiling');
+  let dropWind = 0, bulletsWhileHanging = 0, landed = false;
+  for (let i = 0; i < 600; i++) {
+    A.visualTime += 1 / 60; A.update(1 / 60, PAD);
+    if (e.hanging) { bulletsWhileHanging += g.bullets.length; if (e.intent === 'drop') dropWind = Math.max(dropWind, e.windupMax); }
+    if (!e.hanging && e.grounded) { landed = true; break; }
+  }
+  ok(dropWind >= .5, 'drop telegraph >= .5s (' + dropWind.toFixed(2) + ')');
+  ok(bulletsWhileHanging === 0, 'no bullets fired while hanging');
+  ok(landed, 'hanging goo dropped and landed grounded');
+  // T4 reclimb: a grounded alphaHunter far from the player leaps back to the ceiling and re-hangs.
+  seedRng(888);
+  g = freshGame();
+  const p2 = g.player; p2.x = 300; p2.y = 168;
+  const a = A.spawnSpecies('alphaHunter', 480, 194, 0, .9);
+  a.awareness = 2; a.calmT = 99; a.attackTimer = 0; a.reclimbCd = 0; a.jumpCd = 99; g.floor.attackCooldown = 0;
+  sandbox.Math.random = () => 0; // force the reclimb branch (r < .5) and deterministic winds
+  let sawReclimb = false, rehang = false, reclimbWind = 0;
+  for (let i = 0; i < 900; i++) {
+    A.visualTime += 1 / 60; A.update(1 / 60, PAD);
+    if (a.intent === 'reclimb') { sawReclimb = true; reclimbWind = Math.max(reclimbWind, a.windupMax); }
+    if (a.hanging) { rehang = true; break; }
+  }
+  ok(sawReclimb, 'T4 chose the reclimb intent');
+  ok(reclimbWind >= .5, 'reclimb telegraph >= .5s (' + reclimbWind.toFixed(2) + ')');
+  ok(rehang, 'T4 leapt back up and re-hung on the ceiling');
 }
 
 // ---------- soak: a real floor with many mobs, random input, 30s of simulation ----------
@@ -286,7 +340,7 @@ section('mob catalog');
 if (!CLASSIC && A.eldritch && A.eldritch.catalog) {
   drawCalls = 0;
   A.eldritch.catalog();
-  ok(drawCalls > 200, 'catalog renders all 15 cells (' + drawCalls + ' draw calls)');
+  ok(drawCalls > 200, 'catalog renders the active roster (' + drawCalls + ' draw calls)');
 }
 
 // ---------- classic baseline still fires ----------

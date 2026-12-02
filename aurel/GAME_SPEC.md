@@ -3,12 +3,53 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 52 — "GOO LADDER" (slime family remodel on top of Build 51 "ELDRITCH ROSTER")
+- **Current build:** 53 — "CEILING GOO" (goo family behavior + T4/T5 remodel on top of Build 52 "GOO LADDER")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V16.6 (`HEII_V18.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
 
-## Build 52 — the goo ladder (this pass)
+## Build 53 — ceiling goo + liquid T4/T5 (this pass)
+
+Direction (user): *alien jumps need dynamic animated undersides, rounded bottoms when jumping; remove
+CHOIR OF ONE; rework T4/T5 — big, so more animated angles and curves, a glob of liquid like Muk; remove
+the T5 boss's small-slime headpieces, eyes in many parts of the body instead of all at the head; T5
+twice as big; T2/T3/T4 slimes can spawn on the ceiling and drop when aggro, T4 can jump back up to the
+ceiling — animated, with liquid droops and jump animations.*
+
+### What changed
+- **Rounded animated undersides in the air.** `gooMass()` gains an `air` mode: when a goo is airborne
+  (pounce / drop / reclimb) the flat puddle is replaced by a rounded sagging underside with three
+  animated liquid droops that stretch and bead; rising stretches the mass, falling broadens it. T4/T5
+  use `gooBlob()`, whose morphing polygon outline is rounded at the bottom by construction.
+- **CHOIR OF ONE removed** from the eldritch roster. The `ceiling` key stays in `SPECIES` only so
+  `?mobs=classic` keeps its ceiling slime; in eld it is flagged `retired`, excluded from spawn pools,
+  the dev spawn buttons, and the `?dev=mobs` catalog. The goo family takes the ceiling niche.
+- **T4 SPINE THRONE / T5 MOTHER BELOW reworked** as true globs of liquid: `gooBlob()` draws a
+  continuously morphing outline (14 / 18 vertices, dual-sine radius modulation → many animated angles
+  and curves), layered dark/mid/light, moving wet sheen, and thick pseudopod arms (`tentacle()`).
+  T4's bone-spine crown rides the moving surface; T5 has **no headpieces** — ten eyes scattered across
+  the whole body, drifting with the goo flow and blinking independently, plus internal flow currents.
+- **T5 MOTHER BELOW doubled:** hitbox 72×46 → **144×92** (hp unchanged at 1000). Dark-room eyes and
+  glow spread across the larger body; the catalog scales her cell to fit.
+- **Ceiling goo (T2 hunter / T3 bigslime / T4 alphaHunter):** `ceilDrop` flag; up to 2 per room spawn
+  hanging at `CEIL_Y` (35% chance each, eld only). While hanging they drip (animated `gooHang()`),
+  creep toward the player, and fire **no bullets**. When aggro and the player is below within 46px they
+  telegraph a **drop** (≥ .5s windup + a dashed lane marker to the floor) and fall as a contact hazard;
+  landing splashes (squash + burst + shake). **T4 can reclimb:** when the player is > 130px away it
+  telegraphs a crouch (≥ .5s + glyph ring) and leaps back to the ceiling to re-hang (cooldown 7–11s).
+  All three render a distinct hanging form (fever spines / brood patches / spine crown) with liquid
+  droops, and a stretched rounded form while falling or climbing.
+
+### Compensating changes (named explicitly)
+- `ceiling` retired in eld (classic unchanged); spawn pools replace it with `hunter` (deck 0/1) or
+  `bigslime` (deck 2). `TIER_CLASS` / attacker caps / bands unchanged.
+- `tarmother` hitbox doubled (both paths share `SPECIES`, so classic also gets the larger box; classic
+  *look/moveset* unchanged). Smoke `BASE` updated; new checks cover retirement, `ceilDrop` flags,
+  hang→drop telegraph floor + landing, no-fire-while-hanging, and T4 reclimb→re-hang.
+- Fairness floors intact: drop/reclimb windups ≥ .5s, attacker caps and global spacing unchanged,
+  every ring keeps its dodge gap. Movesets otherwise unchanged.
+
+## Build 52 — the goo ladder
 
 Direction (user): *there should be 5 slimes, one for each tier; alien slime should be dark purple,
 shape dynamic — thick liquidy goo like Muk; each bigger and scarier than the previous; remodel all
@@ -77,7 +118,7 @@ and every attack telegraphs.
 | robot | PALE AUGUR | 1 | aimed 3-shard fan + skitter lunge |
 | slime | GRAVE MILK | 1 | slow spit orb + pounce; touch wail cross |
 | sentry | WICK SENTINEL | 1 | locked 3-dart volley |
-| ceiling | CHOIR OF ONE | 2 | 3-note falling hymn + drop; landing ring |
+| ceiling | CHOIR OF ONE | 2 | **retired in eld (Build 53)** — classic only; goo family takes the ceiling niche |
 | infected | HUSK CANTOR | 2 | aimed fan + toll-bell (rings on impact) |
 | infectedSentry | SUTURE SERAPH | 2 | twin cross-bells + needle halo (gap-ring) |
 | bigslime | BROOD CHANCEL | 3 | 5-orb fan + contraction gap-ring; splits on death |
@@ -114,5 +155,6 @@ and every attack telegraphs.
 - Live preview: `node tools/serve.mjs` (port 8080). Real-device feel / visuals remain user-verified.
 
 ### Feature truth
-- Build 51 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
-- Baseline Build 50 mobs: **reachable** via `?mobs=classic`.
+- Build 53 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
+  Active eld roster = 14 (CHOIR OF ONE retired); goo family T1–T5 with ceiling hang/drop/reclimb.
+- Baseline Build 50 mobs: **reachable** via `?mobs=classic` (15 species incl. the ceiling slime).

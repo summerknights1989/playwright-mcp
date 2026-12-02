@@ -14,10 +14,11 @@
       function eldScenery(p, cam) {
         const { e, sp, x, t } = p, d = p.d, floorY = e.surface?.y ?? FLOOR;
         g.save();
-        if (sp.ceiling && e.hanging) {
+        if (e.hanging) {
           g.globalAlpha = .5; rect(x - 16, CEIL_Y - 3, 32, 2, '#0a0714');
           for (let i = 0; i < 6; i++) rect(x - 13 + i * 5, CEIL_Y - 6, 1, 4, i % 2 ? d.body[1] : d.body[0]);
-          for (const dx of [-9, 9]) pixelLine(x + dx, CEIL_Y - 1, x + dx + Math.sin(t * 1.3 + dx) * 2, e.y + 2, d.body[0], 1);
+          const strandEnd = sp.ceiling ? e.y + 2 : e.y + sp.h * .4;
+          for (const dx of [-9, 9]) pixelLine(x + dx, CEIL_Y - 1, x + dx + Math.sin(t * 1.3 + dx) * 2, strandEnd, d.body[0], 1);
         } else {
           const shadowY = e.grounded ? floorY - 1 : FLOOR - 1;
           const spread = sp.kind === 'boss' ? sp.w * .7 : sp.w * .6;
@@ -95,9 +96,23 @@
       function gooMass(p, w, h, o = {}) {
         const { t, seed, d } = p, b = d.body;
         const tall = o.tall || 1, bumps = o.bumps || 4, H = h * tall;
-        // spreading puddle at the base
-        pixelEllipse(0, -1, w * .68, 2.5, b[0], 1);
-        pixelEllipse(0, -2, w * .5, 2, b[1], 1);
+        if (o.air) {
+          // Airborne (jump / drop / climb): no flat puddle — a rounded sagging underside with
+          // animated liquid droops that stretch and bead as the mass moves.
+          const rise = clamp(-(o.vy || 0) / 500, -.25, .3);
+          pixelEllipse(0, -H * .16, w * .5, H * (.18 + rise * .06), b[0], 1);
+          pixelEllipse(0, -H * .18, w * .42, H * .14, b[1], 1);
+          for (let i = 0; i < 3; i++) {
+            const fx = (i - 1) * w * .26, ph = seed + i * 2.3;
+            const droop = 2 + (Math.sin(t * 2.4 + ph) * .5 + .5) * H * .14;
+            pixelEllipse(fx, -H * .08 + droop * .35, w * .07, droop * .5 + 1, b[0], 1);
+            rect(fx, -H * .04 + droop * .8, 1, 2, b[2]);
+          }
+        } else {
+          // spreading puddle at the base
+          pixelEllipse(0, -1, w * .68, 2.5, b[0], 1);
+          pixelEllipse(0, -2, w * .5, 2, b[1], 1);
+        }
         // main mound, dark outline
         pixelEllipse(0, -H * .42, w * .56, H * .46, b[0], 1);
         // undulating lumpy top (dark) — the dynamic silhouette
@@ -139,16 +154,63 @@
           rect(tx, y - mh + 1, 1, 2, '#e8d4ff'); rect(tx, y + mh - 2, 1, 2, '#e8d4ff');
         }
       }
+      // Hanging goo (T2–T4 ceiling spawns): anchored at the ceiling, bulging downward, slow liquid
+      // droops that stretch and bead. A drop windup stretches the whole mass toward the floor.
+      // Returns the animated hang height so callers can place eyes / maw / motifs on the lower body.
+      function gooHang(p, w, h, o = {}) {
+        const { t, seed, d } = p, b = d.body, e = p.e;
+        const dropWind = e.intent === 'drop' ? p.wind : 0;
+        const H = h * (1 + dropWind * .35 + Math.sin(t * 1.3 + seed) * .04);
+        rect(-w * .5, -2, w, 2, b[0]);
+        fillPoly([[-w * .3, -1], [w * .3, -1], [w * .52, H * .4], [w * .4, H * .72], [0, H * .86], [-w * .4, H * .72], [-w * .52, H * .4]], b[0]);
+        fillPoly([[-w * .24, 0], [w * .24, 0], [w * .44, H * .4], [w * .32, H * .68], [0, H * .8], [-w * .32, H * .68], [-w * .44, H * .4]], b[1]);
+        pixelEllipse(-w * .08, H * .42, w * .3, H * .22, b[2], 1);
+        pixelEllipse(-w * .14 + Math.sin(t * 1.5 + seed) * w * .03, H * .34, w * .1, H * .07, b[3], 1);
+        const n = o.drips || 3;
+        for (let i = 0; i < n; i++) {
+          const fx = (i / Math.max(1, n - 1) - .5) * w * .6, ph = seed + i * 2.1;
+          const len = 3 + (Math.sin(t * 1.6 + ph) * .5 + .5) * H * .3 + dropWind * 6;
+          const y0 = H * .78;
+          rect(fx, y0, 1, len, b[1]); rect(fx, y0 + len, 1, 2, b[2]);
+          if (Math.sin(t * .9 + ph) > .86) rect(fx, y0 + len + 3, 1, 1, b[1]);
+        }
+        return H;
+      }
+      // Big-tier goo (T4 / T5): a continuously morphing liquid outline — many animated angles and
+      // curves, a true glob of Muk. Layered dark/mid/light polygons + thick pseudopod arms.
+      function gooBlob(p, w, h, o = {}) {
+        const { t, seed, d } = p, b = d.body;
+        const n = o.n || 14, amp = o.amp || .12, H = h * (o.tall || 1);
+        const cy = -H * .5, rx = w * .5, ry = H * .5;
+        const pts = (scale, ox, oy) => {
+          const arr = [];
+          for (let i = 0; i < n; i++) {
+            const a = i / n * Math.PI * 2;
+            const m = 1 + amp * Math.sin(t * 1.9 + i * 2.4 + seed) + amp * .6 * Math.sin(t * 1.1 + i * 1.1 + seed * 1.7);
+            arr.push([ox + Math.cos(a) * rx * m * scale, cy + oy + Math.sin(a) * ry * m * scale]);
+          }
+          return arr;
+        };
+        if (o.arms) for (let i = 0; i < o.arms; i++) {
+          const side = i % 2 ? 1 : -1, ph = seed + i * 1.9, ext = Math.sin(t * .8 + ph) * .5 + .5;
+          tentacle(side * w * .42, -H * .4, w * (.18 + .14 * ext), side > 0 ? -.15 + Math.sin(t * .6 + ph) * .2 : Math.PI + .15 + Math.sin(t * .6 + ph) * .2, 5, t * 1.2 + i, 3, [b[0], b[1], b[2]], d.glow);
+        }
+        fillPoly(pts(1, 0, 0), b[0]);
+        fillPoly(pts(.88, 0, -H * .02), b[1]);
+        fillPoly(pts(.66, -w * .06, -H * .08), b[2]);
+        pixelEllipse(-w * .16 + Math.sin(t * 1.4 + seed) * w * .04, -H * .62, w * .12, H * .08, b[3], 1);
+        pixelEllipse(-w * .19, -H * .66, w * .05, H * .03, '#e8d4ff', 1);
+        return H;
+      }
       // 2 — GRAVE MILK (T1): a small wrong puddle, two droopy sunken eyes and a simple maw.
       function drawGraveMilk(e, cam, p) {
         const { feet, t, wind, seed, sp } = p, d = p.d;
         const squish = clamp(e.squash || 0, 0, 1) + (e.intent === 'pounce' ? wind * .3 : 0);
-        const air = !e.grounded;
-        const w = sp.w * (1 + squish * .4) * (air ? .9 : 1);
-        const h = sp.h * (1 - squish * .3) * (air ? 1.12 : 1);
+        const w = sp.w * (1 + squish * .4) * (p.air ? .9 : 1);
+        const h = sp.h * (1 - squish * .3) * (p.air ? 1.12 : 1);
         artFrame(p, feet, () => {
-          gooMass(p, w, h, { bumps: 3, tall: .9 });
-          gooDrips(p, w, h, 2);
+          gooMass(p, w, h, { bumps: 3, tall: .9, air: p.air, vy: e.vy });
+          gooDrips(p, w, h, p.air ? 3 : 2);
           const fx = Math.sin(t * .8 + seed) * 1.5;
           eldEye(-4 + fx, -h * .5, 2, d.eye, blinkOf(e, t, seed), 0);
           eldEye(4 + fx, -h * .5, 2, d.eye, blinkOf(e, t, seed + 1), 0);
@@ -256,16 +318,21 @@
       function drawBroodChancel(e, cam, p) {
         const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
         const squish = clamp(e.squash || 0, 0, 1) + (e.intent === 'contraction' ? wind * .35 : 0);
-        const w = sp.w * (1 + squish * .3), h = sp.h * (1 - squish * .28);
+        const w = sp.w * (1 + squish * .3) * (p.air ? .92 : 1), h = sp.h * (1 - squish * .28);
+        const brood = (sx, sy) => { pixelEllipse(sx, sy, 5, 6, b[1], 1); pixelEllipse(sx, sy, 3, 4, b[0], 1); rect(sx - 1, sy - 1, 1, 1, d.eye); rect(sx + 1, sy - 1, 1, 1, d.eye); };
+        if (e.hanging) {
+          artFrame(p, p.top, () => {
+            const H = gooHang(p, w, h, { drips: 4 });
+            for (let i = 0; i < 3; i++) brood(Math.sin(t * .5 + i * 2.2 + seed) * w * .24, H * (.36 + i * .14));
+            for (const [ex, ey] of [[-w * .3, H * .5], [w * .28, H * .55], [0, H * .68]]) eldEye(ex, ey, 2, d.eye, blinkOf(e, t, seed + ex), 0);
+            gooMaw(0, H * .74, 7, e.intent === 'drop' ? wind : .25, 5, d.glow);
+          });
+          return;
+        }
         artFrame(p, feet, () => {
-          gooMass(p, w, h, { bumps: 5, tall: 1 });
-          gooDrips(p, w, h, 4);
-          // translucent brood patches with unborn silhouettes
-          for (let i = 0; i < 3; i++) {
-            const sx = Math.sin(t * .5 + i * 2.2 + seed) * w * .28, sy = -h * (.4 + i * .12);
-            pixelEllipse(sx, sy, 5, 6, b[1], 1); pixelEllipse(sx, sy, 3, 4, b[0], 1);
-            rect(sx - 1, sy - 1, 1, 1, d.eye); rect(sx + 1, sy - 1, 1, 1, d.eye);
-          }
+          gooMass(p, w, h, { bumps: 5, tall: 1, air: p.air, vy: e.vy });
+          gooDrips(p, w, h, p.air ? 5 : 4);
+          for (let i = 0; i < 3; i++) brood(Math.sin(t * .5 + i * 2.2 + seed) * w * .28, -h * (.4 + i * .12));
           for (const [ex, ey] of [[-w * .4, -h * .6], [w * .35, -h * .65], [w * .1, -h * .75], [-w * .15, -h * .3]]) eldEye(ex, ey, 2, d.eye, blinkOf(e, t, seed + ex), 0);
           gooMaw(0, -h * .25, 7, e.intent === 'spit' ? wind : .25, 5, d.glow);
           if (e.intent === 'contraction') glyphRing(0, -h * .5, w * .55 + 4, 10, t * 2, d.glow, .3 + wind * .4);
@@ -298,18 +365,29 @@
       function drawFeverApostle(e, cam, p) {
         const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
         const crouch = e.intent === 'pounce' ? wind * 3 : 0;
-        const air = !e.grounded, stretch = air ? 3 : 0;
-        const w = sp.w * (1 + (e.squash || 0) * .3) * (air ? .85 : 1);
+        const stretch = p.air ? 3 : 0;
+        const w = sp.w * (1 + (e.squash || 0) * .3) * (p.air ? .85 : 1);
         const h = sp.h * (1 - (e.squash || 0) * .25) + stretch - crouch;
-        artFrame(p, feet, () => {
-          gooMass(p, w, h, { bumps: 4, tall: 1.15 });
-          gooDrips(p, w, h, 3);
-          const bristle = e.intent === 'pounce' ? wind * 3 : 0;
+        const spines = (baseY, dir, bristle) => {
           for (let i = 0; i < 5; i++) {
             const fx = (i / 4 - .5) * w * .6, ph = seed + i * 1.7, len = 5 + bristle + Math.sin(t * 3 + ph);
-            pixelLine(fx, -h * .8, fx + Math.sin(t * 2 + ph) * 1.5, -h * .8 - len, b[3], 1);
-            rect(fx, -h * .8 - len, 1, 1, d.glow);
+            pixelLine(fx, baseY, fx + Math.sin(t * 2 + ph) * 1.5, baseY + dir * len, b[3], 1);
+            rect(fx, baseY + dir * len, 1, 1, d.glow);
           }
+        };
+        if (e.hanging) {
+          artFrame(p, p.top, () => {
+            const H = gooHang(p, w, h, { drips: 3 });
+            spines(H * .72, 1, e.intent === 'drop' ? wind * 3 : 0);
+            for (let i = 0; i < 3; i++) eldEye(-5 + i * 5, H * .52 + (i === 1 ? 3 : 0), 1.8, d.eye, blinkOf(e, t, seed + i), 0);
+            gooMaw(0, H * .7, 5, e.intent === 'drop' ? wind : .2, 3, d.glow);
+          });
+          return;
+        }
+        artFrame(p, feet, () => {
+          gooMass(p, w, h, { bumps: 4, tall: 1.15, air: p.air, vy: e.vy });
+          gooDrips(p, w, h, p.air ? 4 : 3);
+          spines(-h * .8, -1, e.intent === 'pounce' ? wind * 3 : 0);
           for (let i = 0; i < 3; i++) eldEye(-5 + i * 5, -h * .55 + (i === 1 ? -2 : 0), 1.8, d.eye, blinkOf(e, t, seed + i), 0);
           gooMaw(0, -h * .3, 5, e.intent === 'pounce' ? wind : .2, 3, d.glow);
           pixelLine(-w * .3, -h * .4, w * .2, -h * .6, d.ichor, 1);
@@ -335,25 +413,40 @@
           eldEye(-4, -25 + cy, 2, d.eye, blinkOf(e, t, seed), 0); eldEye(4, -25 + cy, 2, d.eye, blinkOf(e, t, seed + 1), 0);
         });
       }
-      // 11 — SPINE THRONE (T4): a huge regal goo mound crowned with a throne of tall bone spines.
+      // 11 — SPINE THRONE (T4): a huge regal glob of liquid — a continuously morphing outline with
+      // many animated angles and curves, crowned with a throne of tall bone spines that ride the
+      // moving surface. Hangs from the ceiling and can leap back up (reclimb).
       function drawSpineThrone(e, cam, p) {
         const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
-        const crouch = e.intent === 'pounce' ? wind * 3 : 0, air = !e.grounded, stretch = air ? 3 : 0;
-        const w = sp.w * (1 + (e.squash || 0) * .25) * (air ? .9 : 1);
-        const h = sp.h * (1 - (e.squash || 0) * .2) + stretch - crouch;
-        artFrame(p, feet, () => {
-          gooMass(p, w, h, { bumps: 6, tall: 1 });
-          gooDrips(p, w, h, 5);
-          const bristle = e.intent === 'pounce' ? wind * 3 : 0;
+        const crouch = (e.intent === 'pounce' || e.intent === 'reclimb') ? wind * 3 : 0;
+        const w = sp.w * (1 + (e.squash || 0) * .25) * (p.air ? .9 : 1);
+        const h = sp.h * (1 - (e.squash || 0) * .2) + (p.air ? 3 : 0) - crouch;
+        const crown = (baseY, dir, bristle) => {
           for (let i = 0; i < 7; i++) {
             const fx = (i / 6 - .5) * w * .7, ph = seed + i * 1.3;
+            const ride = Math.sin(t * 1.9 + i * 2.4 + seed) * h * .06;
             const len = (i % 2 ? 12 : 16) + bristle + Math.sin(t * 1.5 + ph) * 1.5;
-            const tx = fx + Math.sin(t * 1.2 + ph) * 1.5;
-            fillPoly([[fx - 2, -h * .75], [tx, -h * .75 - len], [fx + 2, -h * .75]], b[3]);
-            rect(tx - 1, -h * .75 - len, 2, 2, d.glow);
+            const tx = fx + Math.sin(t * 1.2 + ph) * 1.5, by = baseY + dir * ride;
+            fillPoly([[fx - 2, by], [tx, by + dir * len], [fx + 2, by]], b[3]);
+            rect(tx - 1, by + dir * len, 2, 2, d.glow);
           }
+        };
+        if (e.hanging) {
+          artFrame(p, p.top, () => {
+            const H = gooHang(p, w, h, { drips: 5 });
+            crown(H * .7, 1, e.intent === 'drop' ? wind * 3 : 0);
+            for (let i = 0; i < 5; i++) eldEye(-w * .28 + i * w * .14, H * .5 + (i % 2 ? 4 : 0), 2, d.eye, blinkOf(e, t, seed + i), 0);
+            gooMaw(0, H * .72, 8, e.intent === 'drop' ? wind : .3, 6, d.glow);
+          });
+          return;
+        }
+        artFrame(p, feet, () => {
+          gooBlob(p, w, h, { n: 14, amp: .13, arms: 2 });
+          gooDrips(p, w, h, p.air ? 6 : 5);
+          crown(-h * .78, -1, (e.intent === 'pounce' || e.intent === 'reclimb') ? wind * 3 : 0);
           for (let i = 0; i < 5; i++) eldEye(-w * .3 + i * w * .15, -h * .55 + (i % 2 ? -3 : 0), 2, d.eye, blinkOf(e, t, seed + i), 0);
-          gooMaw(0, -h * .28, 8, e.intent === 'pounce' ? wind : .3, 6, d.glow);
+          gooMaw(0, -h * .28, 8, (e.intent === 'pounce' || e.intent === 'reclimb') ? wind : .3, 6, d.glow);
+          if (e.intent === 'reclimb') glyphRing(0, -h * .5, w * .55 + 4, 10, t * 2, d.glow, .3 + wind * .4);
         });
       }
       // 12 — OSSUARY LANCE: a towering bone cathedral, one burning eye, floating vertebrae arms.
@@ -382,24 +475,29 @@
           if (phase >= 1) for (let i = 0; i < 3; i++) rect(-10 + i * 8, -52 + cy, 2, 2, d.ichor);
         });
       }
-      // 13 — MOTHER BELOW (T5): the colossal goo queen — goo arms, a crown of drowned heads, a vast maw.
+      // 13 — MOTHER BELOW (T5): the colossal goo queen, twice the mass — a vast morphing glob of
+      // liquid with many animated angles and curves, thick pseudopod arms, and eyes scattered across
+      // her whole body (no headpieces). The eyes drift slowly with the goo flow and blink on their own.
       function drawMotherBelow(e, cam, p) {
         const { feet, t, wind, breath, seed, phase, sp } = p, d = p.d, b = d.body;
         const squish = clamp(e.squash || 0, 0, 1);
-        const w = sp.w * (1 + squish * .12), h = sp.h * (1 - squish * .15);
+        const w = sp.w * (1 + squish * .1) * (p.air ? .94 : 1), h = sp.h * (1 - squish * .12);
         artFrame(p, feet, () => {
-          for (let i = 0; i < 5; i++) { const side = i % 2 ? 1 : -1; tentacle(side * (w * .4 + i * 2), -h * .35 + breath * .6, 14 + i * 2, side > 0 ? -.2 : Math.PI + .2, 5, t * 1.3 + i + seed, 4, [b[0], b[1], b[2]], d.glow); }
-          gooMass(p, w, h, { bumps: 7, tall: .95 });
-          gooDrips(p, w, h, 6);
-          // crown of drowned heads
-          for (let i = -2; i <= 2; i++) {
-            const hx = i * 11, hy = -h * .85 + Math.sin(t * 1.1 + i + seed) * 2;
-            pixelEllipse(hx, hy, 5, 6, b[2], 1); pixelEllipse(hx, hy, 4, 5, b[1], 1);
-            rect(hx - 2, hy - 1, 1, 2, '#0a0414'); rect(hx + 1, hy - 1, 1, 2, '#0a0414');
-            rect(hx - 1, hy + 2, 2, 1, d.eye);
+          gooBlob(p, w, h, { n: 18, amp: .16, arms: 5, tall: .96 });
+          gooDrips(p, w, h, p.air ? 8 : 7);
+          // internal flow lines — slow currents visible through the mass
+          for (let i = 0; i < 4; i++) {
+            const ph = seed + i * 1.7;
+            pixelLine(-w * .3 + i * w * .18, -h * .25 + Math.sin(t * .9 + ph) * 3, -w * .1 + i * w * .16, -h * .6 + Math.sin(t * .7 + ph) * 3, b[1], 1);
           }
-          gooMaw(0, -h * .3, 11, e.intent ? wind : .3, 8, d.glow);
-          for (const [ex, ey] of [[-w * .35, -h * .5], [w * .35, -h * .5], [-w * .15, -h * .6], [w * .15, -h * .6]]) eldEye(ex, ey, 2.2, d.eye, blinkOf(e, t, seed + ex), 0);
+          // eyes everywhere: scattered across the body, drifting with the flow, independent blinks
+          const spots = [[-.34, .42], [-.12, .3], [.14, .36], [.32, .5], [-.22, .62], [.04, .56], [.24, .68], [-.04, .78], [.38, .3], [-.4, .6]];
+          spots.forEach(([fx, fy], i) => {
+            const ex = fx * w + Math.sin(t * .5 + seed + i * 2.3) * w * .02;
+            const ey = -h * fy + Math.cos(t * .4 + seed + i * 1.7) * h * .02;
+            eldEye(ex, ey, 2.4 + (i % 3 === 0 ? 1 : 0), d.eye, blinkOf(e, t, seed + i * 1.3), 0);
+          });
+          gooMaw(0, -h * .3, 13, e.intent ? wind : .3, 9, d.glow);
           if (phase >= 1) glyphRing(0, -h * .5, w * .55 + 3, 12, t, d.glow, .2 + wind * .3);
         });
       }
@@ -477,7 +575,14 @@
           for (const lx0 of e.hymnPlan) { const lx = lx0 - cam; for (let y = e.y + sp.h + 2; y < FLOOR - 4; y += 7) rect(lx, y, 2, 3, glow); }
           g.restore();
         }
-        if (it === 'halo' || it === 'contraction' || it === 'wail' || it === 'ring' || it === 'schism' || it === 'spiral' || it === 'mine') {
+        if (it === 'drop' && e.hanging) {
+          // ceiling-goo drop tell: a dashed lane from the blob to the floor + a landing marker.
+          g.save(); g.globalAlpha = .3 + k * .45;
+          for (let y = e.y + sp.h + 2; y < FLOOR - 4; y += 7) rect(p.x, y, 2, 3, glow);
+          rect(p.x - 3, FLOOR - 4, 7, 2, '#ffffff');
+          g.restore();
+        }
+        if (it === 'halo' || it === 'contraction' || it === 'wail' || it === 'ring' || it === 'schism' || it === 'spiral' || it === 'mine' || it === 'reclimb') {
           glyphRing(p.x, p.cy, sp.w * .6 + 6 + k * 5, 10, p.t * 2, glow, .25 + k * .45);
         }
       }
@@ -534,7 +639,8 @@
         }
       };
 
-      // ---------- ?dev=mobs catalog: all fifteen at native scale, name + dimensions ----------
+      // ---------- ?dev=mobs catalog: the active roster (retired species hidden), name + dimensions.
+      // Oversized mobs (the 2x T5 boss) are scaled to fit their cell; all others render native scale. ----------
       function eldCatalogMock(key) {
         const sp = SPECIES[key];
         return { species: key, x: 0, y: 0, dir: 1, grounded: true, surface: null, hanging: !!sp.ceiling,
@@ -545,16 +651,19 @@
         const W = scene.width, cols = 5, cell = 84, gap = 6;
         const startX = Math.round((W - (cols * cell + (cols - 1) * gap)) / 2);
         rect(0, 0, W, BASE_H, '#0c0a14');
-        label(`THE CHOIR BELOW (${Object.keys(SPECIES).length}) - ${deckTheme.toUpperCase()} DECK - Build ${BUILD} - tap to switch deck`, startX, 11, '#e8e4d9', 5);
-        Object.keys(SPECIES).forEach((key, i) => {
+        const keys = Object.keys(SPECIES).filter(k => !SPECIES[k].retired);
+        label(`THE CHOIR BELOW (${keys.length}) - ${deckTheme.toUpperCase()} DECK - Build ${BUILD} - tap to switch deck`, startX, 11, '#e8e4d9', 5);
+        keys.forEach((key, i) => {
           const sp = SPECIES[key], cx = startX + (i % cols) * (cell + gap), cy = 18 + Math.floor(i / cols) * (cell + 16);
           rect(cx, cy, cell, cell, '#16121f');
           rect(cx, cy, cell, 1, '#241c30');
           const mock = eldCatalogMock(key);
           const feetY = cy + cell - 10;
-          mock.x = cx + cell / 2; mock.y = feetY - sp.h;
-          const p = eldPose(mock, 0); p.x = cx + cell / 2; p.feet = feetY; p.top = mock.y; p.cy = mock.y + sp.h / 2; p.face = 1;
+          const sc = Math.min(1, (cell - 10) / sp.w, (cell - 10) / sp.h);
+          mock.x = 0; mock.y = -sp.h;
+          const p = eldPose(mock, 0); p.face = 1;
           g.save();
+          g.translate(cx + cell / 2, feetY); g.scale(sc, sc);
           (ELD_DRAW[key] || drawPaleAugur)(mock, 0, p);
           g.restore();
           label(`${sp.name}`, cx + 2, cy + cell + 7, sp.glow, 4.5);

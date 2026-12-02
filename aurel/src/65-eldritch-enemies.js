@@ -216,6 +216,43 @@
         e.squash = Math.max(0, e.squash - dt * 4);
         if (!e.intent) e.attackTimer -= dt;
         eldAmbient(e, dt);
+        // ---- Build 53 ceiling goo: T2–T4 hang from the ceiling, drip, and drop when aggro.
+        // T4 (SPINE THRONE) can also leap back up to re-hang. No attacks while hanging; the drop
+        // itself is telegraphed (>= .5s windup + a lane marker) and is a contact hazard, not fire. ----
+        e.reclimbCd = Math.max(0, (e.reclimbCd ?? 6) - dt);
+        if (e.flingTime > 0 && e.hanging) { e.hanging = false; e.ceilFall = true; e.intent = null; e.grounded = false; e.surface = null; e.vy = 40; e.jumpVx = 0; }
+        if (e.hanging) {
+          const px = p.x + p.w / 2, distance = px - e.x, active = e.room === game.floor.active;
+          const below = p.y > e.y + H;
+          const want = active && Math.abs(distance) < A.sight ? (Math.abs(distance) < 70 && below ? 2 : 1) : 0;
+          eldSense(e, dt, want);
+          if (e.intent === 'drop') {
+            e.windup -= dt;
+            if (e.windup <= 0) { e.hanging = false; e.ceilFall = true; e.intent = null; e.grounded = false; e.surface = null; e.vy = 40; e.jumpVx = 0; Sound.sfx('eldWindup', ELD_VOICE(e)); }
+            return;
+          }
+          if (e.awareness >= 1 && active) { const dir = Math.sign(distance); if (Math.abs(distance) > 4) e.x = clamp(e.x + dir * 26 * A.move * dt, e.lo, e.hi); if (dir) e.dir = dir; }
+          if (active && below && Math.abs(distance) < 46 && canAttack(e, A)) {
+            beginAttack(e, A, 'drop', Math.max(.5, A.windCharge * .9), null);
+            Sound.sfx('eldWindup', ELD_VOICE(e));
+          }
+          return;
+        }
+        if (e.ceilFall) {
+          e.flingTime = Math.max(0, e.flingTime - dt);
+          if (fallActor(e, dt)) {
+            e.ceilFall = false; e.squash = 1; e.recover = .3; e.jumpCd = .5;
+            burst(e.x, e.y + H, d.body[1], 10, 55); game.shake = Math.max(game.shake, 1.5);
+            Sound.sfx('eldMinePop', ELD_VOICE(e));
+          }
+          return;
+        }
+        if (e.ceilClimb) {
+          e.vy += 640 * dt; e.y += e.vy * dt; e.x = clamp(e.x + e.jumpVx * dt, e.lo, e.hi);
+          if (e.y <= CEIL_Y) { e.y = CEIL_Y; e.ceilClimb = false; e.hanging = true; e.vy = 0; e.jumpVx = 0; e.squash = .5; e.reclimbCd = 7 + Math.random() * 3; Sound.sfx('eldOrb', ELD_VOICE(e)); }
+          else if (e.vy > 0) e.ceilClimb = false;
+          return;
+        }
         if (e.grounded && !e.surface) { e.surface = surfaceBelow(e.x, e.y + H); settleRobotPatrol(e); }
         if (e.flingTime > 0) {
           e.intent = null; e.chainLeap = 0; e.chainReady = false;
@@ -281,6 +318,13 @@
               const ga = Math.atan2(p.y + p.h / 2 - (e.y + H / 2), px - e.x);
               eldRing(e, e.x, e.y + H / 2, 12, 84, ga, 1.3, {}); e.squash = .8;
               Sound.sfx('eldMinePop', ELD_VOICE(e));
+            } else if (e.intent === 'reclimb') {
+              // T4 leaps back to the ceiling and re-hangs (liquid climb, telegraphed crouch first).
+              e.grounded = false; e.surface = null; e.ceilClimb = true;
+              e.vy = -(Math.sqrt(2 * 640 * Math.max(40, e.y - CEIL_Y)) + 40);
+              e.jumpVx = clamp(distance * .3, -60, 60);
+              e.reclimbCd = 8 + Math.random() * 4; e.jumpCd = 1;
+              burst(e.x, e.y + H, d.body[1], 8, 50); Sound.sfx('eldWindup', ELD_VOICE(e));
             } else {
               const power = sp.hunter ? 1 : .5;
               e.grounded = false; e.surface = null;
@@ -325,11 +369,12 @@
           const touching = Math.abs(distance) < sp.w / 2 + 30 && gap < 30;
           const close = Math.abs(distance) < (sp.hunter ? 160 : 62) && gap < 30;
           let intent;
-          if (touching && !sp.hunter) intent = 'wail';
+          if (sp.doubleLeap && e.reclimbCd <= 0 && Math.abs(distance) > 130 && Math.random() < .5) intent = 'reclimb';
+          else if (touching && !sp.hunter) intent = 'wail';
           else if (sp.big && Math.random() < .35) intent = 'contraction';
           else if (close) intent = 'pounce';
           else intent = 'spit';
-          const wind = intent === 'spit' ? A.windShot : intent === 'wail' ? .45 : intent === 'contraction' ? A.windCharge : A.windCharge * (sp.hunter ? 1 : .8);
+          const wind = intent === 'spit' ? A.windShot : intent === 'wail' ? .45 : intent === 'contraction' ? A.windCharge : intent === 'reclimb' ? Math.max(.5, A.windCharge) : A.windCharge * (sp.hunter ? 1 : .8);
           beginAttack(e, A, intent, wind, null);
           Sound.sfx('eldWindup', ELD_VOICE(e));
           if (sp.doubleLeap && intent === 'pounce') { e.chainLeap = 1; e.chainReady = false; }
@@ -637,7 +682,7 @@
           game.particles.push({ type: 'part', x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 110, rot: 0, rv: (Math.random() - .5) * 14, life: 1.5, maxLife: 1.5, w: 4 + Math.round(Math.random() * 4), h: 3 + Math.round(Math.random() * 3), colors: [d.body[2], d.body[1], d.glow], color: d.body[2], size: 2 });
         }
         const base = { ...e, intent: null, chargeTime: 0, volley: 0, aimLock: null, lob: null, hitT: 0, burnT: 0, dying: true, deathK: 0 };
-        if (e.kind === 'ceiling' && e.hanging) base.hanging = false;
+        if (e.hanging) base.hanging = false;
         if (anim === 'burst') {
           for (let i = 0; i < 6; i++) game.particles.push({ type: 'ooze', x: cx + (Math.random() - .5) * b.w, y: b.y + b.h - 1, vx: 0, vy: 0, life: 2, maxLife: 2, color: d.body[0], size: 3 + Math.round(Math.random() * 3) });
         } else {
@@ -653,7 +698,9 @@
       ELDRITCH.eyes = function (e, x, y, d) {
         const sp = SPECIES[e.species], dd = eldOf(e);
         const breathe = .55 + .45 * Math.sin(visualTime * 2.2 + e.x);
-        const eyes = e.kind === 'boss' ? [[-10, 14, 4, 5], [4, 12, 4, 5], [-2, 22, 3, 3], [9, 20, 2, 2]]
+        const eyes = e.hanging && e.kind === 'slime' ? [[-6, Math.round(sp.h * .6), 2, 3], [4, Math.round(sp.h * .58), 2, 3], [-1, Math.round(sp.h * .76), 2, 2]]
+          : e.species === 'tarmother' ? [[-38, 30, 4, 5], [22, 26, 4, 5], [-10, 52, 3, 4], [40, 58, 3, 3], [-52, 62, 3, 3], [8, 74, 4, 4], [-28, 80, 2, 3], [52, 40, 2, 2]]
+          : e.kind === 'boss' ? [[-10, 14, 4, 5], [4, 12, 4, 5], [-2, 22, 3, 3], [9, 20, 2, 2]]
           : e.kind === 'walker' ? [[-7, 9, 3, 4], [4, 8, 3, 4], [-1, 14, 2, 2]]
           : e.kind === 'sentry' ? [[-3, 7, 6, 3], [-6, 11, 2, 2], [4, 11, 2, 2]]
           : e.kind === 'ceiling' ? [[-5, 5, 2, 3], [3, 5, 2, 3], [-1, 8, 2, 2]]
@@ -662,7 +709,8 @@
         g.save();
         g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
         g.globalAlpha = .3 * breathe * d;
-        g.drawImage(lightSprite(dd.glow), x - 14, y - 4, 28, 26);
+        if (e.species === 'tarmother') g.drawImage(lightSprite(dd.glow), x - 44, y + 16, 88, 72);
+        else g.drawImage(lightSprite(dd.glow), x - 14, y - 4, 28, 26);
         g.restore(); g.imageSmoothingEnabled = false;
         g.save(); g.globalAlpha = d * breathe;
         for (const [ex, ey, ew, eh] of eyes) rect(x + ex, y + ey, ew, eh, dd.eye);

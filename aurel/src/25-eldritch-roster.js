@@ -48,6 +48,10 @@
         if (MOBS_CLASSIC) {
           const [name, glow, title] = ELD_LEGACY[key];
           sp.name = name; sp.glow = glow; if (title) sp.title = title;
+        } else if (key === 'ceiling') {
+          // Build 53: CHOIR OF ONE is removed from the eldritch roster. The goo family (T2–T4) takes
+          // the ceiling niche. The key stays in SPECIES only so ?mobs=classic keeps its ceiling slime.
+          sp.retired = true;
         } else {
           const d = ELD[key];
           sp.name = d.name; sp.glow = d.glow; sp.eld = key;

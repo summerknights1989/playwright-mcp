@@ -13,13 +13,13 @@
         ceiling: { kind: 'ceiling', tier: 2, hp: TIER2_HP, w: 24, h: 16, name: 'CHOIR DRIP', design: 'choir', glow: '#b698de', organic: true, ceiling: true },
         infected: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 34, h: 39, name: 'GRIEF HUSK', design: 'grief', glow: '#b698de', organic: true, infected: true, scale: 1.3 },
         infectedSentry: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 21, name: 'SUTURE KITE', design: 'suture', glow: '#b698de', organic: true, air: true, infected: true, scale: 1.3 },
-        bigslime: { kind: 'slime', tier: 3, hp: TIER3_HP, w: 40, h: 30, name: 'BROODWELL', design: 'brood', glow: '#c27bff', organic: true, big: true },
+        bigslime: { kind: 'slime', tier: 3, hp: TIER3_HP, w: 40, h: 30, name: 'BROODWELL', design: 'brood', glow: '#c27bff', organic: true, big: true, ceilDrop: true },
         warden: { kind: 'walker', tier: 3, hp: TIER3_HP, w: 34, h: 39, name: 'LOCKJAW BULWARK', design: 'lockjaw', glow: '#f4b66f', armored: true, scale: 1.3 },
-        hunter: { kind: 'slime', tier: 2, hp: TIER2_HP, w: 32, h: 24, name: 'FEVER POUNCER', design: 'fever', glow: '#b06aff', organic: true, hunter: true },
+        hunter: { kind: 'slime', tier: 2, hp: TIER2_HP, w: 32, h: 24, name: 'FEVER POUNCER', design: 'fever', glow: '#b06aff', organic: true, hunter: true, ceilDrop: true },
         wardenPrime: { kind: 'walker', tier: 4, hp: TIER4_WARDEN_HP, w: 34, h: 39, name: 'CINDER REGENT', design: 'regent', glow: '#ffc25b', armored: true, scale: 1.3 },
-        alphaHunter: { kind: 'slime', tier: 4, hp: TIER4_HUNTER_HP, w: 50, h: 36, name: 'SPINE SOVEREIGN', design: 'sovereign', glow: '#b87aff', organic: true, hunter: true, doubleLeap: true },
+        alphaHunter: { kind: 'slime', tier: 4, hp: TIER4_HUNTER_HP, w: 50, h: 36, name: 'SPINE SOVEREIGN', design: 'sovereign', glow: '#b87aff', organic: true, hunter: true, doubleLeap: true, ceilDrop: true },
         foreman: { kind: 'boss', tier: 5, hp: 900, w: 56, h: 64, name: 'SPINDLE MARSHAL', design: 'marshal', glow: '#ffb45a', boss: 'foreman', scale: 2.1, title: 'THE LANCE KNOWS YOUR NAME.' },
-        tarmother: { kind: 'boss', tier: 5, hp: 1000, w: 72, h: 46, name: 'MOTHER OF SILT', design: 'mother', glow: '#c27bff', organic: true, boss: 'tarmother', big: true, title: 'EVERY SHADOW IS HERS.' },
+        tarmother: { kind: 'boss', tier: 5, hp: 1000, w: 144, h: 92, name: 'MOTHER OF SILT', design: 'mother', glow: '#c27bff', organic: true, boss: 'tarmother', big: true, title: 'EVERY SHADOW IS HERS.' },
         amalgam: { kind: 'boss', tier: 5, hp: 1200, w: 60, h: 62, name: 'CHIASM ENGINE', design: 'chiasm', glow: '#7ff0e0', boss: 'amalgam', scale: 2, title: 'THE AXES DO NOT AGREE.' },
         nullCantor: { kind: 'boss', tier: 5, hp: 780, w: 48, h: 58, name: 'NULL CANTOR*', design: 'cantor', glow: '#c4a0ff', boss: 'nullCantor', testOnly: true, provisional: true, title: 'PROVISIONAL TEST PATTERN.' }
       };
@@ -42,9 +42,14 @@
       // Blue introduces Basics, then Ceiling Slimes. Orange adds the Moderate and Hard roster; Purple
       // leans on the tougher classes and upgrades one enemy to a Tier 4 Special on each floor.
       function speciesPool(deck, floor) {
-        if (deck === 0) return floor === 0 ? ['robot', 'robot', 'slime', 'slime', 'sentry'] : ['robot', 'slime', 'slime', 'sentry', 'ceiling'];
-        if (deck === 1) return ['robot', 'slime', 'sentry', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden'] : []);
-        return ['robot', 'slime', 'sentry', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
+        let pool;
+        if (deck === 0) pool = floor === 0 ? ['robot', 'robot', 'slime', 'slime', 'sentry'] : ['robot', 'slime', 'slime', 'sentry', 'ceiling'];
+        else if (deck === 1) pool = ['robot', 'slime', 'sentry', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden'] : []);
+        else pool = ['robot', 'slime', 'sentry', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
+        // Build 53: CHOIR OF ONE is retired from the eldritch roster — the goo family takes the ceiling
+        // niche (T2–T4 slimes hang and drop). Classic keeps the original ceiling slime.
+        if (!MOBS_CLASSIC) pool = pool.map(k => k === 'ceiling' ? (deck === 2 ? 'bigslime' : 'hunter') : k);
+        return pool;
       }
       function enemyDef(species, x, sy, room, diff, roomStart, gateX) {
         const sp = SPECIES[species];
@@ -60,7 +65,7 @@
         // The very first room of a run is robots only: a gentle start before the slimes and sentries.
         const pool = deck === 0 && floor === 0 && room === 0 ? ['robot'] : speciesPool(deck, floor);
         const out = [];
-        let ceilings = 0;
+        let ceilings = 0, hangs = 0;
         for (let k = 0; k < count; k++) {
           const segA = safe + span * k / count;
           const segB = safe + span * (k + 1) / count;
@@ -69,9 +74,10 @@
           if (species === 'ceiling') ceilings++;
           const sp = SPECIES[species];
           let ex = Math.round(segA + (segB - segA) * (.25 + rand() * .5));
-          let sy = FLOOR;
+          let sy = FLOOR, hang = false;
           if (sp.air) sy = between(60, 130);
           else if (sp.ceiling) sy = CEIL_Y;
+          else if (!MOBS_CLASSIC && sp.ceilDrop && hangs < 2 && rand() < .35) { hang = true; hangs++; sy = CEIL_Y; }
           else {
             const ledges = list.filter(s => s.w >= 90 && s.x + s.w / 2 >= segA && s.x + s.w / 2 <= segB);
             if (ledges.length && rand() < .6) {
@@ -80,7 +86,9 @@
               sy = ledge.y;
             }
           }
-          out.push(enemyDef(species, ex, sy, room, diff, roomStart, gateX));
+          const def = enemyDef(species, ex, sy, room, diff, roomStart, gateX);
+          if (hang) def.hang = true;
+          out.push(def);
         }
         return out;
       }
@@ -273,13 +281,14 @@
       function initEnemy(e, i = 0) {
         const A = aggression(e.species ? bandedDifficulty(e.species, e.diff ?? .45) : (e.diff ?? .45));
         const sp = e.species ? SPECIES[e.species] : null;
+        const gooHang = !MOBS_CLASSIC && !!e.hang && !!sp?.ceilDrop;
         const y = !sp ? (e.tier === 1 ? (e.sy ?? FLOOR) - 30 : e.kind === 'drone' ? 169 : FLOOR - 16)
-          : sp.air ? e.sy : sp.ceiling ? CEIL_Y : (e.sy ?? FLOOR) - sp.h;
-        return { ...e, A, y, baseY: y, hanging: !!sp?.ceiling,
+          : sp.air ? e.sy : (sp.ceiling || gooHang) ? CEIL_Y : (e.sy ?? FLOOR) - sp.h;
+        return { ...e, A, y, baseY: y, hanging: !!sp?.ceiling || gooHang,
           dir: i % 2 ? 1 : -1, alive: true, intent: null, lastIntent: null, streak: 0,
           windup: 0, windupMax: 1, chargeTime: 0, chargeDir: 1, attackTimer: A.interval * (.5 + Math.random() * .4),
-          vy: 0, grounded: !sp?.air && !sp?.ceiling, surface: null, dropTime: 0, jumpCd: .8 + Math.random() * 1.2, jumpVx: 0, seekX: null, flingTime: 0,
-          squash: 0, recover: 0, volley: 0, volleyT: 0, floorT: 0, stun: 0 };
+          vy: 0, grounded: !sp?.air && !sp?.ceiling && !gooHang, surface: null, dropTime: 0, jumpCd: .8 + Math.random() * 1.2, jumpVx: 0, seekX: null, flingTime: 0,
+          squash: 0, recover: 0, volley: 0, volleyT: 0, floorT: 0, stun: 0, reclimbCd: 5 + Math.random() * 4 };
       }
       // A slime that bursts out of something mid-fight joins the room awake.
       function spawnSpecies(species, x, feetY, room, diff, extra = {}) {

@@ -2739,7 +2739,7 @@
       const devSpawns = document.getElementById('devSpawns');
       const DEV_TIER_NAMES = { 1: 'BASIC', 2: 'MODERATE', 3: 'HARD', 4: 'SPECIALS', 5: 'BOSSES' };
       const devTierMarkup = [1, 2, 3, 4, 5].map(tier => {
-        const entries = Object.entries(SPECIES).filter(([, sp]) => sp.tier === tier && !sp.testOnly);
+        const entries = Object.entries(SPECIES).filter(([, sp]) => sp.tier === tier && !sp.testOnly && !sp.retired);
         if (!entries.length) return '';
         const buttons = entries.map(([key, sp]) => {
           const color = sp.kind === 'boss' ? '#ffd36c' : tier === 4 ? '#ffcf7a' : tier === 3 ? '#ff8ad6' : tier === 2 ? '#b698de' : '#a9c0ff';
