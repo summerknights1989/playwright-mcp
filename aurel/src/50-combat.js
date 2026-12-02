@@ -1180,12 +1180,6 @@
         glass.addColorStop(1, 'rgba(4, 10, 24, .3)');
         g.fillStyle = glass;
         g.fillRect(x0 + 3, 0, Math.max(1, w - 6), H);
-        for (const side of [0, 1]) {
-          const rx = side ? x0 + w - 8 : x0 + 4;
-          rect(rx, 0, 4, H, T('#1d2c40'));
-          rect(rx + (side ? 2 : 0), 0, 1, H, accent);
-          rect(rx + (side ? 0 : 3), 0, 1, H, T('#0a1422'));
-        }
         for (let i = -1; i < 7; i++) {
           const y = ((i * 42 - d * 1.15) % 294 + 294) % 294 - 26;
           const near = clamp(1 - Math.abs(y + 3 - H * .52) / 100, 0, 1);
@@ -1206,6 +1200,24 @@
         rect(x0, 0, 1, H, '#030712');
         rect(x0 + w - 1, 0, 1, H, '#030712');
       }
+      // A real elevator rides on hoist ropes and a traveling cable, not solid guide bars. This draws a
+      // small bundle of cables that sway gently down the shaft while junction clips scroll past with the
+      // descent, so the shaft reads as wired machinery behind the glass car.
+      function drawLiftWiring(rx, d, accent) {
+        const H = BASE_H;
+        const swayAt = y => Math.round(Math.sin(y * .05 + d * .02) * 1.5);
+        for (const [ox, wdt, col] of [[-2, 1, T('#22344c')], [0, 2, T('#3d5674')], [2, 1, T('#16222f')]]) {
+          for (let y = 0; y < H; y += 2) rect(rx + ox + swayAt(y + ox * 8), y, wdt, 2, col);
+        }
+        for (let y = 0; y < H; y += 2) rect(rx + swayAt(y), y, 1, 2, tintMix(T('#6f86a0'), accent, .28));
+        for (let i = -1; i < 9; i++) {
+          const y = ((i * 34 - d * .9) % 306 + 306) % 306 - 17;
+          const sw = swayAt(y);
+          rect(rx - 3 + sw, y, 7, 3, T('#33465d'));
+          rect(rx - 3 + sw, y, 7, 1, T('#7890a7'));
+          rect(rx - 1 + sw, y + 1, 1, 1, accent);
+        }
+      }
       function drawGlassLift(x0, w, d, sp, t, accent) {
         const H = BASE_H;
         const carH = 118;
@@ -1222,12 +1234,8 @@
         // Cable and side guides stay in the shaft while the glass cabin enters, pauses, and descends.
         rect(cx - 2, Math.min(carY - 26, H - 1), 4, Math.max(1, Math.min(carH + 52, H - Math.max(0, carY - 26))), T('#0b1422'));
         rect(cx - 1, Math.min(carY - 24, H - 1), 1, Math.max(1, Math.min(carH + 48, H - Math.max(0, carY - 24))), T('#6f86a0'));
-        const leftRail = x0 + 4;
-        const rightRail = x0 + w - 8;
-        rect(leftRail, 0, 3, H, T('#16243a'));
-        rect(leftRail + 1, 0, 1, H, '#6f86a0');
-        rect(rightRail, 0, 3, H, T('#16243a'));
-        rect(rightRail + 1, 0, 1, H, '#0a1422');
+        drawLiftWiring(x0 + 5, d, accent);
+        drawLiftWiring(x0 + w - 7, d, accent);
         // Deep contact shadow makes the carriage sit inside the tube rather than float over it.
         g.save();
         g.globalAlpha = .44;
@@ -1268,7 +1276,15 @@
         g.drawImage(lightSprite(accent), cx - 32, windowY - 8, 64, windowH + 22);
         g.restore();
         g.imageSmoothingEnabled = false;
+        // The rider is drawn larger than world scale so he reads clearly inside the glass car; he grows
+        // about his planted feet, staying on the cabin floor.
+        g.save();
+        const riderK = 1.7;
+        g.translate(cx, floorY);
+        g.scale(riderK, riderK);
+        g.translate(-cx, -floorY);
         drawPlayer(0);
+        g.restore();
         g.restore();
         Object.assign(p, keep);
         // Reflections, status lamps and the armored sill are drawn over the rider as glass/front trim.
@@ -1293,7 +1309,17 @@
         rect(carX - 2, carY + carH - 10, carW + 4, 7, T('#1d2c40'));
         rect(carX - 2, carY + carH - 10, carW + 4, 1, T('#6f86a0'));
         for (let k = 0; k < Math.max(1, Math.floor((carW + 2) / 8)); k++) rect(carX - 1 + k * 8, carY + carH - 8, 4, 3, k % 2 ? '#1a1420' : PAL.warm);
-        label(`LIFT ${String((lift?.deck ?? run.deck) + 1).padStart(2, '0')} / TRANSFER`, cx, carY + 11, '#e5f4ff', 4, 'center', smooth01(t / .35));
+        // Direction indicator only: a pair of down-chevrons, no text (the manifest carries the words).
+        const arrowA = smooth01(t / .35);
+        if (arrowA > .001) {
+          g.save();
+          g.globalAlpha = arrowA;
+          for (let c = 0; c < 2; c++) {
+            const yy = carY + 6 + c * 4;
+            fillPoly([[cx - 4, yy], [cx, yy + 3], [cx + 4, yy], [cx + 4, yy + 1], [cx, yy + 4], [cx - 4, yy + 1]], c ? accent : '#e5f4ff');
+          }
+          g.restore();
+        }
       }
       function drawLiftCard(x0, w, t) {
         const H = BASE_H;
@@ -1509,7 +1535,8 @@
         if (p.invuln > 0 || mode !== 'playing') return;
         if (!dev.life) p.hp--;
         const hadPower = p.power;
-        if (game.floor) p.power = Math.max(1, p.power - 1);
+        // UNLI life also shields PWR: a hit costs neither HP nor power while the toggle is on.
+        if (game.floor && !dev.life) p.power = Math.max(1, p.power - 1);
         p.invuln = 1.15;
         p.vx = direction * 95;
         p.vy = -130;
@@ -1523,7 +1550,7 @@
         syncHud();
         if (p.hp <= 0) endGame(false);
         else {
-          if (game.floor) popHead(hadPower > 1 ? '-1 HP  -1 PWR' : '-1 HP', '#ff5a64');
+          if (game.floor) popHead(dev.life ? 'UNLI LIFE' : hadPower > 1 ? '-1 HP  -1 PWR' : '-1 HP', dev.life ? '#7ff0e0' : '#ff5a64');
           Sound.sfx('hurt');
           Sound.sfx('grunt', (p.gruntN = ((p.gruntN || 0) + 1) % 2));
           game.hurtFlash = .3;

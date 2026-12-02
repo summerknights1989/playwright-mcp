@@ -3,8 +3,8 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 58 — "FORM FACTORS" (ground-robot variety pass: tracked turret + tripod siege walker;
-  on top of Build 57 "STEEL LEGION")
+- **Current build:** 59 — "POLISH BATCH" (door/room sequencing, UNLI+PWR, HUD gutter, elevator wiring +
+  bigger rider + down-arrow, cleaner title fly-in, RESUME label; on top of Build 58 "FORM FACTORS")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -29,7 +29,45 @@ pass). Sentries are NOT infected; `infectedSentry` belongs to the infected-robot
 | T4 | SPINE THRONE | **HALO MK.IV** (new) | **REGENT MK.IV** (hover) | (later) |
 | T5 | MOTHER BELOW | **PANOPTICON MK.V** (new, dev-only) | **MARSHAL MK.V** (hover) | (later) |
 
-## Build 58 — FORM FACTORS: ground-robot variety pass (this pass)
+## Build 59 — POLISH BATCH (this pass)
+
+User feedback list (7 items), all landed and verified:
+
+1. **Room door seals by position; encounter starts on seal.** The entry airlock now closes once Aurel has
+   walked **10% of the room width** past the door (`SPAWN_X + ROOM_W*.10` ≈ x278), not on a fixed timer.
+   Enemy AI + contact damage are gated dormant while `floor.intro && !intro.closed`; the room "level"
+   begins the instant the door seals. `scripted()`/`scriptedInput()`/`airlockOpen()` re-driven off
+   `intro.closed`/`closeT`. Verified: door-check shows Aurel walks in at awareness 0, seals at px≈279,
+   combat unlocks after. (`40-game.js`, `60-enemies.js`)
+2. **UNLI life also shields PWR.** `hurt()` now gates power loss behind `!dev.life` (same as HP); the hit
+   popup reads "UNLI LIFE" while the toggle is on. Verified: OFF hp5→4/pwr8→7, ON hp5→5/pwr8→8.
+   (`50-combat.js`)
+3. **HUD never overlaps the D-pad.** The touch HUD now fills exactly the safe band between D-pad and FIRE
+   (`width:auto` + left/right calc + max-width cap + `min-width:0`), so the box can never grow past the
+   band; modules shrink inside it on narrow phones. Measured clear at 844/667/568/480 landscape.
+   (`00-head.html`)
+4. **Elevator shaft: wiring instead of 2 metal bars.** Removed the solid guide rails (tube frame + cabin
+   sides); added `drawLiftWiring` — swaying traveling-cable bundles with scrolling junction clips behind
+   the glass car, like a real elevator. (`50-combat.js`)
+5. **Elevator down-arrow, no text.** Replaced the cabin's "LIFT 01 / TRANSFER" label with a pair of
+   down-chevrons (direction only; the manifest carries the words). (`50-combat.js`)
+6. **Bigger rider in the elevator.** Aurel is drawn at 1.7× about his planted feet inside the cabin window
+   so he reads clearly instead of tiny. (`50-combat.js`)
+7. **Cleaner title fly-in + RESUME label.** Ship entrance damps the idle bob until arrival and eases thrust
+   from a bright entry burn to idle (glides in, settles). Main-menu resume button reads **"RESUME"** only
+   (no deck/floor suffix). Verified: label="RESUME", New Run appears with a save. (`70-world.js`,
+   `40-game.js`)
+
+Also exposed `startLift` + `lift` on the `?harness=1` hook for elevator verification.
+
+### Verification
+- Smoke unchanged and green: **143/143 eld + 100/100 classic ALL GREEN**.
+- Real headless-Chromium frames: `aurel/shots/elevator-wiring.png` (wiring + bigger rider + down-arrow),
+  `hud-no-overlap.png` (HUD clears D-pad/FIRE), `title-entrance.png` (settled menu ship).
+- Behavioural harness checks: door seal position + dormant-until-seal, UNLI hp/pwr block, RESUME label.
+- **Unverified on a real device:** touch feel of the HUD gutter and the title fly-in motion smoothness.
+
+## Build 58 — FORM FACTORS: ground-robot variety pass
 
 Direction (user feedback on Build 57): the ground robots read as *"scaled and added a few details"* — they
 wanted genuinely different **forms, shapes and form factors**, especially on the ground tiers.

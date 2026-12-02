@@ -999,8 +999,12 @@
       }
       function updateEnemies(dt) {
         const p = game.player;
+        // The floor's encounter starts only when the entry door seals (intro.closed). Until then the
+        // room's enemies stand dormant — no AI, no contact damage — while Aurel walks in.
+        const sealed = game.floor && game.floor.intro && !game.floor.intro.closed;
         for (const e of game.enemies) {
           if (!e.alive) continue;
+          if (sealed) continue;
           if (e.flingTime > 0 && !e.species) {
             e.intent = null;
             e.chargeTime = 0;

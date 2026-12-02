@@ -2535,8 +2535,12 @@
         const rest = W * .55;
         let nose = -70 + (rest + 70) * (1 - Math.pow(1 - clamp(menuClock / 2.6, 0, 1), 3));
         if (mode === 'launch') nose = rest + titleT * titleT * 1100;
-        const thrust = mode === 'launch' ? 1 + titleT * 2.5 : menuClock < 2.6 ? .35 : .22 + Math.sin(t * 3) * .05;
-        if (mode !== 'splash' && mode !== 'paused') drawTitleShip(nose, Math.round(140 + Math.sin(t * Math.PI / 2) * 2 * s), s, t, thrust);
+        // Cleaner fly-in: thrust eases from a bright entry burn down to idle, and the idle bob fades in
+        // only as the ship arrives, so it glides in steady and settles instead of wobbling on the way in.
+        const arrive = clamp(menuClock / 2.6, 0, 1);
+        const thrust = mode === 'launch' ? 1 + titleT * 2.5 : .22 + Math.sin(t * 3) * .05 + (1 - arrive) * .3;
+        const bob = Math.sin(t * Math.PI / 2) * 2 * s * smooth01(arrive);
+        if (mode !== 'splash' && mode !== 'paused') drawTitleShip(nose, Math.round(140 + bob), s, t, thrust);
         const leftBound = rest - 36 * s;
         const room = W - 8 - leftBound;
         const logoScale = mode === 'splash' ? clamp(Math.floor((W - 24) / 66), 2, 4) : clamp(Math.floor(room / 66), 2, 4);

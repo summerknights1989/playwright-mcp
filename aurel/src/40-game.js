@@ -382,7 +382,7 @@
         const label = document.getElementById('titleStartLabel');
         const fresh = document.getElementById('titleNewRun');
         if (!label || !fresh) return;
-        label.textContent = data ? `RESUME  ${DECKS[data.deck]?.name || ''} F${data.floor + 1}` : 'START';
+        label.textContent = data ? 'RESUME' : 'START';
         fresh.hidden = !data;
         document.getElementById('titleSettings')?.style.setProperty('--i', data ? '2' : '1');
         document.getElementById('titleExit')?.style.setProperty('--i', data ? '3' : '2');
@@ -879,12 +879,12 @@
 
       function scripted() {
         const f = game.floor;
-        return !!f && ((f.intro && f.intro.t < 1.15) || !!f.outro);
+        return !!f && ((f.intro && !f.intro.closed) || !!f.outro);
       }
       function scriptedInput(p) {
         const f = game.floor;
         if (!f) return null;
-        if (f.intro && f.intro.t < 1.15) return { left: false, right: f.intro.t > .38 };
+        if (f.intro && !f.intro.closed) return { left: false, right: f.intro.t > .3 };
         if (f.outro) {
           const dx = EXIT_X - 8 - p.x;
           return { left: dx < -2, right: dx > 2 };
@@ -897,11 +897,15 @@
         if (game.testRoom) return false;
         if (f.intro) {
           f.intro.t += dt;
-          if (!f.intro.closed && f.intro.t > 1.25) {
+          // The entry door seals once Aurel has walked 10% of the room width past it; the room's
+          // encounter only begins at that moment (enemy AI is gated on intro.closed elsewhere).
+          const sealX = SPAWN_X + ROOM_W * .10;
+          if (!f.intro.closed && ((p.x + p.w / 2) >= sealX || f.intro.t > 2.6)) {
             f.intro.closed = true;
+            f.intro.closeT = f.intro.t;
             Sound.sfx('airlock', .6);
           }
-          if (f.intro.t > 1.75) f.intro = null;
+          if (f.intro.closed && f.intro.t > (f.intro.closeT || 0) + .5) f.intro = null;
         }
         for (const room of f.rooms) room.gate.openT = room.gate.open ? Math.min(1, (room.gate.openT || 0) + dt * 1.6) : 0;
         const powered = f.rooms[FLOOR_ROOMS - 1].cleared;
@@ -928,7 +932,9 @@
         const f = game.floor;
         if (kind === 'exit') return f.exitOpen;
         if (!f.intro) return 0;
-        return clamp(f.intro.t / .4, 0, 1) * (1 - clamp((f.intro.t - 1.25) / .4, 0, 1));
+        const open = clamp(f.intro.t / .4, 0, 1);
+        const close = f.intro.closed ? clamp((f.intro.t - (f.intro.closeT || 0)) / .4, 0, 1) : 0;
+        return open * (1 - close);
       }
 
       function useStitch(dx = 0, dy = 0) {

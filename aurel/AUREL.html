@@ -349,6 +349,11 @@
     body.touch-device #hud {
       left: calc(var(--edge-x) + var(--pad-size) + var(--hud-gutter) + env(safe-area-inset-left));
       right: calc(max(var(--edge-right), env(safe-area-inset-right) - 20px) + var(--stick-size) + var(--hud-gutter));
+      /* Fill exactly the safe band between D-pad and FIRE (width:auto with left+right), capped on wide
+         screens. The box can never grow past the band, so the HUD can never overlap the thumb controls;
+         on narrow phones the modules shrink inside it instead of spilling over the D-pad. */
+      width: auto;
+      min-width: 0;
       max-width: calc(100vw - var(--edge-x) - var(--pad-size) - max(var(--edge-right), env(safe-area-inset-right) - 20px) - var(--stick-size) - 2 * var(--hud-gutter) - env(safe-area-inset-left));
     }
     #hud.enter { animation: hudIn .45s cubic-bezier(.16, 1, .3, 1) both; }
@@ -2100,7 +2105,7 @@
       const L1 = 154;
       const L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 58;
+      const BUILD = 59;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -4189,7 +4194,7 @@
         const label = document.getElementById('titleStartLabel');
         const fresh = document.getElementById('titleNewRun');
         if (!label || !fresh) return;
-        label.textContent = data ? `RESUME  ${DECKS[data.deck]?.name || ''} F${data.floor + 1}` : 'START';
+        label.textContent = data ? 'RESUME' : 'START';
         fresh.hidden = !data;
         document.getElementById('titleSettings')?.style.setProperty('--i', data ? '2' : '1');
         document.getElementById('titleExit')?.style.setProperty('--i', data ? '3' : '2');
@@ -4686,12 +4691,12 @@
 
       function scripted() {
         const f = game.floor;
-        return !!f && ((f.intro && f.intro.t < 1.15) || !!f.outro);
+        return !!f && ((f.intro && !f.intro.closed) || !!f.outro);
       }
       function scriptedInput(p) {
         const f = game.floor;
         if (!f) return null;
-        if (f.intro && f.intro.t < 1.15) return { left: false, right: f.intro.t > .38 };
+        if (f.intro && !f.intro.closed) return { left: false, right: f.intro.t > .3 };
         if (f.outro) {
           const dx = EXIT_X - 8 - p.x;
           return { left: dx < -2, right: dx > 2 };
@@ -4704,11 +4709,15 @@
         if (game.testRoom) return false;
         if (f.intro) {
           f.intro.t += dt;
-          if (!f.intro.closed && f.intro.t > 1.25) {
+          // The entry door seals once Aurel has walked 10% of the room width past it; the room's
+          // encounter only begins at that moment (enemy AI is gated on intro.closed elsewhere).
+          const sealX = SPAWN_X + ROOM_W * .10;
+          if (!f.intro.closed && ((p.x + p.w / 2) >= sealX || f.intro.t > 2.6)) {
             f.intro.closed = true;
+            f.intro.closeT = f.intro.t;
             Sound.sfx('airlock', .6);
           }
-          if (f.intro.t > 1.75) f.intro = null;
+          if (f.intro.closed && f.intro.t > (f.intro.closeT || 0) + .5) f.intro = null;
         }
         for (const room of f.rooms) room.gate.openT = room.gate.open ? Math.min(1, (room.gate.openT || 0) + dt * 1.6) : 0;
         const powered = f.rooms[FLOOR_ROOMS - 1].cleared;
@@ -4735,7 +4744,9 @@
         const f = game.floor;
         if (kind === 'exit') return f.exitOpen;
         if (!f.intro) return 0;
-        return clamp(f.intro.t / .4, 0, 1) * (1 - clamp((f.intro.t - 1.25) / .4, 0, 1));
+        const open = clamp(f.intro.t / .4, 0, 1);
+        const close = f.intro.closed ? clamp((f.intro.t - (f.intro.closeT || 0)) / .4, 0, 1) : 0;
+        return open * (1 - close);
       }
 
       function useStitch(dx = 0, dy = 0) {
@@ -6768,12 +6779,6 @@
         glass.addColorStop(1, 'rgba(4, 10, 24, .3)');
         g.fillStyle = glass;
         g.fillRect(x0 + 3, 0, Math.max(1, w - 6), H);
-        for (const side of [0, 1]) {
-          const rx = side ? x0 + w - 8 : x0 + 4;
-          rect(rx, 0, 4, H, T('#1d2c40'));
-          rect(rx + (side ? 2 : 0), 0, 1, H, accent);
-          rect(rx + (side ? 0 : 3), 0, 1, H, T('#0a1422'));
-        }
         for (let i = -1; i < 7; i++) {
           const y = ((i * 42 - d * 1.15) % 294 + 294) % 294 - 26;
           const near = clamp(1 - Math.abs(y + 3 - H * .52) / 100, 0, 1);
@@ -6794,6 +6799,24 @@
         rect(x0, 0, 1, H, '#030712');
         rect(x0 + w - 1, 0, 1, H, '#030712');
       }
+      // A real elevator rides on hoist ropes and a traveling cable, not solid guide bars. This draws a
+      // small bundle of cables that sway gently down the shaft while junction clips scroll past with the
+      // descent, so the shaft reads as wired machinery behind the glass car.
+      function drawLiftWiring(rx, d, accent) {
+        const H = BASE_H;
+        const swayAt = y => Math.round(Math.sin(y * .05 + d * .02) * 1.5);
+        for (const [ox, wdt, col] of [[-2, 1, T('#22344c')], [0, 2, T('#3d5674')], [2, 1, T('#16222f')]]) {
+          for (let y = 0; y < H; y += 2) rect(rx + ox + swayAt(y + ox * 8), y, wdt, 2, col);
+        }
+        for (let y = 0; y < H; y += 2) rect(rx + swayAt(y), y, 1, 2, tintMix(T('#6f86a0'), accent, .28));
+        for (let i = -1; i < 9; i++) {
+          const y = ((i * 34 - d * .9) % 306 + 306) % 306 - 17;
+          const sw = swayAt(y);
+          rect(rx - 3 + sw, y, 7, 3, T('#33465d'));
+          rect(rx - 3 + sw, y, 7, 1, T('#7890a7'));
+          rect(rx - 1 + sw, y + 1, 1, 1, accent);
+        }
+      }
       function drawGlassLift(x0, w, d, sp, t, accent) {
         const H = BASE_H;
         const carH = 118;
@@ -6810,12 +6833,8 @@
         // Cable and side guides stay in the shaft while the glass cabin enters, pauses, and descends.
         rect(cx - 2, Math.min(carY - 26, H - 1), 4, Math.max(1, Math.min(carH + 52, H - Math.max(0, carY - 26))), T('#0b1422'));
         rect(cx - 1, Math.min(carY - 24, H - 1), 1, Math.max(1, Math.min(carH + 48, H - Math.max(0, carY - 24))), T('#6f86a0'));
-        const leftRail = x0 + 4;
-        const rightRail = x0 + w - 8;
-        rect(leftRail, 0, 3, H, T('#16243a'));
-        rect(leftRail + 1, 0, 1, H, '#6f86a0');
-        rect(rightRail, 0, 3, H, T('#16243a'));
-        rect(rightRail + 1, 0, 1, H, '#0a1422');
+        drawLiftWiring(x0 + 5, d, accent);
+        drawLiftWiring(x0 + w - 7, d, accent);
         // Deep contact shadow makes the carriage sit inside the tube rather than float over it.
         g.save();
         g.globalAlpha = .44;
@@ -6856,7 +6875,15 @@
         g.drawImage(lightSprite(accent), cx - 32, windowY - 8, 64, windowH + 22);
         g.restore();
         g.imageSmoothingEnabled = false;
+        // The rider is drawn larger than world scale so he reads clearly inside the glass car; he grows
+        // about his planted feet, staying on the cabin floor.
+        g.save();
+        const riderK = 1.7;
+        g.translate(cx, floorY);
+        g.scale(riderK, riderK);
+        g.translate(-cx, -floorY);
         drawPlayer(0);
+        g.restore();
         g.restore();
         Object.assign(p, keep);
         // Reflections, status lamps and the armored sill are drawn over the rider as glass/front trim.
@@ -6881,7 +6908,17 @@
         rect(carX - 2, carY + carH - 10, carW + 4, 7, T('#1d2c40'));
         rect(carX - 2, carY + carH - 10, carW + 4, 1, T('#6f86a0'));
         for (let k = 0; k < Math.max(1, Math.floor((carW + 2) / 8)); k++) rect(carX - 1 + k * 8, carY + carH - 8, 4, 3, k % 2 ? '#1a1420' : PAL.warm);
-        label(`LIFT ${String((lift?.deck ?? run.deck) + 1).padStart(2, '0')} / TRANSFER`, cx, carY + 11, '#e5f4ff', 4, 'center', smooth01(t / .35));
+        // Direction indicator only: a pair of down-chevrons, no text (the manifest carries the words).
+        const arrowA = smooth01(t / .35);
+        if (arrowA > .001) {
+          g.save();
+          g.globalAlpha = arrowA;
+          for (let c = 0; c < 2; c++) {
+            const yy = carY + 6 + c * 4;
+            fillPoly([[cx - 4, yy], [cx, yy + 3], [cx + 4, yy], [cx + 4, yy + 1], [cx, yy + 4], [cx - 4, yy + 1]], c ? accent : '#e5f4ff');
+          }
+          g.restore();
+        }
       }
       function drawLiftCard(x0, w, t) {
         const H = BASE_H;
@@ -7097,7 +7134,8 @@
         if (p.invuln > 0 || mode !== 'playing') return;
         if (!dev.life) p.hp--;
         const hadPower = p.power;
-        if (game.floor) p.power = Math.max(1, p.power - 1);
+        // UNLI life also shields PWR: a hit costs neither HP nor power while the toggle is on.
+        if (game.floor && !dev.life) p.power = Math.max(1, p.power - 1);
         p.invuln = 1.15;
         p.vx = direction * 95;
         p.vy = -130;
@@ -7111,7 +7149,7 @@
         syncHud();
         if (p.hp <= 0) endGame(false);
         else {
-          if (game.floor) popHead(hadPower > 1 ? '-1 HP  -1 PWR' : '-1 HP', '#ff5a64');
+          if (game.floor) popHead(dev.life ? 'UNLI LIFE' : hadPower > 1 ? '-1 HP  -1 PWR' : '-1 HP', dev.life ? '#7ff0e0' : '#ff5a64');
           Sound.sfx('hurt');
           Sound.sfx('grunt', (p.gruntN = ((p.gruntN || 0) + 1) % 2));
           game.hurtFlash = .3;
@@ -8157,8 +8195,12 @@
       }
       function updateEnemies(dt) {
         const p = game.player;
+        // The floor's encounter starts only when the entry door seals (intro.closed). Until then the
+        // room's enemies stand dormant — no AI, no contact damage — while Aurel walks in.
+        const sealed = game.floor && game.floor.intro && !game.floor.intro.closed;
         for (const e of game.enemies) {
           if (!e.alive) continue;
+          if (sealed) continue;
           if (e.flingTime > 0 && !e.species) {
             e.intent = null;
             e.chargeTime = 0;
@@ -12138,8 +12180,12 @@
         const rest = W * .55;
         let nose = -70 + (rest + 70) * (1 - Math.pow(1 - clamp(menuClock / 2.6, 0, 1), 3));
         if (mode === 'launch') nose = rest + titleT * titleT * 1100;
-        const thrust = mode === 'launch' ? 1 + titleT * 2.5 : menuClock < 2.6 ? .35 : .22 + Math.sin(t * 3) * .05;
-        if (mode !== 'splash' && mode !== 'paused') drawTitleShip(nose, Math.round(140 + Math.sin(t * Math.PI / 2) * 2 * s), s, t, thrust);
+        // Cleaner fly-in: thrust eases from a bright entry burn down to idle, and the idle bob fades in
+        // only as the ship arrives, so it glides in steady and settles instead of wobbling on the way in.
+        const arrive = clamp(menuClock / 2.6, 0, 1);
+        const thrust = mode === 'launch' ? 1 + titleT * 2.5 : .22 + Math.sin(t * 3) * .05 + (1 - arrive) * .3;
+        const bob = Math.sin(t * Math.PI / 2) * 2 * s * smooth01(arrive);
+        if (mode !== 'splash' && mode !== 'paused') drawTitleShip(nose, Math.round(140 + bob), s, t, thrust);
         const leftBound = rest - 36 * s;
         const room = W - 8 - leftBound;
         const logoScale = mode === 'splash' ? clamp(Math.floor((W - 24) / 66), 2, 4) : clamp(Math.floor(room / 66), 2, 4);
@@ -16839,7 +16885,8 @@
           makeGame, newRun, initEnemy, spawnSpecies, enemyDef, generateFloor, aggression,
           update, updateEnemies, updateBullets, updateCorpses, drawWorld, drawBullets,
           damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies,
-          startTestRoom, setMode, dev, Sound, knockBack,
+          startTestRoom, setMode, dev, Sound, knockBack, startLift,
+          get lift() { return lift; }, set lift(v) { lift = v; },
           get eldritch() { return typeof ELDRITCH !== 'undefined' ? ELDRITCH : null; },
           get mobsClassic() { return typeof MOBS_CLASSIC !== 'undefined' ? MOBS_CLASSIC : false; }
         };
