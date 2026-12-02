@@ -209,10 +209,24 @@
       }
 
       // ---------- SLIMES: GRAVE MILK / BROOD CHANCEL / FEVER APOSTLE / SPINE THRONE ----------
+      // How many other goos are already pressing the player — used to keep a breathing gap so the
+      // whole pack doesn't pile on at once (Build 55 interval / spacing nerf).
+      function gooCrowd(e, px) {
+        let n = 0;
+        for (const o of game.enemies) if (o !== e && o.alive && o.room === game.floor.active && o.kind === 'slime' && !o.hanging && (o.awareness || 0) >= 1 && Math.abs(o.x - px) < 72) n++;
+        return n;
+      }
+      // Per-tier attack cooldown: tier interval range, scaled by the ?pace knob and mildly by difficulty
+      // (high difficulty is faster but never below the tier's basic floor). Telegraphs are untouched.
+      function gooInterval(T, A) {
+        return (T.interval[0] + Math.random() * (T.interval[1] - T.interval[0])) * PACE_MUL * clamp(1.12 - A.difficulty * .28, .8, 1.12);
+      }
       function eldSlime(e, dt, p) {
         const sp = SPECIES[e.species], d = eldOf(e), H = sp.h, A = e.A;
+        const T = GOO_TEMPER[e.species] || GOO_TEMPER.slime;
         e.jumpCd = Math.max(0, e.jumpCd - dt);
         e.recover = Math.max(0, e.recover - dt);
+        e.retreatT = Math.max(0, (e.retreatT || 0) - dt);
         e.squash = Math.max(0, e.squash - dt * 4);
         if (!e.intent) e.attackTimer -= dt;
         eldAmbient(e, dt);
@@ -234,6 +248,7 @@
           if (e.awareness >= 1 && active) { const dir = Math.sign(distance); if (Math.abs(distance) > 4) e.x = clamp(e.x + dir * 26 * A.move * dt, e.lo, e.hi); if (dir) e.dir = dir; }
           if (active && below && Math.abs(distance) < 46 && canAttack(e, A)) {
             beginAttack(e, A, 'drop', Math.max(.5, A.windCharge * .9), null);
+            e.attackTimer = gooInterval(T, A);
             Sound.sfx('eldWindup', ELD_VOICE(e));
           }
           return;
@@ -303,6 +318,7 @@
             else if (!sp.big && !e.lob) e.lob = lobAt(e.x, e.y + 4, p);
           }
           if (e.windup <= 0) {
+            const was = e.intent;
             const dir = Math.sign(distance) || e.dir; e.dir = dir;
             if (e.intent === 'spit') {
               const speed = A.shotSpeed + 6;
@@ -335,6 +351,8 @@
               burst(e.x, e.y + H, d.body[1], 6, 40); Sound.sfx('eldWindup', ELD_VOICE(e));
             }
             e.intent = null;
+            // After a ranged attack, T1–T3 back off to give the player room to recuperate (T4 presses on).
+            if ((was === 'spit' || was === 'wail' || was === 'contraction') && T.retreat) { e.retreatT = T.retreat; e.recover = Math.max(e.recover, T.pause); }
           }
           return;
         }
@@ -352,18 +370,28 @@
         }
         if (e.jumpCd > 0 && e.jumpCd < .14) e.squash = Math.max(e.squash, .45);
         if (e.jumpCd <= 0) {
-          let dir = e.awareness >= 1 && active ? (Math.sign(distance) || e.dir) : e.dir;
+          // Build 55 spacing: keep a standoff gap, don't chase across the room, hold back when the pack
+          // is already on the player, and retreat after a ranged attack. T4 ignores most of this.
+          const toward = Math.sign(distance) || e.dir;
+          let dir = e.dir, press = 1;
+          if (e.awareness >= 1 && active) {
+            const ad = Math.abs(distance);
+            if (e.retreatT > 0) { dir = -toward; press = .7; }
+            else if (ad < T.standoff) { dir = -toward; press = .6; }
+            else if (ad > T.chase || gooCrowd(e, px) >= 2) { dir = e.dir; press = .5; }
+            else { dir = toward; }
+          }
           const min = Math.max(lo, e.min), max = Math.min(hi, e.max);
           if (e.awareness < 1 && (e.x <= min || e.x >= max)) dir = e.x <= min ? 1 : -1;
           if (e.x <= lo + 2 && dir < 0) dir = 1;
           if (e.x >= hi - 2 && dir > 0) dir = -1;
           e.dir = dir;
           const feet = e.y + H;
-          const up = active && e.awareness >= 1 && p.y + p.h < feet - 24 ? pickPlatformUp(e, px) : null;
+          const up = active && e.awareness >= 1 && e.retreatT <= 0 && p.y + p.h < feet - 24 ? pickPlatformUp(e, px) : null;
           e.grounded = false; e.surface = null;
           if (up) { const landX = clamp(e.x, up.x + 14, up.x + up.w - 14); e.vy = -300; e.jumpVx = clamp((landX - e.x) / .7, -90, 90); }
-          else { e.vy = -(sp.big ? 140 : 180); e.jumpVx = dir * (sp.hunter ? 72 : sp.big ? 42 : 56) * A.move * (e.awareness >= 1 ? 1 : .6); }
-          e.jumpCd = (sp.hunter ? .5 : sp.big ? 1.1 : .75) / A.move; e.squash = 0; e.apexDone = false;
+          else { e.vy = -(sp.big ? 140 : 180); e.jumpVx = dir * (sp.hunter ? 72 : sp.big ? 42 : 56) * A.move * (e.awareness >= 1 ? 1 : .6) * press; }
+          e.jumpCd = (sp.hunter ? .5 : sp.big ? 1.1 : .75) * T.hop / A.move; e.squash = 0; e.apexDone = false;
         }
         if (active && Math.abs(distance) < A.reach && gap < 110 && canAttack(e, A)) {
           const touching = Math.abs(distance) < sp.w / 2 + 30 && gap < 30;
@@ -376,6 +404,7 @@
           else intent = 'spit';
           const wind = intent === 'spit' ? A.windShot : intent === 'wail' ? .45 : intent === 'contraction' ? A.windCharge : intent === 'reclimb' ? Math.max(.5, A.windCharge) : A.windCharge * (sp.hunter ? 1 : .8);
           beginAttack(e, A, intent, wind, null);
+          e.attackTimer = gooInterval(T, A);
           Sound.sfx('eldWindup', ELD_VOICE(e));
           if (sp.doubleLeap && intent === 'pounce') { e.chainLeap = 1; e.chainReady = false; }
           e.dir = Math.sign(distance) || e.dir;

@@ -1052,7 +1052,7 @@
       // harness drives; normal play never sees it. See aurel/tools/smoke.mjs.
       if (urlParams.has('harness')) {
         window.__AUREL__ = {
-          BUILD, SPECIES, WEAPONS, PAL, DECKS,
+          BUILD, SPECIES, WEAPONS, PAL, DECKS, GOO_TEMPER,
           get game() { return game; }, set game(v) { game = v; },
           get mode() { return mode; }, set mode(v) { mode = v; },
           get camera() { return camera; }, set camera(v) { camera = v; },

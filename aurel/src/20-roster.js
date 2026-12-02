@@ -38,6 +38,16 @@
         return lo + (hi - lo) * clamp((roomDiff - .2) / .8, 0, 1);
       }
       const attackerCap = e => (TIER_CLASS[e.species] ?? 0) <= 1 ? 2 : 3;
+      // Build 55 goo temperament (eldritch only): per-tier attack interval [min,max] seconds, standoff
+      // distance kept from the player, hop-pace multiplier, max chase range, and post-attack retreat.
+      // T1 is basic — long interval, keeps its distance, rarely presses; T4 stays aggressive. The boss
+      // (tarmother) keeps its own pattern timer and is untouched. Classic slimes ignore this table.
+      const GOO_TEMPER = {
+        slime:       { interval: [3.4, 4.8], standoff: 80, hop: 1.6,  chase: 150, retreat: .9, pause: .5 },
+        hunter:      { interval: [2.6, 3.6], standoff: 58, hop: 1.25, chase: 230, retreat: .6, pause: .4 },
+        bigslime:    { interval: [2.2, 3.2], standoff: 66, hop: 1.3,  chase: 210, retreat: .6, pause: .45 },
+        alphaHunter: { interval: [1.3, 2.0], standoff: 26, hop: 1.0,  chase: 999, retreat: 0,  pause: .2 }
+      };
       const actorH = e => e.species ? SPECIES[e.species].h : e.tier === 1 ? 30 : 16;
       // Blue introduces Basics, then Ceiling Slimes. Orange adds the Moderate and Hard roster; Purple
       // leans on the tougher classes and upgrades one enemy to a Tier 4 Special on each floor.

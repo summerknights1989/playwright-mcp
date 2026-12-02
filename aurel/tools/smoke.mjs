@@ -230,6 +230,41 @@ ok(agg.windShot >= .45, 'min shot telegraph >= .45s (' + agg.windShot.toFixed(2)
 ok(agg.windCharge >= .5, 'min charge telegraph >= .5s (' + agg.windCharge.toFixed(2) + ')');
 ok(agg.attackers <= 3, 'attacker cap <= 3');
 
+// ---------- Build 55 goo temperament: T1 basic, T4 aggressive, room to recuperate ----------
+section('goo temperament (interval / spacing)');
+if (!CLASSIC && A.GOO_TEMPER) {
+  const T = A.GOO_TEMPER;
+  ok(T.slime.interval[0] > T.alphaHunter.interval[1], 'T1 attack interval floor > T4 ceiling (basic vs aggressive)');
+  ok(T.slime.standoff > T.alphaHunter.standoff, 'T1 keeps a larger standoff gap than T4');
+  ok(T.slime.chase < T.alphaHunter.chase, 'T1 does not chase across the room; T4 does');
+  ok(T.slime.retreat > 0 && T.alphaHunter.retreat === 0, 'T1 retreats after a ranged attack; T4 presses on');
+  const order = ['slime', 'hunter', 'bigslime', 'alphaHunter'];
+  let monotone = true;
+  for (let i = 1; i < order.length; i++) if (T[order[i]].interval[0] > T[order[i - 1]].interval[0]) monotone = false;
+  ok(monotone, 'attack interval shortens monotonically T1 -> T4');
+  // Behaviour in the real update loop: over 15s a basic T1 must attack fewer times AND keep a larger
+  // average distance from the player than an aggressive T4 (interval + spacing nerf, room to recuperate).
+  const probe = (key) => {
+    seedRng(9000 + key.length);
+    const gg = freshGame();
+    const pp = gg.player; pp.x = 300; pp.invuln = 1e9;
+    const ee = A.spawnSpecies(key, 400, 194, 0, .9);
+    ee.awareness = 2; ee.calmT = 99; ee.attackTimer = 0; gg.floor.attackCooldown = 0;
+    let n = 0, prev = null, distSum = 0, frames = 0;
+    for (let i = 0; i < 900; i++) {
+      A.visualTime += 1 / 60; A.update(1 / 60, PAD);
+      if (ee.intent && !prev) n++; prev = ee.intent;
+      if (ee.alive) { distSum += Math.abs((pp.x + pp.w / 2) - ee.x); frames++; } else break;
+    }
+    return { n, avg: distSum / Math.max(1, frames) };
+  };
+  const t1 = probe('slime'), t4 = probe('alphaHunter');
+  ok(t4.n >= 1 && t1.n < t4.n, `in-loop over 15s: T1 attacks (${t1.n}) < T4 attacks (${t4.n})`);
+  ok(t1.avg > t4.avg, `in-loop: T1 keeps a larger gap (avg ${t1.avg.toFixed(0)}px) than T4 (avg ${t4.avg.toFixed(0)}px)`);
+} else {
+  console.log('  (classic path: goo temperament not asserted)');
+}
+
 // ---------- SFX: every eldritch voice creates audio nodes ----------
 section('audio voices');
 if (!CLASSIC && A.eldritch && A.eldritch.SFX_KEYS) {

@@ -146,11 +146,12 @@
       // Creases / folds: a dark recess line with a lit bevel beside it, like the hull panel seams.
       function gooFolds(p, w, h, R, n) {
         const { t, seed } = p;
-        const ah = Math.abs(h), sgn = h < 0 ? -1 : 1;
         for (let i = 0; i < n; i++) {
           const fx = (i / Math.max(1, n - 1) - .5) * w * .46;
           const ph = seed + i * 2.1, drift = Math.sin(t * .5 + ph) * w * .03;
-          const y0 = sgn * ah * .28, y1 = sgn * ah * .66;
+          // Folds live inside the mass: -h points into the body (above the feet for a mound, below the
+          // anchor for a hanging sac), so they never render past the floor.
+          const y0 = -h * .28, y1 = -h * .66;
           const bx = fx + drift, mx = fx + Math.sin(t * .7 + ph) * w * .06;
           // a flowing current: dark recess + lit bevel, bowed so folds don't cross into a web
           pixelLine(fx, y0, mx, (y0 + y1) / 2, R.pore, 1);
@@ -198,18 +199,40 @@
         g.drawImage(lightSprite(R.glow), -w * .35, -H * .8, w * .7, H * .7); g.restore(); g.imageSmoothingEnabled = false;
       }
       // Thick drips with a lit left edge, a shaded right edge and a specular bead at the tip.
+      // Build 55: the underside "drips" are a motion trail, not a permanent fixture. They show only
+      // while the goo is airborne (jump / fall) or actually sliding, and residue never passes the
+      // floor — airborne drips are clamped to the surface below, ground residue sits on the floor.
       function gooDrips(p, w, h, n) {
-        const { t, seed, d } = p, R = gooRamp(d);
-        for (let i = 0; i < n; i++) {
-          const fx = (i / Math.max(1, n - 1) - .5) * w * .8, ph = seed + i * 2.7;
-          const len = 3 + (Math.sin(t * 1.4 + ph) * .5 + .5) * h * .24;
-          const y0 = -h * .2, thick = i % 2 ? 2 : 1;
-          rect(fx, y0, thick, len, R.mid);
-          rect(fx, y0, 1, len, R.skin);                 // lit left edge
-          rect(fx + thick - 1, y0, 1, len, R.deep);     // shaded right edge
-          pixelEllipse(fx + thick * .5 - .5, y0 + len, thick, thick + 1, R.mid, 1); // bead
-          rect(fx, y0 + len - 1, 1, 1, R.spec);         // bead glint
-          if (Math.sin(t * 1.1 + ph) > .84) { rect(fx, y0 + len + 3, 1, 2, R.mid); rect(fx, y0 + len + 3, 1, 1, R.skin); }
+        const { t, seed, d } = p, R = gooRamp(d), e = p.e;
+        const sliding = Math.abs(e.mvx || 0) > 6 || (e.flingTime > 0 && Math.abs(e.flingVx || 0) > 6);
+        if (!p.air && !sliding) return;                       // idle on the ground: no trail
+        const feetY = e.y + p.sp.h;
+        const clearance = Math.max(0, surfaceBelow(e.x, feetY).y - feetY);  // distance to surface below
+        if (p.air) {
+          // jump / fall trail: drips hang from the underside but stop above the floor
+          const maxLen = clearance + h * .16 - 1;
+          if (maxLen < 2) return;
+          for (let i = 0; i < n; i++) {
+            const fx = (i / Math.max(1, n - 1) - .5) * w * .7, ph = seed + i * 2.7;
+            const len = Math.min(3 + (Math.sin(t * 1.4 + ph) * .5 + .5) * h * .24, maxLen);
+            if (len < 2) continue;
+            const y0 = -h * .16, thick = i % 2 ? 2 : 1;
+            rect(fx, y0, thick, len, R.mid);
+            rect(fx, y0, 1, len, R.skin);                 // lit left edge
+            rect(fx + thick - 1, y0, 1, len, R.deep);     // shaded right edge
+            pixelEllipse(fx + thick * .5 - .5, y0 + len, thick, thick + 1, R.mid, 1); // bead
+            rect(fx, y0 + len - 1, 1, 1, R.spec);         // bead glint
+          }
+        } else {
+          // grounded + sliding: a short residue smear trailing behind, sitting on the floor (never below)
+          const back = -Math.sign(e.mvx || e.flingVx || e.dir);
+          for (let i = 0; i < 3; i++) {
+            const tx = back * (i + 1) * w * .2, rw = Math.max(1, w * (.16 - i * .04));
+            g.save(); g.globalAlpha = .5 - i * .14;
+            pixelEllipse(tx, -1, rw, 1.4, R.mid, 1);
+            pixelEllipse(tx, -1.5, rw * .6, 1, R.skin, 1);
+            g.restore();
+          }
         }
       }
       // Recessed maw: dark throat, a lit gum ridge, beveled teeth and an inner glow when it opens.

@@ -3,13 +3,57 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 54 — "VOLUMETRIC GOO" (depth + complexity revamp of the goo family, matched to the
-  hull scenery's art style, on top of Build 53 "CEILING GOO")
+- **Current build:** 55 — "GOO TRAIL + TEMPER" (floor-respecting motion trail + per-tier attack/spacing
+  nerf, on top of Build 54 "VOLUMETRIC GOO")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V20 (`HEII_V20.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
 
-## Build 54 — volumetric goo, matched to the scenery (this pass)
+## Build 55 — goo trail fix + aggression temper (this pass)
+
+Direction (user): *the underside of the slimes has ~4 vertical thin lines that follow the model
+everywhere and go past the floor (looked like a jump trail). Fix it: slime residue must never pass the
+floor, and a trail should show only when moving and jumping, respecting floor/air physics. Also nerf the
+slimes' aggression — they're always near and attacking with no room to recuperate; add attack-interval
+balancing and let them keep distance. T4 may stay aggressive but T1 must be basic.*
+
+### Baseline recorded before the change (HEII rule)
+Build 54 goo drew `gooFolds` with a sign bug (positive `H` → folds rendered *below* the feet anchor, past
+the floor) and `gooDrips` always-on (also poking below the floor) — the "4 vertical lines everywhere."
+Behavior: all goo tiers shared the global `A.interval` (~1.6–4s by difficulty) with **no standoff, no
+retreat, no pack spacing**, and always hopped straight at the player → constant contact pressure.
+Baseline look captured in `.scratch/final-family.png` (Build 54, lines visible below floor).
+
+### Visual fix — residue respects the floor, trail only on motion
+- **`gooFolds` sign corrected** (`85-eldritch-render.js`): folds now use `-h` so they sit *inside* the mass
+  (above the feet for a mound, below the anchor for a hanging sac) — never past the floor. This removes
+  the permanent below-floor lines.
+- **`gooDrips` is now a motion trail**: returns early when the goo is idle on the ground. Airborne
+  (jump/fall) it hangs drips from the underside **clamped to the surface below** (`surfaceBelow`), so
+  residue stops above the floor. Grounded + sliding it draws a short residue smear behind the motion,
+  sitting on the floor. Idle = clean.
+
+### Behavior nerf — per-tier interval + spacing (eldritch only; classic baseline untouched)
+- **`GOO_TEMPER` table** (`20-roster.js`), read by `eldSlime`: per-tier attack `interval [min,max]`,
+  `standoff` gap, `hop` pace multiplier, `chase` range, post-attack `retreat`/`pause`.
+  - T1 GRAVE MILK: interval 3.4–4.8s, standoff 80, chase 150, retreats — **basic**.
+  - T2 FEVER APOSTLE: 2.6–3.6s, standoff 58. T3 BROOD CHANCEL: 2.2–3.2s, standoff 66.
+  - T4 SPINE THRONE: 1.3–2.0s, standoff 26, chase ∞, no retreat — **stays aggressive**.
+  - T5 MOTHER BELOW keeps her own boss pattern timer (untouched).
+- **`gooInterval`** scales the tier interval by `?pace` and mildly by difficulty (never below the tier's
+  basic floor). Telegraph/windup floors are unchanged.
+- **Spacing in the hop logic**: keep the standoff gap (back off when too close), don't chase past the
+  tier's chase range, **hold back when ≥2 other goos are already on the player** (`gooCrowd`), and retreat
+  after a ranged attack. Hop pace slowed by the tier `hop` multiplier. This gives room to recuperate.
+
+### Verification (agent self-verification)
+- Real headless-Chromium frames read back: idle goo sit clean on the floor (no below-floor lines);
+  airborne goo show clamped drip trails; sliding goo show a ground smear. Proof shots in `aurel/shots/`.
+- Smoke **105/105 eld + 80/80 classic ALL GREEN**. New checks read `GOO_TEMPER` (T1 interval floor > T4
+  ceiling; T1 standoff > T4; T1 chase < T4; T1 retreats / T4 presses; monotone T1→T4) **and run the real
+  update loop**: over 15s T1 attacks fewer times than T4 (4 vs 7) and keeps a larger average gap.
+
+## Build 54 — volumetric goo, matched to the scenery
 
 Direction (user): *"a complete revamp again on the scary alien slimes. Models with depth, complexity
 that is matching with the levels scenery artstyle."*
@@ -197,8 +241,8 @@ and every attack telegraphs.
 ### Verification
 - `node tools/smoke.mjs` — runs the full IIFE in a recording DOM/Audio stub; asserts load, 15 species,
   geometry/HP preserved, per-species spawn→attack→render→death, telegraph floors, and that every eldritch
-  SFX voice synthesizes audio nodes. `--classic` runs the baseline path. Build 54: **98/98 eld + 80/80
-  classic ALL GREEN** (visual-only revamp; no behavior/geometry change, so the baseline counts hold).
+  SFX voice synthesizes audio nodes. `--classic` runs the baseline path. Build 55: **105/105 eld + 80/80
+  classic ALL GREEN** (adds goo-temperament table checks + in-loop attack-count/spacing behavior checks).
 - Live preview: `node tools/serve.mjs` (port 8080).
 - Visual verification: `node tools/shot.mjs` / `shot-game.mjs` render real headless-Chromium frames
   (isolated install in `/.scratch`; see `tools/SCREENSHOTS.md`). Visual/animation changes are
@@ -207,8 +251,10 @@ and every attack telegraphs.
   remain user-verified.
 
 ### Feature truth
-- Build 54 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
-  Active eld roster = 14 (CHOIR OF ONE retired); goo family T1–T5 with ceiling hang/drop/reclimb, now
-  volumetric (depth shading, cyan rim, embedded eyes, recessed maws, beveled pores/folds, subsurface glow).
-- Baseline Build 50 mobs: **reachable** via `?mobs=classic` (15 species incl. the ceiling slime).
+- Build 55 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
+  Active eld roster = 14 (CHOIR OF ONE retired); goo family T1–T5 volumetric, with a floor-respecting
+  motion trail (idle = clean) and per-tier attack interval + standoff/retreat/pack-spacing (T1 basic, T4
+  aggressive). Hitboxes, HP, sizes, ceiling behaviors unchanged.
+- Baseline Build 50 mobs: **reachable** via `?mobs=classic` (15 species incl. the ceiling slime); classic
+  slimes keep the original aggression (the Build 55 temper is eldritch-only).
 - Build 53 goo look: **reachable** at its pinned commit `3a28c30` download (baseline preserved per HEII).
