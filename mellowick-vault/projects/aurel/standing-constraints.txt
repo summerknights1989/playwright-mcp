@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-01 (Build 70)
+Updated : 2026-12-01 (Build 71)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -95,6 +95,20 @@ BUILD 70 SPECIFICS (Index refinements)
   framed stage; image must not be huge).
 - Buttons/UI styled with depth (bevels, hard shadows, press travel); fonts pop
   (dark outlines + colour glows).
+
+BUILD 71 SPECIFICS (combat & field fixes)
+-----------------------------------------
+- Index UI and its inner image UI each scaled +10% (outer margins now 17%; portrait
+  sides still 5vw, top/bottom 17%). Supersedes B70's 20% margin number.
+- HP drop chance raised by 10 points (6%->16%) — pending user confirm on points-vs-relative.
+- Omnidirectional ring attacks must cover 360 degrees (NO player-facing safe gap).
+- Hanging slimes stay pinned to the ceiling when the field resizes/expands.
+- Charge-lane telegraph stays fixed at the dash-start origin (does not follow the robot).
+- Slimes burst from defeated enemies fling farther + away from Aurel (no close-combat clip).
+- Locked-out Aurel may phase through a SEALED entry door from the LEFT side only
+  (anti-softlock precaution); exit doors stay solid, right-side approach blocked.
+- Dark-room blackout must reach the live floor (no bright bottom band after expansion).
+- Infected dotted-ring halo is INTENTIONAL design (not a glitch) — keep unless user says remove.
 
 BASELINES MUST STAY REACHABLE
 -----------------------------

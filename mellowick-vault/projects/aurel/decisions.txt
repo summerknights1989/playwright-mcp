@@ -1,8 +1,25 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-01 (Build 70)
+Updated : 2026-12-01 (Build 71)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B71 — Combat & field fixes + Index scale (user spec, nine items). Choices made:
+  - Index +10% = frame margins 20->17 (60%->66%) AND image stage 60->66cq; the image's
+    absolute pixel growth compounds (~149->193 desk) since both frame and fraction grow.
+  - HP drop "+10%" read as +10 PERCENTAGE POINTS (.06->.16), not relative x1.1 (.066,
+    imperceptible). Flagged to user with the alternative; awaiting confirm.
+  - Rings: removed the player-aimed dodge wedge entirely (full 360) per "attack is
+    useless" report; bossRing i=1->i=0. Balance: rings now genuinely threaten up close.
+  - Hanging anchor: shiftGameY skips e.hanging (ceiling fixed at CEIL_Y=37).
+  - Charge lane: snapshot chargeLaneX at dash start; renderer freezes it during dash.
+  - Death fling: away-from-player bias + stronger vy/jumpVx + spawnGuard=.6 no-contact.
+  - Door phase: ONLY sealed entry doors, initiated from the LEFT, latched via p.phaseGate
+    until fully clear (per-frame edge test stalled mid-doorway). Exit doors never sealed
+    -> can't skip fights; from-right blocked. Matches user "only on the left side".
+  - Dark room: read live FLOOR (removed load-time ROOM_WALL_BOTTOM capture).
+  - Infected halo: confirmed INTENTIONAL (Build 61 glyphRing corruption kit), NOT a
+    glitch; left unchanged, offered remove/subtle. Answered user's question.
 
 B70 — Index refinements (user spec): outer margins 20% each side; enemies sorted by
   tier then threat within tier; animated image gets its own inner UI with 20% inner

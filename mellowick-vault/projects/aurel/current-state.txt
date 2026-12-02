@@ -1,56 +1,64 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-01 (Build 70)
+Updated : 2026-12-01 (Build 71)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 70 ("INDEX FRAMING, THREAT ORDER & DEPTH").
-- Commit: 6185e93 on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1066212 bytes, 14 parts. Local == remote verified.
+- Build: 71 ("COMBAT & FIELD FIXES + INDEX SCALE").
+- Commit: a51873b on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1069287 bytes, 14 parts. Local == remote verified.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/6185e93/aurel/AUREL.html?download=1
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/a51873b/aurel/AUREL.html?download=1
 
-JUST SHIPPED (Build 70)
------------------------
-- Outer Index margins = 20% each side (20vh / 20vw + safe-area): frame occupies the
-  central 60%x60% on desktop AND landscape (verified exactly 20/20 at 1280x720 and
-  844x390). Portrait <=760px: sides relax to 5vw (20vw would crush the 35% name
-  column to ~82px), top/bottom stay 20vh. Columns stay 15/35/50 inside.
-- Enemy list arranged BY TIER, then THREAT LEVEL within tier (ascending ramp), with
-  glowing TIER n separator headers + per-row mini threat pips (hidden <=760px).
-- THREAT is now a real 1-5 danger rating: enemyThreatScore(sp) = tier + boss+2,
-  armored+.6, hunter+.5, big+.5, hover+.4, doubleLeap+.3, infected+.25, air/ceilDrop
-  +.15 each, + hp/1000 (T5 boss tie-break). enemyStats returns threat (clamped round)
-  + raw threatScore. Detail THREAT pips = st.threat (was tier). Weapons keep order.
-- Animated image has ITS OWN framed inner stage: .index-stage square well inside
-  .index-stage-wrap (container-type:size), size min(60cqw,60cqh) => >=20% inner
-  margins every side, exactly 20% on the constraining axis, always square (no
-  stretch). Gun-colour gradient border, radial recess, inner+drop shadows, 7% pad.
-- Depth pass: frame layered shadow + top bevel; BACK/bookmarks/rows hard bottom
-  shadows + inset top highlights + hover lift + press travel; selected rows glow in
-  gun colour. Font pop: dark outlines + colour glows on title/names/stats/headers.
-- Layout guard: .index-body grid rows minmax(0,1fr) (auto row overflowed the short
-  landscape frame and clipped THREAT/HP); max-height:480px compact chrome pass.
-- Proofs: aurel/shots/b70-*.png (desk enemies/detail/weapons/from-pause, port, land,
-  dev weapons reveal). Probe: margins 20/20 (port 5/20), cols 15/35/50, tier headers
-  [1..5], tier->threat ordered, 26 rows scrollable, BACK upper-right, canvas painted
-  14994-23968px, inner stage square >=20% margins, infoFits, 0 errors, pause-origin
-  clean, Dev reveals RAINBOW STARS / VOID GUN. Script: .scratch/b70-shot.mjs.
+JUST SHIPPED (Build 71) — nine fixes
+------------------------------------
+1. Index +10% scale: outer margins 20->17 (frame 60%->66%); inner image stage
+   min(60cqw,60cqh)->min(66cqw,66cqh). Portrait sides stay 5vw, top/bottom 17vh.
+   Image stage 149->193px desk, 92->101 port, 65->87 land. Cols 15/35/50 unchanged.
+2. HP drop chance +10 POINTS: kill loot roll .06 -> .16 (6%->16%). Read as percentage
+   points (relative x1.1 = 6.6% would be imperceptible); alternative flagged to user.
+3. Omnidirectional rings = full 360: eldRing no longer skips the player-aimed dodge
+   wedge (gapAngle/gapSize kept for compat, ignored); bossRing loop i=1 -> i=0.
+   Foreman hover ring now 10 bullets, nearest 12.9 deg to Aurel (was ~80 deg hole).
+4. Hanging slimes anchored: shiftGameY skips e.hanging (ceiling-hangers stay at
+   CEIL_Y=37 when field expands; were dropping to 79 mid-wall on stretched strands).
+5. Charge-lane freeze: dash-start sets e.chargeLaneX=e.x (classic+eld robot/boss);
+   drawMachineChargeLane draws from chargeLaneX during dash (tracks e.x only in windup).
+6. Death fling farther+away+guard: burstSpawn launches kids away from player, vy
+   -190/-240, jumpVx away*120/140, spawnGuard=.6 no-contact window. Contact checks
+   skip guarded slimes.
+7. Door phase anti-softlock: sealed entry door can be phased from the LEFT only
+   (barrier loop latches p.phaseGate until fully clear; dashTarget matches). Exit
+   doors never sealed -> fights not skippable; from-right stays blocked.
+8. Dark-room bottom band: removed ROOM_WALL_BOTTOM=FLOOR load-time capture;
+   drawDarkRooms reads live FLOOR so blackout reaches the expanded floor.
+9. Infected glyph-ring halo = INTENTIONAL (Build 61 corruptionOverlay glyphRing),
+   NOT a glitch. Left unchanged; offered remove/subtle on request.
+
+VERIFIED
+--------
+- b71-fixes.mjs (real rAF loop + keyboard): ALL FIX CHECKS PASS, 0 page errors.
+  radial 10/12.9deg; charge lane frozen x360 body->402; fling 2 kids away+guarded;
+  door walk+dash past sealed, non-sealed exit blocked; hanging y37 across 2 resizes;
+  dark band ratio 0.94 covered.
+- Index geometry green desk/port/land/dev (margins 17/17, port 5/17; infoFits; 0 err).
+- Proofs: aurel/shots/b71-fix-*.png + b71-*-index-*.png (12 kept).
+- NOTE: manual __AUREL__.update() from harness NaNs the player (harness-only artifact);
+  drive tests through the real loop + page.keyboard instead.
 
 PRIOR (still live)
 ------------------
-- B69: master/detail Index over menu scene, 15/35/50, live sprite, THREAT+HP only,
-  BACK upper-right, secrets ??? normal / Dev reveal, main+pause origin.
-- B68: main menu logo-balanced equal gaps; grey scrollbar removed; roomier pause;
-  boot 100lvh edge-to-edge (device re-test of boot bar still pending from user).
-- B67: Index data + stylized How to Play. B66: hit=1 HP. B65: drone + tier cases.
+- B70: Index 20% margins, tier->threat sort + headers, framed inner image stage,
+  depth + font pop. B69: master/detail Index, live sprite, THREAT+HP only, secrets.
+- B68: menu equal gaps, no grey scrollbar, roomy pause, boot 100lvh (device re-test
+  of boot bar STILL pending from user). B67: Index data + How to Play. B66: hit=1 HP.
+- B65: drone + tier cases, take-one, coins score-only.
 
 NEXT / OPEN
 -----------
 - AWAIT user device re-test of the B68 boot black-bar fix (100lvh).
-- Portrait long names still ellipsize in the 35% list (full name in detail); wrap
-  offer from B69 unanswered — superseded by B70 framing unless user re-raises.
+- AWAIT user confirm on HP drop reading (+10 points vs relative) and whether to
+  remove/subtle the infected halo (currently kept as intentional).
 - Deferred: bullet-pattern polish for tall-screen headroom (see deferred.txt).
-- Optional: more contrast on hero visor/core accents at phone zoom.
