@@ -3,12 +3,15 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 66 — "HIT DAMAGE = 1 HP" (balance correction: a hit now removes **1 HP** instead of 2 on the
-  10-cell bar, so ten hits kill rather than five; the `-1 HP` pop-up matches. Heals stay `+2` and PWR loss stays
-  `-1`; the low-HP warning still triggers at `<= 2`. Reverses the damage half of Build 64's option A; on top of
-  Build 65 "FLYBY DRONE & REWARD CASES" — the slot machine retired by default for Aurel's courier drone + tiered
-  reward cases, take-one panel, Bronze/Silver enemy drops with Room 3 silver / Room 5 gold guarantees, coins
-  score-only, original machine reachable at `?reward=slot`)
+- **Current build:** 67 — "MAIN MENU INDEX & STYLIZED HOW TO PLAY" (a player-facing **Index** reachable from both
+  the main menu and the pause menu catalogs every active enemy and weapon with stats — real procedural sprite
+  thumbnails, tier/type, HP/size and a threat bar for enemies; icon, type tag, trait and DMG/RNG/RATE/HEAT for
+  guns. Secret guns and dev-only bosses are gated as locked `???` entries in normal play and **all revealed in
+  Dev Mode**. The **How to Play** screen is reworked from plain text squares into stylized icon cards with visual
+  framing and clean hierarchy, and its stale slot-machine copy is replaced with the drone/case flow. A menu
+  **layout guard** keeps the pinned AUREL titlecard clear of the buttons and nothing off-screen on phones. On top
+  of Build 66 "HIT DAMAGE = 1 HP" — a hit removes 1 HP on the 10-cell bar, ten hits kill, heals `+2`; and Build 65
+  "FLYBY DRONE & REWARD CASES" — drone + tiered reward cases, take-one, `?reward=slot` baseline)
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -39,7 +42,46 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 66 — HIT DAMAGE = 1 HP (this pass)
+## Build 67 — MAIN MENU INDEX & STYLIZED HOW TO PLAY (this pass)
+
+User: *"Add an Index to the main menu cataloging all enemies (with stats) and all weapons (with stats). Rework
+How to Play to be stylized and visually engaging — icons, visual framing, clean hierarchy — not plain squares of
+text."* Follow-ups: Index reachable from the **pause menu too**; secrets **all revealed in Dev Mode**; and the
+added buttons must never overlap the AUREL titlecard or run off-screen on phones.
+
+1. **Index screen.** A standalone fixed panel (`#indexPanel`) with two tabs (ENEMIES / WEAPONS), paged 8-per-page,
+   reached from a new INDEX button on both the main menu (`#titleIndex`) and pause menu (`#pauseIndexButton`).
+   Each enemy card shows a **real sprite thumbnail**, name, `T# · TYPE` (GROUND/AIR/GOO/CEILING/BOSS, +INFECTED),
+   `HP · W×H`, and a tier threat bar. Each weapon card shows its icon, a type tag (BOLT/BEAM/SPREAD/CHAIN/PUDDLE/
+   HOMING/RICOCHET/ORB), its trait line, and `DMG ×mul · RNG · RATE · HEAT` pip stats grounded in the gun tables.
+   Thumbnails are baked offscreen by `withContext()` redirecting the shared draw helpers (`g` is now `let`) to a
+   small canvas via the catalog draw dispatch — no scene corruption, no PNG assets. Keyboard: Esc/Back close,
+   Tab switches category, Left/Right page, Up/Down move focus. Proofs: `shots/b67-index-enemies.png`,
+   `shots/b67-index-weapons.png`, `shots/b67-phone-index-enemies.png`.
+2. **Secret gating.** Secret guns (`rainbow`, `void`) and dev-only/test bosses (`sentryBoss`, `nullCantor`) render
+   as locked `??? — UNDISCOVERED · Reveal in Dev Mode` cards in normal play; `dev.on` reveals them with full stats.
+   Retired species are excluded from the active roster. Proof: `shots/b67-dev-index-weapons.png` vs the locked
+   cards in `shots/b67-index-weapons.png`.
+3. **Stylized How to Play.** The pause guide is now icon cards (Move/Jump/Fire/Dash/Heat/Guns/Rewards/Coins/
+   Objective), each with a procedural pixel glyph (`guideIcon`), a bold teal label and one tight line, in framed
+   holo cards with clean hierarchy (4-col landscape, stacks on phone). The stale **SLOTS** card is replaced by
+   **REWARDS** with the drone/case copy; **COINS** reads as score; **OBJECTIVE** notes the ten HP cells (Build 66).
+   Proof: `shots/b67-how-to-play.png`.
+4. **Menu layout guard.** The pause panel is a height-budgeted flex column (`max-height: 100dvh − safe-area`):
+   the logo is pinned (`flex:none`), the view scrolls only if space is tight, the overlay uses `place-items: safe
+   center` so the top never clips, and a `max-height:480px` query shrinks the logo + buttons so all six fit a
+   short landscape phone without scrolling. The main menu column is height-capped too. Verified by numeric
+   geometry probe (first button top ≥ logo bottom; last button bottom ≤ viewport) on desktop 1280×720, phone
+   portrait 390×844, and short landscape 844×390 — **no overlap, nothing off-screen**. Proofs:
+   `shots/b67-pause-menu.png`, `shots/b67-phone-pause-menu.png`, `shots/b67-land-pause-menu.png`,
+   `shots/b67-main-menu.png`.
+
+Verified: smokes **242/242 + 181/181** (new "Index (Build 67)" section: roster/weapon lists, secret flags,
+grounded stats, thumbnail + guide-icon baking, retired exclusion). Real-browser frames 0 page errors across
+desktop/phone/short-landscape, normal and Dev Mode. Deferred unchanged: bullet-pattern polish (Build 63),
+optional phone-contrast pass.
+
+## Build 66 — HIT DAMAGE = 1 HP (previous pass)
 
 User: *"On hit reduces 1 not 2, HP."* A balance correction to Build 64's option A. The single damage entry
 `hurt()` now does `p.hp -= 1` (was `-= 2`) and the pop-up reads `-1 HP` / `-1 HP  -1 PWR`. `maxHp` stays **10**,

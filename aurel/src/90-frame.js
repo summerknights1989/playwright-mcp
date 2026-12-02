@@ -1380,6 +1380,7 @@
           startTestRoom, setMode, dev, Sound, knockBack, startLift,
           spawnReward, caseContents, pickSlot, discardSlot, casePalette,
           get rewardMode() { return REWARD_MODE; }, get caseSilverChance() { return CASE_SILVER_CHANCE; },
+          indexEnemyKeys, indexWeaponKeys, enemyStats, weaponStats, enemySecret, weaponSecret, speciesIcon, guideIcon,
           get lift() { return lift; }, set lift(v) { lift = v; },
           get eldritch() { return typeof ELDRITCH !== 'undefined' ? ELDRITCH : null; },
           get mobsClassic() { return typeof MOBS_CLASSIC !== 'undefined' ? MOBS_CLASSIC : false; }

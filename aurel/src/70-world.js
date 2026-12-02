@@ -1094,17 +1094,26 @@
           for (let x = 5 + shift; x <= 11 + shift; x++) cells.push([x, 6, '#c8d6ff'], [x, 7, '#6f86d0']);
           return stamp(blank(), cells);
         };
+        const index = () => {
+          const cells = [];
+          for (let y = 1; y <= 11; y++) { cells.push([2, y, '#7ff0e0'], [10, y, '#7ff0e0']); }
+          for (let x = 2; x <= 10; x++) { cells.push([x, 1, '#7ff0e0'], [x, 11, '#7ff0e0']); }
+          for (let y = 1; y <= 11; y++) cells.push([4, y, '#4fbfb0']);
+          for (let x = 6; x <= 9; x++) { cells.push([x, 4, '#fff6dc'], [x, 6, '#fff6dc'], [x, 8, '#fff6dc']); }
+          return stamp(blank(), cells);
+        };
         return {
           start: [fromMap(shipRows(false), shipPal), fromMap(shipRows(true), shipPal)],
           gear: [gear(0), gear(Math.PI / 6)],
           exit: [exit(0), exit(1)],
-          back: [back(1), back(0)]
+          back: [back(1), back(0)],
+          index: [index(), index()]
         };
       }
       function buildMenuIcons() {
         const grids = menuIconGrids();
         document.querySelectorAll('.holo-ico').forEach(el => {
-          const frames = grids[['start', 'gear', 'exit', 'back'].find(name => el.classList.contains(name))];
+          const frames = grids[['start', 'gear', 'exit', 'back', 'index'].find(name => el.classList.contains(name))];
           if (!frames) return;
           const cv = document.createElement('canvas');
           cv.width = 26;

@@ -662,5 +662,19 @@ ok(A.caseSilverChance > 0 && A.caseSilverChance < 1, 'silver share is a balanced
   }
 }
 
+// ---------- Build 67: Index (enemies + weapons with stats, secret gating) ----------
+section('Index (Build 67)');
+ok(A.indexEnemyKeys().length >= 20, 'index lists the active roster (' + A.indexEnemyKeys().length + ')');
+ok(!A.indexEnemyKeys().some(k => A.SPECIES[k].retired), 'retired species excluded from the index');
+ok(A.indexWeaponKeys().includes('red') && A.indexWeaponKeys().includes('void'), 'index lists ready weapons incl. secrets');
+ok(A.enemyStats('sentryBoss').secret === true && A.enemyStats('nullCantor').secret === true, 'dev-only bosses flagged secret');
+ok(A.enemyStats('robot').secret === false, 'normal enemy not secret');
+ok(A.weaponStats('rainbow').secret === true && A.weaponStats('void').secret === true, 'secret guns flagged');
+ok(A.weaponStats('red').secret === false, 'red laser not secret');
+ok(A.weaponStats('spark').dmg === 1.05 && A.weaponStats('spark').range === 0.6, 'weapon stats grounded in the gun table');
+ok(A.enemyStats('robot').hp === A.SPECIES.robot.hp && A.enemyStats('robot').tier === 1, 'enemy stats read the species table');
+ok(typeof A.speciesIcon('robot') === 'string' && A.speciesIcon('robot').length > 0, 'species thumbnail bakes to a data URL');
+ok(typeof A.guideIcon('move') === 'string' && A.guideIcon('move').length > 0, 'How to Play guide icon bakes');
+
 console.log(`\n${checks - failures}/${checks} checks passed` + (failures ? ` — ${failures} FAILED` : ' — ALL GREEN'));
 process.exit(failures ? 1 : 0);

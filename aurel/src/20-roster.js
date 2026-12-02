@@ -252,7 +252,17 @@
         slotCoins: document.getElementById('slotCoins'),
         slotReels: document.getElementById('slotReels'),
         powerValue: document.getElementById('powerValue'),
-        pauseButton: document.getElementById('pauseButton')
+        pauseButton: document.getElementById('pauseButton'),
+        indexPanel: document.getElementById('indexPanel'),
+        indexGrid: document.getElementById('indexGrid'),
+        indexPage: document.getElementById('indexPage'),
+        indexPrev: document.getElementById('indexPrev'),
+        indexNext: document.getElementById('indexNext'),
+        indexBack: document.getElementById('indexBack'),
+        indexTabEnemies: document.getElementById('indexTabEnemies'),
+        indexTabWeapons: document.getElementById('indexTabWeapons'),
+        titleIndex: document.getElementById('titleIndex'),
+        pauseIndexButton: document.getElementById('pauseIndexButton')
       };
 
       const keys = new Set();

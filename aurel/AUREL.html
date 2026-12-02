@@ -868,6 +868,68 @@
     }
     .spin-prompt small { margin-left: 6px; color: #c9962a; font-size: .8em; }
     .spin-prompt[hidden] { display: none; }
+
+    /* ---------- Build 67: Index panel ---------- */
+    .holo-ico.index { filter: drop-shadow(0 0 4px rgba(127, 240, 224, .45)); }
+    #indexPanel {
+      position: fixed; inset: 0; z-index: 18; display: flex; flex-direction: column; color: #fff6dc;
+      padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      background: radial-gradient(ellipse at 50% 38%, rgba(12, 20, 52, .97), rgba(4, 7, 20, .99));
+    }
+    #indexPanel[hidden] { display: none; }
+    .index-head { display: flex; align-items: center; gap: 12px; flex: none; margin-bottom: 10px; }
+    #indexTitle { margin: 0; font-size: clamp(18px, 4.5vh, 26px); letter-spacing: .18em; color: #7ff0e0; text-shadow: 2px 2px 0 #0b0814, 0 0 12px rgba(127, 240, 224, .3); }
+    .index-back {
+      flex: none; padding: 7px 14px; border: 2px solid transparent; cursor: pointer; color: #c8d4ff; font: inherit; font-weight: 800; letter-spacing: .1em;
+      background: linear-gradient(180deg, rgba(18, 26, 52, .92), rgba(8, 12, 30, .95)) padding-box, linear-gradient(135deg, #a9c0ff, #4f72f2 60%, #33465d) border-box;
+      clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    }
+    .index-back span { margin-right: 4px; }
+    .index-tabs { display: flex; gap: 6px; margin-left: auto; }
+    .index-tab {
+      padding: 7px 16px; border: 2px solid transparent; cursor: pointer; color: #a9c0ff; font: inherit; font-weight: 800; letter-spacing: .1em;
+      background: linear-gradient(180deg, rgba(14, 20, 44, .9), rgba(6, 10, 26, .95)) padding-box, linear-gradient(135deg, #3a4a6a, #23304a) border-box;
+      clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+    }
+    .index-tab[aria-selected="true"] { color: #fff6dc; background: linear-gradient(180deg, rgba(20, 34, 82, .95), rgba(10, 16, 44, .98)) padding-box, linear-gradient(100deg, #8ff7e8, #5ab4ff 40%, #4f72f2) border-box; }
+    .index-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; align-content: start; padding: 4px 2px; }
+    .index-entry {
+      --gun: #4f72f2; --gun-light: #a9c0ff; --gun-dark: #33465d;
+      display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 2px; align-items: center;
+      min-height: 88px; padding: 10px; border: 2px solid transparent; color: #fff6dc; font: inherit; text-align: left; cursor: pointer;
+      background: linear-gradient(180deg, rgba(20, 34, 82, .9), rgba(8, 14, 40, .95)) padding-box, linear-gradient(135deg, var(--gun-light), var(--gun) 50%, var(--gun-dark)) border-box;
+      box-shadow: 0 3px 0 rgba(3, 6, 18, .8), inset 0 0 18px color-mix(in srgb, var(--gun) 16%, transparent);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .index-entry:active { transform: translateY(2px); filter: brightness(1.15); }
+    @media (hover: hover) and (pointer: fine) { .index-entry:hover { transform: translateY(-2px); filter: brightness(1.15); } }
+    .index-sprite { grid-row: 1 / span 3; width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(2px 2px 0 #0b0814); }
+    .index-icon { grid-row: 1 / span 3; width: 48px; height: 48px; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(2px 2px 0 #0b0814) drop-shadow(0 0 6px var(--gun)); }
+    .index-name { align-self: end; font-weight: 800; font-size: clamp(12px, 3vh, 15px); letter-spacing: .05em; color: var(--gun-light); text-shadow: 1px 1px 0 #0b0814; }
+    .index-sub { font-size: 11px; color: #7ff0e0; letter-spacing: .1em; }
+    .index-stats, .index-line { font-size: 11px; color: #c8d4ff; line-height: 1.25; }
+    .index-statrow { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 10px; color: #a9c0ff; letter-spacing: .04em; }
+    .index-statrow b { color: #fff6dc; font-weight: 700; }
+    .index-pips { display: inline-flex; gap: 2px; vertical-align: middle; }
+    .index-pips i { width: 6px; height: 6px; background: #22304a; }
+    .index-pips i.on { background: var(--gun); box-shadow: 0 0 4px color-mix(in srgb, var(--gun) 60%, transparent); }
+    .index-tag { display: inline-block; padding: 1px 6px; border: 1px solid var(--gun); color: var(--gun-light); font-size: 9px; letter-spacing: .12em; }
+    .index-entry.locked { cursor: default; opacity: .85; }
+    .index-entry.locked .index-sprite { display: grid; place-items: center; width: 64px; height: 64px; font-size: 30px; font-weight: 800; color: #52617d; background: rgba(4, 8, 20, .6); border: 1px dashed #33465d; }
+    .index-foot { flex: none; display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 10px; }
+    .index-page { width: 42px; height: 34px; border: 2px solid transparent; cursor: pointer; color: #c8d4ff; font: inherit; font-size: 18px; font-weight: 800; background: linear-gradient(180deg, rgba(18, 26, 52, .92), rgba(8, 12, 30, .95)) padding-box, linear-gradient(135deg, #a9c0ff, #4f72f2 60%, #33465d) border-box; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+    .index-page[disabled] { opacity: .4; cursor: default; }
+    .index-pageno { letter-spacing: .14em; color: #a9c0ff; font-size: 13px; }
+    @media (max-width: 620px) { .index-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .index-head { flex-wrap: wrap; } .index-tabs { margin-left: 0; } }
+
+    /* ---------- Build 67: stylized How to Play icon cards ---------- */
+    .pause-guide div { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 9px; row-gap: 1px; align-items: center; padding: 8px 10px 8px 8px; border: 1px solid transparent; border-radius: 0;
+      background: linear-gradient(180deg, rgba(16, 24, 56, .92), rgba(7, 11, 30, .95)) padding-box, linear-gradient(135deg, rgba(127, 240, 224, .55), rgba(79, 114, 242, .5)) border-box;
+      box-shadow: 0 2px 0 rgba(3, 6, 18, .7), inset 0 0 14px rgba(90, 180, 255, .08); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+    .pause-guide .guide-ico { grid-row: 1 / span 2; width: 30px; height: 30px; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(1px 1px 0 #0b0814) drop-shadow(0 0 5px rgba(127, 240, 224, .4)); }
+    .pause-guide b { align-self: end; color: #7ff0e0; font-size: 12px; letter-spacing: .1em; text-shadow: 1px 1px 0 #0b0814; }
+    .pause-guide span { align-self: start; color: #d7e2ff; font-size: 11px; line-height: 1.2; }
     .spin-prompt[disabled] { opacity: .5; cursor: default; }
     .slot-discard:active { transform: translateY(2px); }
     body.kbd .slot-discard:focus { outline: none; color: #fff6dc; }
@@ -1333,6 +1395,26 @@
     body.pause-v2 #pausePanel:has(#pauseViewHelp:not([hidden])) #pauseLogo { display: none; }
     body.pause-v2 #pausePanel:has(#pauseViewHelp:not([hidden])) .pause-list { width: min(100%, 300px); margin: 0 auto; }
     @media (orientation: landscape) { body.pause-v2 #pausePanel .pause-guide { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    /* ---------- Build 67: menu layout guard (logo pinned, buttons never overlap or run off-screen) ----------
+       Placed AFTER the base pause-v2 rules so these win. The panel is a height-budgeted flex column: the
+       logo is pinned (flex:none) and only the button list scrolls if space is tight; safe centering keeps
+       the top from clipping; short screens shrink the logo + buttons so all six fit without scrolling. */
+    #overlay { place-items: safe center; }
+    body.pause-v2 #pausePanel { display: flex; flex-direction: column; max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    body.pause-v2 #pausePanel #pauseLogo { flex: none; }
+    body.pause-v2 #pausePanel .pause-view { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow-y: auto; }
+    body.pause-v2 #pausePanel .pause-view .pause-list { flex: none; }
+    body.pause-v2 #pausePanel .legend { flex: none; }
+    @media (max-height: 480px) {
+      body.pause-v2 #pausePanel #pauseLogo { width: min(40vw, 168px); margin-bottom: 6px; }
+      body.pause-v2 #pausePanel .holo { height: clamp(26px, 6.4vh, 34px); font-size: clamp(11px, 3vh, 14px); }
+      body.pause-v2 #pausePanel .pause-list { gap: 4px; }
+      body.pause-v2 #pausePanel .legend { display: none; }
+      body.pause-v2 #pausePanel .pause-status { margin-bottom: 4px; }
+    }
+    #titleMenu { max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+    #titleMenu .menu-page { max-height: calc(100dvh - 150px); overflow-y: auto; }
     @keyframes holoIn { from { opacity: 0; transform: translateX(64px) skewX(-10deg); } to { opacity: 1; transform: none; } }
     /* Build 44: tactile pixel-tech controls and a denser, modular bottom readout.
        ?ui=classic leaves the supplied Build 43 HUD and touch controls untouched. */
@@ -1896,8 +1978,9 @@
           <button id="resumeButton" class="holo" type="button" style="--i: 0"><span class="holo-ico start" aria-hidden="true"></span><span class="holo-label">RESUME</span><span class="holo-chev" aria-hidden="true"></span></button>
           <button id="pauseRestartButton" class="holo" type="button" style="--i: 1"><span class="holo-ico" aria-hidden="true"></span><span class="holo-label">RESTART</span><span class="holo-chev" aria-hidden="true"></span></button>
           <button id="pauseSettingsButton" class="holo" type="button" style="--i: 2"><span class="holo-ico gear" aria-hidden="true"></span><span class="holo-label">SETTINGS</span><span class="holo-chev" aria-hidden="true"></span></button>
-          <button id="pauseHelpButton" class="holo" type="button" style="--i: 3"><span class="holo-ico" aria-hidden="true"></span><span class="holo-label">HOW TO PLAY</span><span class="holo-chev" aria-hidden="true"></span></button>
-          <button id="pauseMenuButton" class="holo" type="button" style="--i: 4"><span class="holo-ico exit" aria-hidden="true"></span><span class="holo-label">MAIN MENU</span><span class="holo-chev" aria-hidden="true"></span></button>
+          <button id="pauseIndexButton" class="holo" type="button" style="--i: 3"><span class="holo-ico index" aria-hidden="true"></span><span class="holo-label">INDEX</span><span class="holo-chev" aria-hidden="true"></span></button>
+          <button id="pauseHelpButton" class="holo" type="button" style="--i: 4"><span class="holo-ico" aria-hidden="true"></span><span class="holo-label">HOW TO PLAY</span><span class="holo-chev" aria-hidden="true"></span></button>
+          <button id="pauseMenuButton" class="holo" type="button" style="--i: 5"><span class="holo-ico exit" aria-hidden="true"></span><span class="holo-label">MAIN MENU</span><span class="holo-chev" aria-hidden="true"></span></button>
         </div>
       </div>
       <div id="pauseViewSettings" class="pause-view" role="tabpanel" hidden>
@@ -1914,14 +1997,15 @@
           <button class="holo holo-back" type="button" data-back style="--i: 0"><span class="holo-ico back" aria-hidden="true"></span><span class="holo-label">BACK</span><span class="holo-chev" aria-hidden="true"></span></button>
         </div>
         <div class="pause-guide" aria-label="Controls">
-          <div><b>MOVE</b><span>D-pad or A / D / arrows. Down drops through platforms.</span></div>
-          <div><b>JUMP</b><span>D-pad up, Space, W, or pad A.</span></div>
-          <div><b>FIRE</b><span>Drag FIRE to aim all around; the crosshair marks your range. J, X, Z, mouse, pad X / RT / right stick.</span></div>
-          <div><b id="pauseSkillLabel">DASH</b><span id="pauseSnapGuide">Tap to dash ahead, drag to aim; you land on the circle. 1.3s recharge. K, Shift, 3, LB / RB.</span></div>
-          <div><b>HEAT</b><span>Every gun shares one heat bar. Fill it and the gun locks until it cools.</span></div>
-          <div><b>GUNS</b><span>Hold to charge the Heat Gun; the Arc and the Plasma find targets for you; the Acid leaves burning pools.</span></div>
-          <div><b>SLOTS</b><span>Silver in room 3 (one spin), gold in room 5 (SPIN or ROLL AGAIN: 5 coins; press Down to roll), bronze drops rarely. Your held gun pays +1 PWR.</span></div>
-          <div><b>COINS</b><span>Every kill throws out coins; walk near to collect. HP and PWR cells drop too.</span></div>
+          <div><img class="guide-ico" data-guide="move" alt=""><b>MOVE</b><span>D-pad or A / D / arrows. Down drops through platforms.</span></div>
+          <div><img class="guide-ico" data-guide="jump" alt=""><b>JUMP</b><span>D-pad up, Space, W, or pad A.</span></div>
+          <div><img class="guide-ico" data-guide="fire" alt=""><b>FIRE</b><span>Drag FIRE to aim all around; the crosshair marks your range. J, X, Z, mouse, pad X / RT.</span></div>
+          <div><img class="guide-ico" data-guide="dash" alt=""><b id="pauseSkillLabel">DASH</b><span id="pauseSnapGuide">Tap to dash ahead, drag to aim; you land on the circle. 1.3s recharge. K, Shift, 3, LB / RB.</span></div>
+          <div><img class="guide-ico" data-guide="heat" alt=""><b>HEAT</b><span>Every gun shares one heat bar. Fill it and the gun locks until it cools.</span></div>
+          <div><img class="guide-ico" data-guide="guns" alt=""><b>GUNS</b><span>Hold to charge the Heat Gun; Arc and Plasma find targets; Acid leaves burning pools.</span></div>
+          <div><img class="guide-ico" data-guide="rewards" alt=""><b>REWARDS</b><span>A courier drone drops a case: Bronze 1&ndash;3, Silver 2&ndash;3, Gold = Field Kit + 2 guns. Take one. Silver in Room 3, Gold after Room 5.</span></div>
+          <div><img class="guide-ico" data-guide="coins" alt=""><b>COINS</b><span>Every kill throws coins; walk near to collect. Coins are your score. HP and PWR cells drop too.</span></div>
+          <div><img class="guide-ico" data-guide="objective" alt=""><b>OBJECTIVE</b><span>Clear five rooms, ride the lift and reach the shuttle. Mind your heat and your ten HP cells.</span></div>
         </div>
       </div>
       <p id="pauseFullscreenNotice" class="fullscreen-notice" role="status" hidden>Fullscreen blocked here. <a href="./index.html" target="_blank" rel="noopener">OPEN IN TAB</a> or try Home Screen mode.</p>
@@ -1963,7 +2047,8 @@
       <button id="titleStart" class="holo" type="button" style="--i: 0"><span class="holo-ico start" aria-hidden="true"></span><span id="titleStartLabel" class="holo-label">START</span><span class="holo-chev" aria-hidden="true"></span></button>
       <button id="titleNewRun" class="holo" type="button" style="--i: 1" hidden><span class="holo-ico start" aria-hidden="true"></span><span class="holo-label">NEW RUN</span><span class="holo-chev" aria-hidden="true"></span></button>
       <button id="titleSettings" class="holo" type="button" style="--i: 1"><span class="holo-ico gear" aria-hidden="true"></span><span class="holo-label">SETTINGS</span><span class="holo-chev" aria-hidden="true"></span></button>
-      <button id="titleExit" class="holo" type="button" style="--i: 2"><span class="holo-ico exit" aria-hidden="true"></span><span class="holo-label">EXIT GAME</span><span class="holo-chev" aria-hidden="true"></span></button>
+      <button id="titleIndex" class="holo" type="button" style="--i: 2"><span class="holo-ico index" aria-hidden="true"></span><span class="holo-label">INDEX</span><span class="holo-chev" aria-hidden="true"></span></button>
+      <button id="titleExit" class="holo" type="button" style="--i: 3"><span class="holo-ico exit" aria-hidden="true"></span><span class="holo-label">EXIT GAME</span><span class="holo-chev" aria-hidden="true"></span></button>
     </div>
     <div class="menu-page settings-page" aria-label="Settings">
       <label class="holo holo-row" style="--i: 0"><span class="holo-label">MUSIC</span><input id="musicSlider" type="range" min="0" max="100" step="5" value="100" aria-label="Music volume"><output id="musicValue">100</output></label>
@@ -1973,6 +2058,23 @@
       <button id="settingsDone" class="holo holo-back" type="button" style="--i: 4"><span class="holo-ico back" aria-hidden="true"></span><span class="holo-label">BACK</span><span class="holo-chev" aria-hidden="true"></span></button>
     </div>
   </nav>
+  <section id="indexPanel" class="index-card" aria-labelledby="indexTitle" hidden>
+    <div class="index-head">
+      <button id="indexBack" class="index-back" type="button" aria-label="Back"><span aria-hidden="true">&#8249;</span> BACK</button>
+      <h2 id="indexTitle">INDEX</h2>
+      <div class="index-tabs" role="tablist" aria-label="Index category">
+        <button id="indexTabEnemies" class="index-tab" role="tab" aria-selected="true" type="button">ENEMIES</button>
+        <button id="indexTabWeapons" class="index-tab" role="tab" aria-selected="false" type="button">WEAPONS</button>
+      </div>
+    </div>
+    <div id="indexGrid" class="index-grid"></div>
+    <div class="index-foot">
+      <button id="indexPrev" class="index-page" type="button" aria-label="Previous page">&#8249;</button>
+      <span id="indexPage" class="index-pageno">1 / 1</span>
+      <button id="indexNext" class="index-page" type="button" aria-label="Next page">&#8250;</button>
+    </div>
+  </section>
+
   <div id="devKeypad" role="dialog" aria-modal="true" aria-label="Dev Mode code" hidden>
     <b>DEV MODE</b>
     <output id="devCode" aria-live="polite">- - - -</output>
@@ -2045,7 +2147,10 @@
       const textCanvas = document.getElementById('worldText');
       const textContext = textCanvas.getContext('2d');
       const scene = document.createElement('canvas');
-      const g = scene.getContext('2d', { alpha: false });
+      let g = scene.getContext('2d', { alpha: false });
+      // Build 67: temporarily redirect the shared draw helpers (rect/fillPoly/pixelCircle all read `g`)
+      // to an offscreen context so the Index can bake real sprite thumbnails without touching the scene.
+      function withContext(ctx, fn) { const prev = g; g = ctx; try { fn(); } finally { g = prev; } }
       const fontFamily = getComputedStyle(document.documentElement).fontFamily;
       const worldLabels = [];
       const BASE_H = 240;
@@ -2060,7 +2165,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 66;
+      const BUILD = 67;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -2410,6 +2515,33 @@
         weaponIconCache.set(key, url);
         return url;
       }
+      // Build 67: pixel glyphs for the stylized How to Play cards (procedural, no PNG assets).
+      const GUIDE_PAL = { k: '#0b0814', a: '#7ff0e0', b: '#c8fff4', w: '#ffffff', g: '#ffd36c', r: '#ef746f', c: '#4fbfb0' };
+      const GUIDE_SYMBOLS = {
+        move: ['...........', '...a...a...', '..aa...aa..', '.aaa...aaa.', 'aaaaaaaaaaa', '.aaa...aaa.', '..aa...aa..', '...a...a...', '...........', '...........', '...........'],
+        jump: ['.....a.....', '....aaa....', '...aaaaa...', '..aaaaaaa..', '.....a.....', '.....a.....', '.....a.....', '.....a.....', '.....a.....', '...........', '...........'],
+        fire: ['....aaa....', '...a...a...', '..a.....a..', '.a...w...a.', '.a..www..a.', '.a...w...a.', '..a.....a..', '...a...a...', '....aaa....', '...........', '...........'],
+        dash: ['...........', '..a...a....', '..aa..aa...', '..aaa.aaa..', '..aaa.aaa..', '..aa..aa...', '..a...a....', '...........', '...........', '...........', '...........'],
+        heat: ['.....g.....', '....gg.....', '...ggg.....', '...gggg....', '..gggggg...', '..ggwggg...', '..gwwwgg...', '...gwwg....', '....gg.....', '...........', '...........'],
+        guns: ['...........', '........a..', '.......aa..', '..aaaaaaaa.', '..aaaaaaaa.', '.......aa..', '........a..', '...........', '...........', '...........', '...........'],
+        rewards: ['...........', '..ggggggg..', '..g.....g..', '..ggggggg..', '..g..w..g..', '..g..w..g..', '..g.....g..', '..ggggggg..', '...........', '...........', '...........'],
+        coins: ['....ggg....', '...ggggg...', '..ggwwwgg..', '..ggw.wgg..', '..ggwwwgg..', '...ggggg...', '....ggg....', '...........', '...........', '...........', '...........'],
+        objective: ['..aaaaaaa..', '..a.....a..', '..a.....a..', '..a.....a..', '..aaaaaaa..', '..a........', '..a........', '..a........', '..a........', '...........', '...........']
+      };
+      const guideIconCache = new Map();
+      function guideIcon(name) {
+        if (guideIconCache.has(name)) return guideIconCache.get(name);
+        const cv = document.createElement('canvas'); cv.width = 11; cv.height = 11;
+        const c = cv.getContext('2d');
+        (GUIDE_SYMBOLS[name] || []).forEach((row, ry) => [...row].forEach((ch, rx) => {
+          if (ch === '.') return;
+          c.fillStyle = GUIDE_PAL[ch] || '#7ff0e0';
+          c.fillRect(rx, ry, 1, 1);
+        }));
+        const url = typeof cv.toDataURL === 'function' ? cv.toDataURL('image/png') : '';
+        guideIconCache.set(name, url);
+        return url;
+      }
       // One run seed splits into independent streams per floor (layout, spawns, decor), so tuning one
       // never reshuffles the others. ?seed=N replays a run.
       function hashSeed(...parts) {
@@ -2730,7 +2862,17 @@
         slotCoins: document.getElementById('slotCoins'),
         slotReels: document.getElementById('slotReels'),
         powerValue: document.getElementById('powerValue'),
-        pauseButton: document.getElementById('pauseButton')
+        pauseButton: document.getElementById('pauseButton'),
+        indexPanel: document.getElementById('indexPanel'),
+        indexGrid: document.getElementById('indexGrid'),
+        indexPage: document.getElementById('indexPage'),
+        indexPrev: document.getElementById('indexPrev'),
+        indexNext: document.getElementById('indexNext'),
+        indexBack: document.getElementById('indexBack'),
+        indexTabEnemies: document.getElementById('indexTabEnemies'),
+        indexTabWeapons: document.getElementById('indexTabWeapons'),
+        titleIndex: document.getElementById('titleIndex'),
+        pauseIndexButton: document.getElementById('pauseIndexButton')
       };
 
       const keys = new Set();
@@ -4309,7 +4451,8 @@
         label.textContent = data ? 'RESUME' : 'START';
         fresh.hidden = !data;
         document.getElementById('titleSettings')?.style.setProperty('--i', data ? '2' : '1');
-        document.getElementById('titleExit')?.style.setProperty('--i', data ? '3' : '2');
+        document.getElementById('titleIndex')?.style.setProperty('--i', data ? '3' : '2');
+        document.getElementById('titleExit')?.style.setProperty('--i', data ? '4' : '3');
       }
       ui.titleSettings.addEventListener('click', openSettings);
       ui.titleExit.addEventListener('click', exitGame);
@@ -4335,7 +4478,7 @@
       for (const el of [ui.musicSlider, ui.sfxSlider, ui.fullscreenToggle, ui.settingsDone]) {
         el.addEventListener('pointerenter', () => { if (settingsOpen) Sound.sfx('uiHover'); });
       }
-      for (const button of [ui.titleStart, ui.titleSettings, ui.titleExit]) {
+      for (const button of [ui.titleStart, ui.titleSettings, ui.titleIndex, ui.titleExit]) {
         button.addEventListener('pointerenter', () => { if (mode === 'menu') Sound.sfx('uiHover'); });
       }
       ui.setSound.addEventListener('click', () => { ui.mute.click(); syncSettings(); });
@@ -4418,11 +4561,85 @@
         if (!muted) beep(500, .07, 'triangle', .025);
       });
 
+      // ---------- Build 67: Index (enemies + weapons with stats), reachable from main + pause ----------
+      const INDEX_PER_PAGE = 8;
+      let indexTab = 'enemies', indexPageNo = 0, indexReturn = 'title';
+      const indexKeys = () => indexTab === 'enemies' ? indexEnemyKeys() : indexWeaponKeys();
+      const indexPages = () => Math.max(1, Math.ceil(indexKeys().length / INDEX_PER_PAGE));
+      const pips = (n, max = 5) => { let s = '<span class="index-pips">'; for (let i = 0; i < max; i++) s += `<i class="${i < n ? 'on' : ''}"></i>`; return s + '</span>'; };
+      function buildIndex() {
+        const keys = indexKeys(), pages = indexPages(), reveal = dev.on;
+        indexPageNo = clamp(indexPageNo, 0, pages - 1);
+        const pageKeys = keys.slice(indexPageNo * INDEX_PER_PAGE, (indexPageNo + 1) * INDEX_PER_PAGE);
+        ui.indexTabEnemies.setAttribute('aria-selected', String(indexTab === 'enemies'));
+        ui.indexTabWeapons.setAttribute('aria-selected', String(indexTab === 'weapons'));
+        ui.indexGrid.innerHTML = '';
+        const lockedCard = card => {
+          card.classList.add('locked');
+          card.innerHTML = '<span class="index-sprite">?</span><span class="index-name">???</span><span class="index-sub">UNDISCOVERED</span><span class="index-stats">Reveal in Dev Mode</span>';
+        };
+        pageKeys.forEach(key => {
+          const card = document.createElement('button');
+          card.type = 'button'; card.className = 'index-entry';
+          if (indexTab === 'enemies') {
+            const st = enemyStats(key);
+            if (st.secret && !reveal) lockedCard(card);
+            else {
+              card.style.setProperty('--gun', st.glow); card.style.setProperty('--gun-light', st.glow); card.style.setProperty('--gun-dark', '#33465d');
+              card.innerHTML = `<img class="index-sprite" src="${speciesIcon(key)}" alt=""><span class="index-name">${st.name}</span><span class="index-sub">T${st.tier} · ${st.type}${st.infected ? ' · INFECTED' : ''}</span><span class="index-stats">HP ${st.hp} · ${st.w}×${st.h}</span><span class="index-statrow"><span>THREAT ${pips(st.tier)}</span></span>`;
+            }
+          } else {
+            const st = weaponStats(key);
+            if (st.secret && !reveal) lockedCard(card);
+            else {
+              card.style.setProperty('--gun', st.color); card.style.setProperty('--gun-light', st.light); card.style.setProperty('--gun-dark', st.dark);
+              const rate = st.beam ? '<b>BEAM</b>' : pips(st.rate);
+              const heat = st.beam ? '<b>FLOW</b>' : pips(Math.max(1, Math.round(st.heat)));
+              card.innerHTML = `<img class="index-icon" src="${weaponIcon(key)}" alt=""><span class="index-name">${st.name}</span><span class="index-sub"><span class="index-tag">${st.type}</span></span><span class="index-line">${st.line}</span><span class="index-statrow"><span>DMG <b>×${st.dmg.toFixed(2)}</b></span><span>RNG ${pips(Math.round(st.range * 5))}</span><span>RATE ${rate}</span><span>HEAT ${heat}</span></span>`;
+            }
+          }
+          ui.indexGrid.appendChild(card);
+        });
+        ui.indexPage.textContent = `${indexPageNo + 1} / ${pages}`;
+        ui.indexPrev.disabled = indexPageNo <= 0;
+        ui.indexNext.disabled = indexPageNo >= pages - 1;
+      }
+      function openIndex(from) {
+        indexReturn = from; indexPageNo = 0;
+        buildIndex();
+        ui.titleMenu.hidden = true; ui.pause.hidden = true;
+        ui.indexPanel.hidden = false;
+        Sound.sfx('uiSelect');
+        if (document.body.classList.contains('kbd')) setTimeout(() => ui.indexGrid.firstElementChild?.focus(), 60);
+      }
+      function closeIndex() {
+        ui.indexPanel.hidden = true;
+        if (indexReturn === 'pause') ui.pause.hidden = false; else ui.titleMenu.hidden = false;
+        Sound.sfx('uiBack');
+      }
+      function indexKey(e) {
+        const code = e.code, cards = [...ui.indexGrid.children], at = cards.indexOf(document.activeElement);
+        if (code === 'Escape' || code === 'Backspace') { e.preventDefault(); if (!e.repeat) closeIndex(); return; }
+        if (code === 'Tab') { e.preventDefault(); indexTab = indexTab === 'enemies' ? 'weapons' : 'enemies'; indexPageNo = 0; buildIndex(); ui.indexGrid.firstElementChild?.focus(); return; }
+        if (code === 'ArrowLeft') { e.preventDefault(); if (indexPageNo > 0) { indexPageNo--; buildIndex(); } return; }
+        if (code === 'ArrowRight') { e.preventDefault(); if (indexPageNo < indexPages() - 1) { indexPageNo++; buildIndex(); } return; }
+        if (code === 'ArrowUp' || code === 'ArrowDown') { e.preventDefault(); document.body.classList.add('kbd'); const next = at < 0 ? 0 : (at + (code === 'ArrowDown' ? 1 : -1) + cards.length) % cards.length; cards[next]?.focus(); }
+      }
+      ui.titleIndex.addEventListener('click', () => openIndex('title'));
+      ui.pauseIndexButton.addEventListener('click', () => openIndex('pause'));
+      ui.indexBack.addEventListener('click', closeIndex);
+      ui.indexTabEnemies.addEventListener('click', () => { indexTab = 'enemies'; indexPageNo = 0; buildIndex(); Sound.sfx('uiSelect'); });
+      ui.indexTabWeapons.addEventListener('click', () => { indexTab = 'weapons'; indexPageNo = 0; buildIndex(); Sound.sfx('uiSelect'); });
+      ui.indexPrev.addEventListener('click', () => { if (indexPageNo > 0) { indexPageNo--; buildIndex(); Sound.sfx('uiHover'); } });
+      ui.indexNext.addEventListener('click', () => { if (indexPageNo < indexPages() - 1) { indexPageNo++; buildIndex(); Sound.sfx('uiHover'); } });
+      document.querySelectorAll('.guide-ico').forEach(img => { const n = img.dataset.guide; if (n) img.src = guideIcon(n); });
+
       window.addEventListener('keydown', e => {
         if (bootBlocking()) {
           if (!e.repeat) bootKey(e);
           return;
         }
+        if (!ui.indexPanel.hidden) { indexKey(e); return; }
         if (mode === 'slot') {
           if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowDown'].includes(e.code)) e.preventDefault();
           if (!e.repeat && !((e.code === 'Enter' || e.code === 'Space') && ui.slotPanel.contains(document.activeElement))) slotKey(e.code);
@@ -11229,17 +11446,26 @@
           for (let x = 5 + shift; x <= 11 + shift; x++) cells.push([x, 6, '#c8d6ff'], [x, 7, '#6f86d0']);
           return stamp(blank(), cells);
         };
+        const index = () => {
+          const cells = [];
+          for (let y = 1; y <= 11; y++) { cells.push([2, y, '#7ff0e0'], [10, y, '#7ff0e0']); }
+          for (let x = 2; x <= 10; x++) { cells.push([x, 1, '#7ff0e0'], [x, 11, '#7ff0e0']); }
+          for (let y = 1; y <= 11; y++) cells.push([4, y, '#4fbfb0']);
+          for (let x = 6; x <= 9; x++) { cells.push([x, 4, '#fff6dc'], [x, 6, '#fff6dc'], [x, 8, '#fff6dc']); }
+          return stamp(blank(), cells);
+        };
         return {
           start: [fromMap(shipRows(false), shipPal), fromMap(shipRows(true), shipPal)],
           gear: [gear(0), gear(Math.PI / 6)],
           exit: [exit(0), exit(1)],
-          back: [back(1), back(0)]
+          back: [back(1), back(0)],
+          index: [index(), index()]
         };
       }
       function buildMenuIcons() {
         const grids = menuIconGrids();
         document.querySelectorAll('.holo-ico').forEach(el => {
-          const frames = grids[['start', 'gear', 'exit', 'back'].find(name => el.classList.contains(name))];
+          const frames = grids[['start', 'gear', 'exit', 'back', 'index'].find(name => el.classList.contains(name))];
           if (!frames) return;
           const cv = document.createElement('canvas');
           cv.width = 26;
@@ -16421,6 +16647,55 @@
         });
       };
 
+      // ---------- Build 67: player-facing Index (enemies + weapons with stats) ----------
+      // Bake a real sprite thumbnail offscreen by redirecting the shared draw helpers to a small canvas.
+      const speciesIconCache = new Map();
+      function speciesIcon(key) {
+        if (speciesIconCache.has(key)) return speciesIconCache.get(key);
+        const sp = SPECIES[key], size = 80;
+        const cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+        const c = cv.getContext('2d');
+        const mock = eldCatalogMock(key);
+        const sc = Math.min(2, (size - 10) / sp.w, (size - 10) / sp.h);
+        mock.x = 0; mock.y = -sp.h;
+        const p = eldPose(mock, 0); p.face = 1;
+        withContext(c, () => {
+          c.save();
+          c.translate(size / 2, size - 8); c.scale(sc, sc);
+          (ELD_DRAW[key] || drawPaleAugur)(mock, 0, p);
+          c.restore();
+        });
+        const url = typeof cv.toDataURL === 'function' ? cv.toDataURL('image/png') : '';
+        speciesIconCache.set(key, url);
+        return url;
+      }
+      // Active roster (retired hidden, mode-aware). Secrets = dev-only/test species; revealed only in Dev Mode.
+      const indexEnemyKeys = () => Object.keys(SPECIES).filter(k => !SPECIES[k].retired);
+      const indexWeaponKeys = () => Object.keys(WEAPONS).filter(k => WEAPONS[k].ready);
+      const enemySecret = sp => !!(sp.testOnly || sp.provisional);
+      const weaponSecret = w => !!w.secret;
+      function enemyStats(key) {
+        const sp = SPECIES[key];
+        const type = sp.kind === 'boss' ? 'BOSS' : sp.air ? 'AIR' : sp.kind === 'slime' ? 'GOO' : sp.kind === 'ceiling' ? 'CEILING' : 'GROUND';
+        return { name: sp.name, tier: sp.tier, hp: sp.hp, w: sp.w, h: sp.h, type, infected: !!sp.infected, glow: sp.glow, secret: enemySecret(sp) };
+      }
+      // Grounded in the gun tables: dmg/range are the explicit multipliers vs Red; rate is a 1-5 pip
+      // rating from fireCd; heat is per-shot cost (beams flow continuously). Secrets gated like enemies.
+      const WEAPON_INDEX = {
+        red: { type: 'BOLT', dmg: 1.00, range: 1.00, rate: 4, heat: 1 },
+        heat: { type: 'BEAM', dmg: 1.00, range: 1.00, rate: 0, heat: 0, beam: true },
+        spark: { type: 'SPREAD', dmg: 1.05, range: 0.60, rate: 3, heat: 2 },
+        arc: { type: 'CHAIN', dmg: 0.46, range: 0.80, rate: 0, heat: 0, beam: true },
+        acid: { type: 'PUDDLE', dmg: 0.90, range: 0.65, rate: 3, heat: 1.5 },
+        plasma: { type: 'HOMING', dmg: 0.80, range: 0.90, rate: 3, heat: 2 },
+        rainbow: { type: 'RICOCHET', dmg: 0.80, range: 1.00, rate: 5, heat: 1 },
+        void: { type: 'ORB', dmg: 4.00, range: 0.60, rate: 1, heat: 5 }
+      };
+      function weaponStats(key) {
+        const w = WEAPONS[key], s = WEAPON_INDEX[key] || {};
+        return { name: w.name, line: w.line, color: w.color, light: w.light, dark: w.dark, type: s.type || 'GUN', dmg: s.dmg ?? 1, range: s.range ?? 1, rate: s.rate ?? 3, heat: s.heat ?? 1, beam: !!s.beam, secret: weaponSecret(w) };
+      }
+
       function rangerParts(p, weaponColor) {
         const parts = [];
         const R = (x, y, w, h, c, bare = false) => parts.push([0, Math.round(x), Math.round(y), w, h, c, bare]);
@@ -17803,6 +18078,7 @@
           startTestRoom, setMode, dev, Sound, knockBack, startLift,
           spawnReward, caseContents, pickSlot, discardSlot, casePalette,
           get rewardMode() { return REWARD_MODE; }, get caseSilverChance() { return CASE_SILVER_CHANCE; },
+          indexEnemyKeys, indexWeaponKeys, enemyStats, weaponStats, enemySecret, weaponSecret, speciesIcon, guideIcon,
           get lift() { return lift; }, set lift(v) { lift = v; },
           get eldritch() { return typeof ELDRITCH !== 'undefined' ? ELDRITCH : null; },
           get mobsClassic() { return typeof MOBS_CLASSIC !== 'undefined' ? MOBS_CLASSIC : false; }

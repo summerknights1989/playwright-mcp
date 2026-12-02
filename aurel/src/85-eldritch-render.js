@@ -1146,3 +1146,52 @@
           label(`T${sp.tier} ${sp.w}x${sp.h}`, cx + 2, cy + cell + 13, '#8a8298', 4);
         });
       };
+
+      // ---------- Build 67: player-facing Index (enemies + weapons with stats) ----------
+      // Bake a real sprite thumbnail offscreen by redirecting the shared draw helpers to a small canvas.
+      const speciesIconCache = new Map();
+      function speciesIcon(key) {
+        if (speciesIconCache.has(key)) return speciesIconCache.get(key);
+        const sp = SPECIES[key], size = 80;
+        const cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+        const c = cv.getContext('2d');
+        const mock = eldCatalogMock(key);
+        const sc = Math.min(2, (size - 10) / sp.w, (size - 10) / sp.h);
+        mock.x = 0; mock.y = -sp.h;
+        const p = eldPose(mock, 0); p.face = 1;
+        withContext(c, () => {
+          c.save();
+          c.translate(size / 2, size - 8); c.scale(sc, sc);
+          (ELD_DRAW[key] || drawPaleAugur)(mock, 0, p);
+          c.restore();
+        });
+        const url = typeof cv.toDataURL === 'function' ? cv.toDataURL('image/png') : '';
+        speciesIconCache.set(key, url);
+        return url;
+      }
+      // Active roster (retired hidden, mode-aware). Secrets = dev-only/test species; revealed only in Dev Mode.
+      const indexEnemyKeys = () => Object.keys(SPECIES).filter(k => !SPECIES[k].retired);
+      const indexWeaponKeys = () => Object.keys(WEAPONS).filter(k => WEAPONS[k].ready);
+      const enemySecret = sp => !!(sp.testOnly || sp.provisional);
+      const weaponSecret = w => !!w.secret;
+      function enemyStats(key) {
+        const sp = SPECIES[key];
+        const type = sp.kind === 'boss' ? 'BOSS' : sp.air ? 'AIR' : sp.kind === 'slime' ? 'GOO' : sp.kind === 'ceiling' ? 'CEILING' : 'GROUND';
+        return { name: sp.name, tier: sp.tier, hp: sp.hp, w: sp.w, h: sp.h, type, infected: !!sp.infected, glow: sp.glow, secret: enemySecret(sp) };
+      }
+      // Grounded in the gun tables: dmg/range are the explicit multipliers vs Red; rate is a 1-5 pip
+      // rating from fireCd; heat is per-shot cost (beams flow continuously). Secrets gated like enemies.
+      const WEAPON_INDEX = {
+        red: { type: 'BOLT', dmg: 1.00, range: 1.00, rate: 4, heat: 1 },
+        heat: { type: 'BEAM', dmg: 1.00, range: 1.00, rate: 0, heat: 0, beam: true },
+        spark: { type: 'SPREAD', dmg: 1.05, range: 0.60, rate: 3, heat: 2 },
+        arc: { type: 'CHAIN', dmg: 0.46, range: 0.80, rate: 0, heat: 0, beam: true },
+        acid: { type: 'PUDDLE', dmg: 0.90, range: 0.65, rate: 3, heat: 1.5 },
+        plasma: { type: 'HOMING', dmg: 0.80, range: 0.90, rate: 3, heat: 2 },
+        rainbow: { type: 'RICOCHET', dmg: 0.80, range: 1.00, rate: 5, heat: 1 },
+        void: { type: 'ORB', dmg: 4.00, range: 0.60, rate: 1, heat: 5 }
+      };
+      function weaponStats(key) {
+        const w = WEAPONS[key], s = WEAPON_INDEX[key] || {};
+        return { name: w.name, line: w.line, color: w.color, light: w.light, dark: w.dark, type: s.type || 'GUN', dmg: s.dmg ?? 1, range: s.range ?? 1, rate: s.rate ?? 3, heat: s.heat ?? 1, beam: !!s.beam, secret: weaponSecret(w) };
+      }

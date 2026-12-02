@@ -6,7 +6,10 @@
       const textCanvas = document.getElementById('worldText');
       const textContext = textCanvas.getContext('2d');
       const scene = document.createElement('canvas');
-      const g = scene.getContext('2d', { alpha: false });
+      let g = scene.getContext('2d', { alpha: false });
+      // Build 67: temporarily redirect the shared draw helpers (rect/fillPoly/pixelCircle all read `g`)
+      // to an offscreen context so the Index can bake real sprite thumbnails without touching the scene.
+      function withContext(ctx, fn) { const prev = g; g = ctx; try { fn(); } finally { g = prev; } }
       const fontFamily = getComputedStyle(document.documentElement).fontFamily;
       const worldLabels = [];
       const BASE_H = 240;
@@ -21,7 +24,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 66;
+      const BUILD = 67;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -369,6 +372,33 @@
         drawWeaponSymbol(cv.getContext('2d'), key, 1, 1);
         const url = typeof cv.toDataURL === 'function' ? cv.toDataURL('image/png') : '';
         weaponIconCache.set(key, url);
+        return url;
+      }
+      // Build 67: pixel glyphs for the stylized How to Play cards (procedural, no PNG assets).
+      const GUIDE_PAL = { k: '#0b0814', a: '#7ff0e0', b: '#c8fff4', w: '#ffffff', g: '#ffd36c', r: '#ef746f', c: '#4fbfb0' };
+      const GUIDE_SYMBOLS = {
+        move: ['...........', '...a...a...', '..aa...aa..', '.aaa...aaa.', 'aaaaaaaaaaa', '.aaa...aaa.', '..aa...aa..', '...a...a...', '...........', '...........', '...........'],
+        jump: ['.....a.....', '....aaa....', '...aaaaa...', '..aaaaaaa..', '.....a.....', '.....a.....', '.....a.....', '.....a.....', '.....a.....', '...........', '...........'],
+        fire: ['....aaa....', '...a...a...', '..a.....a..', '.a...w...a.', '.a..www..a.', '.a...w...a.', '..a.....a..', '...a...a...', '....aaa....', '...........', '...........'],
+        dash: ['...........', '..a...a....', '..aa..aa...', '..aaa.aaa..', '..aaa.aaa..', '..aa..aa...', '..a...a....', '...........', '...........', '...........', '...........'],
+        heat: ['.....g.....', '....gg.....', '...ggg.....', '...gggg....', '..gggggg...', '..ggwggg...', '..gwwwgg...', '...gwwg....', '....gg.....', '...........', '...........'],
+        guns: ['...........', '........a..', '.......aa..', '..aaaaaaaa.', '..aaaaaaaa.', '.......aa..', '........a..', '...........', '...........', '...........', '...........'],
+        rewards: ['...........', '..ggggggg..', '..g.....g..', '..ggggggg..', '..g..w..g..', '..g..w..g..', '..g.....g..', '..ggggggg..', '...........', '...........', '...........'],
+        coins: ['....ggg....', '...ggggg...', '..ggwwwgg..', '..ggw.wgg..', '..ggwwwgg..', '...ggggg...', '....ggg....', '...........', '...........', '...........', '...........'],
+        objective: ['..aaaaaaa..', '..a.....a..', '..a.....a..', '..a.....a..', '..aaaaaaa..', '..a........', '..a........', '..a........', '..a........', '...........', '...........']
+      };
+      const guideIconCache = new Map();
+      function guideIcon(name) {
+        if (guideIconCache.has(name)) return guideIconCache.get(name);
+        const cv = document.createElement('canvas'); cv.width = 11; cv.height = 11;
+        const c = cv.getContext('2d');
+        (GUIDE_SYMBOLS[name] || []).forEach((row, ry) => [...row].forEach((ch, rx) => {
+          if (ch === '.') return;
+          c.fillStyle = GUIDE_PAL[ch] || '#7ff0e0';
+          c.fillRect(rx, ry, 1, 1);
+        }));
+        const url = typeof cv.toDataURL === 'function' ? cv.toDataURL('image/png') : '';
+        guideIconCache.set(name, url);
         return url;
       }
       // One run seed splits into independent streams per floor (layout, spawns, decor), so tuning one
