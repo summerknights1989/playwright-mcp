@@ -365,7 +365,7 @@ const Game = {
     S.result.passed = passed;
     this.saveData.money = S.money;
     this.saveData.rep = S.rep;
-    this.saveData.day = Math.min(DAYS.length - 1, S.dayIdx + 1);
+    this.saveData.day = reason === 'fired' ? S.dayIdx : Math.min(DAYS.length - 1, S.dayIdx + 1);
     this.saveData.upgrades = S.upgrades;
     this.saveData.best = Math.max(this.saveData.best || 0, S.stats.earned);
     this.save();
