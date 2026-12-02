@@ -1407,7 +1407,10 @@
         if (p.phaseGate && (p.x >= p.phaseGate.x + p.phaseGate.w || p.x + p.w <= p.phaseGate.x)) p.phaseGate = null;
         for (const barrier of barriers) {
           if (!barrier.open && overlap(p, { x: barrier.x, y: 33, w: barrier.w, h: FLOOR - 33 })) {
-            if (barrier.sealed && (p.phaseGate === barrier || prevX + p.w <= barrier.x + 2)) { p.phaseGate = barrier; continue; }
+            // Build 74: the walk-through failsafe is deliberate WALKING only — a dash never phases a closed
+            // door, and neither does the post-dash momentum slide (launchTime > 0). Once the dash recovery
+            // ends, a normal walk can still phase a sealed entry door (B71 anti-softlock).
+            if (!p.dash && p.launchTime === 0 && barrier.sealed && (p.phaseGate === barrier || prevX + p.w <= barrier.x + 2)) { p.phaseGate = barrier; continue; }
             if (prevX + p.w <= barrier.x + 2) p.x = barrier.x - p.w;
             else if (prevX >= barrier.x + barrier.w - 2) p.x = barrier.x + barrier.w;
             else p.x = prevX;

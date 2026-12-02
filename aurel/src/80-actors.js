@@ -589,13 +589,14 @@
         g.restore();
       }
       function drawMachineChargeLane(e, cam, color = PAL.danger) {
+        // Build 74: the lane is a WINDUP tell only. The instant the charge executes (chargeTime > 0) it must
+        // vanish — no indicator may linger while the enemy is actually attacking. Covers every caller.
+        if (e.chargeTime > 0) return;
         const dir = e.chargeDir || e.dir || 1;
         const y = Math.min(FLOOR - 3, Math.round(e.y + (SPECIES[e.species]?.h || 30) - 2));
-        // Build 71: while winding up the lane tracks the robot; once the dash starts it stays frozen at the
-        // telegraphed origin (chargeLaneX) instead of sliding along with the moving body (user report).
-        const ox = e.intent === 'charge' ? e.x : (e.chargeLaneX ?? e.x);
+        const ox = e.x;
         g.save();
-        g.globalAlpha = .3 + (e.intent === 'charge' ? .45 * clamp(1 - e.windup / Math.max(.01, e.windupMax), 0, 1) : .3);
+        g.globalAlpha = .3 + .45 * clamp(1 - e.windup / Math.max(.01, e.windupMax), 0, 1);
         for (let i = 1; i <= 9; i++) {
           const x = ox + dir * i * 13 - cam;
           rect(x, y, 5, 1, i % 3 ? color : '#ffd5ad');
@@ -686,7 +687,9 @@
         rect(12,6,5,2,'#8ca0af');rect(-17,6,5,2,'#8ca0af');rect(14,8,2,2,PAL.warm);rect(-16,8,2,2,PAL.warm);
         rect(-4,7,8,4,'#0b1423');rect(-2,8,4,2,e.volley>0?PAL.warm:'#5b738a');
         g.restore();
-        if(e.intent||e.volley>0)drawAimFan(e.aimLock||sentryAim(e,game.player),cam,3,.1,PAL.warm,.68,132);
+        // Build 74: aim fan is a windup tell only — e.volley>0 kept it visible while the sentry was already
+        // firing its burst. Gate on intent so it vanishes the instant the attack begins.
+        if(e.intent)drawAimFan(e.aimLock||sentryAim(e,game.player),cam,3,.1,PAL.warm,.68,132);
         if(e.intent==='volley'){for(let i=-1;i<=1;i++)rect(x+i*9,cy+18,4,2,PAL.danger);}
       }
       function drawChoirDrip(e, cam, p) {

@@ -968,17 +968,29 @@
           for (const room of game.floor.rooms) {
             const gt = room.gate;
             if (gt.open) continue;
-            // Build 71: match the walk-through failsafe — a sealed entry door can be dashed back through
-            // from the left when locked out (exit doors are never sealed, so progress stays gated).
-            if (gt.sealed && ux > 0 && x0 <= gt.x) continue;
+            // Build 74: a CLOSED door always clamps the dash — no sealed-door exception. Dashing into or
+            // through a closed door (even while hugging it) is blocked; the B71 walk-through failsafe still
+            // applies to walking only (see the barrier loop's !p.dash guard).
             const edge = ux > 0 ? gt.x - p.w / 2 - 1 : gt.x + gt.w + p.w / 2 + 1;
             if ((ux > 0 && edge >= x0 - 1 && edge < x0 + ux * reach) || (ux < 0 && edge <= x0 + 1 && edge > x0 + ux * reach)) reach = Math.min(reach, (edge - x0) / ux);
           }
           const limit = ux > 0 ? game.worldWidth - p.w / 2 - 1 : p.w / 2 + 1;
           if ((ux > 0 && x0 + ux * reach > limit) || (ux < 0 && x0 + ux * reach < limit)) reach = (limit - x0) / ux;
         }
-        reach = Math.max(14, reach);
-        return { ux, uy, x0, y0, reach, ex: x0 + ux * reach, ey: y0 + uy * reach };
+        // Build 74: no 14px minimum — a door closer than the old floor must stop the dash flush, not bulldoze
+        // through it. The barrier loop is the hard stop; this just keeps the dash target from aiming past it.
+        reach = Math.max(0, reach);
+        let ex = x0 + ux * reach;
+        if (game.floor && Math.abs(ux) > .01) {
+          const center = p.x + p.w / 2;
+          for (const room of game.floor.rooms) {
+            const gt = room.gate;
+            if (gt.open) continue;
+            if (ux > 0 && gt.x >= center) ex = Math.min(ex, gt.x - p.w / 2 - 1);
+            else if (ux < 0 && gt.x + gt.w <= center) ex = Math.max(ex, gt.x + gt.w + p.w / 2 + 1);
+          }
+        }
+        return { ux, uy, x0, y0, reach, ex, ey: y0 + uy * reach };
       }
 
       function scripted() {

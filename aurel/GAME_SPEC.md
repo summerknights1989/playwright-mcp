@@ -3,7 +3,16 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 73 — "PER-ENEMY CORRUPTION HALOS" (the dotted **halo around every infected mob is no longer
+- **Current build:** 74 — "GLITCH FIXES & ATTACK-INDICATOR CLEANUP" (four fixes: **a closed door now blocks the
+  dash completely** — `dashTarget` clamps at any closed gate with no sealed-door exception and no 14px minimum,
+  and the barrier loop's walk-through failsafe is gated to deliberate walking only (`!p.dash && launchTime===0`),
+  so neither the dash nor its post-dash momentum slide can penetrate or pass a closed door, even while hugging it;
+  **Rivet legs animate smoothly** — the leg/bob cycle is driven by the stable per-enemy `artSeed` and gated on
+  actual movement (planted when idle), and the stable seed is extended to **all** clean legion + sentry units so
+  their hover bob, hull hum, turret scan, breath and twitch no longer jitter chaotically while moving; **charge
+  lanes and aim fans vanish the instant the attack executes** — `drawMachineChargeLane` early-returns once
+  `chargeTime>0` and the sentry aim fan is gated on `intent` only, so no telegraph lingers while an enemy is
+  attacking). On top of Build 73 "PER-ENEMY CORRUPTION HALOS" (the dotted **halo around every infected mob is no longer
   identical**: each enemy's stable `artSeed` now drives its own halo **spin direction + speed** (with a slow
   wobble), **glyph count**, **glyph motif** (dots+ticks / crosses / dashes), **radius**, **ellipse squash** and
   **anchor offset**, so same-tier infected no longer read as copies of one enemy — verified 6/6 species and 3/3
@@ -85,7 +94,45 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 73 — PER-ENEMY CORRUPTION HALOS (this pass)
+## Build 74 — GLITCH FIXES & ATTACK-INDICATOR CLEANUP (this pass)
+
+User requests, verbatim intent: (1) "Closed Door Dash Collision: Prevent Aurel from dashing through or into the
+door once it is closed, including when hugging or standing directly next to the door." (2) "Rivets Leg Animation
+Bug: Fix the frantic leg visual glitch on Rivets so movement and idle frames animate smoothly." (3) "Charge
+Attack Indicators: Remove or hide attack telegraph/charge indicators as soon as the enemy begins performing the
+charge attack. Indicators must never remain visible once enemies start attacking." (4) "Find any other indicator
+and frantic enemy movement visual glitches."
+
+- **Closed-door dash block:** three coordinated changes.
+  - `dashTarget` (40-game.js): removed the Build 71 sealed-door dash exception, so **any** closed gate clamps the
+    dash reach. Removed the `Math.max(14, reach)` floor (a door closer than 14px used to be bulldozed) →
+    `Math.max(0, reach)`, plus a hard endpoint clamp `ex = min(ex, gt.x - p.w/2 - 1)` against any closed gate ahead
+    of the player centre, so the dash target can never aim into/through a closed door even when hugging it.
+  - Barrier loop (60-enemies.js): the B71 walk-through failsafe is now gated `!p.dash && p.launchTime === 0` — a
+    dash never phases a closed door, and neither does the post-dash momentum slide (`launchTime` is the 0.34s
+    recovery). Once recovery ends, a deliberate walk can still phase a sealed entry door (B71 anti-softlock kept).
+  - Verified: executed dashes at a 4px gap and hugging (0.5px) a sealed door, and hugging a non-sealed exit door,
+    all stop flush (`right edge == gate.x`, no penetration, no pass). Walk-phase regression still passes.
+- **Rivet legs (and all clean-unit motion):** root cause was `eldPose` giving clean legion/sentry units a
+  **position-derived** seed (`eldSeed = x*13.7 + y*7.3`), so every `+ seed` oscillator's phase jumped ~14 rad per
+  pixel moved → frantic legs/bob/hum/scan/breath/twitch while moving. Fix: `eldPose` now uses the stable
+  per-instance `artSeed` for **all** enemies (infected already did). `drawRivet` additionally gates its leg swing
+  and body bob on actual movement (`|mvx| > 6`) with a stable `t*9 + artSeed` walk phase — planted when idle, a
+  smooth cycle when moving. Verified: artSeed stable, old position-seed phase jump 411 rad / 30px → new 0.
+- **Attack indicators hidden on execution:**
+  - `drawMachineChargeLane` (80-actors.js) early-returns when `e.chargeTime > 0` — the lane is a windup tell only
+    and vanishes the instant the charge executes. Covers all 7 callers (classic + eld robot/boss).
+  - Classic sentry aim fan was gated `e.intent || e.volley > 0`; `volley > 0` persists while firing, so the fan
+    lingered mid-burst. Now gated on `e.intent` only. (Eld telegraphs were already intent-gated.)
+  - Verified: charge lane present during windup, absent during execution; sentry fan present during windup,
+    absent while the volley fires. Screenshots confirm both.
+- **Other glitches audited:** all eld telegraphs (`eldTelegraph`) are intent-gated and vanish on fire; lob
+  arcs/targets are intent-gated; the global stable-seed fix removes the remaining frantic-motion sources
+  (Piston hull hum + turret scan, Bulwark stomp, Regent/Marshal hover bob, all five sentry hover bobs).
+- **Verified:** smokes 242/242 + 181/181; `b74-fixes.mjs` ALL B74 CHECKS PASS; `b71-fixes.mjs` regression green
+  (dash-block expectation updated); 0 page errors. Proofs: `aurel/shots/b74-*.png` (8).
+
+## Build 73 — PER-ENEMY CORRUPTION HALOS (previous pass)
 
 User request, verbatim intent: "The rings are still constant, and in the same position as all infected mobs.
 They must not be always constant. People will assume they are the same enemies." (This is the decorative

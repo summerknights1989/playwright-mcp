@@ -5,10 +5,12 @@
       function eldPose(e, cam) {
         const p = enemyArtPose(e, cam);
         // Build 61 fix: infected art needs a STABLE per-enemy seed. eldSeed() derives from position, so a
-        // moving infected unit's seed changed every frame — and the corruption kit uses that seed as a
-        // direct angle for goo-eye / growth placement, teleporting them frantically. Use the cached artSeed
-        // for infected (clean legion + slimes keep their existing position-seed look, unchanged).
-        const seed = (p.sp && p.sp.infected && e.artSeed != null) ? e.artSeed : eldSeed(e);
+        // moving unit's seed changed every frame, teleporting seeded detail frantically.
+        // Build 74: extend the stable artSeed to ALL enemies (clean legion + sentries too). Their legs, hover
+        // bob, hull hum, turret scan, breath and twitch all key off this seed; with the position-seed they
+        // jittered chaotically while moving (the "frantic Rivet legs" report). artSeed is assigned once at
+        // spawn, so every oscillator now advances smoothly with time while each unit keeps a unique phase.
+        const seed = (e.artSeed != null) ? e.artSeed : eldSeed(e);
         p.seed = seed;
         p.breath = Math.sin(p.t * 2.2 + seed);
         p.twitch = Math.sin(p.t * 13 + seed * 1.7) > .9 ? 1 : 0;
@@ -663,13 +665,18 @@
       }
       // T1 — RIVET MK.I: light bipedal scout, cyclops optic, arm cannon. As tall as the MC (26).
       function drawRivet(e, cam, p) {
-        const { feet, t, wind, seed } = p, d = p.d, b = d.body, k = mechAggro(e);
-        const bob = e.grounded ? Math.abs(Math.sin(t * 10 + seed)) : 0;
+        const { feet, t, wind } = p, d = p.d, b = d.body, k = mechAggro(e);
+        // Build 74: the old leg phase used the position-derived seed (eldSeed), so it jumped chaotically as
+        // the Rivet walked and marched in place when idle. Drive the cycle from a STABLE per-enemy phase and
+        // gate it on actual movement — planted when idle, a smooth walk cycle when moving.
+        const moving = e.grounded && Math.abs(e.mvx || 0) > 6;
+        const walk = t * 9 + (e.artSeed || 0);
+        const bob = moving ? Math.abs(Math.sin(walk)) : 0;
         const recoil = e.volley > 0 || (e.intent && wind > .8) ? 1 : 0;
         artFrame(p, feet, () => {
           const cy = -bob;
           for (const [lx, ph] of [[-4, 0], [4, Math.PI]]) {
-            const sw = e.grounded ? Math.sin(t * 10 + seed + ph) * 2 : 0;
+            const sw = moving ? Math.sin(walk + ph) * 2 : 0;
             mechPiston(lx, -11 + cy, lx + sw, -2, 2, b);
             rect(lx + sw - 2, -2, 4, 2, b[0]); rect(lx + sw - 2, -2, 4, 1, b[2]);
           }

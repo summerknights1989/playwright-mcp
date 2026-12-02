@@ -2264,7 +2264,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 73;
+      const BUILD = 74;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -5148,17 +5148,29 @@
           for (const room of game.floor.rooms) {
             const gt = room.gate;
             if (gt.open) continue;
-            // Build 71: match the walk-through failsafe — a sealed entry door can be dashed back through
-            // from the left when locked out (exit doors are never sealed, so progress stays gated).
-            if (gt.sealed && ux > 0 && x0 <= gt.x) continue;
+            // Build 74: a CLOSED door always clamps the dash — no sealed-door exception. Dashing into or
+            // through a closed door (even while hugging it) is blocked; the B71 walk-through failsafe still
+            // applies to walking only (see the barrier loop's !p.dash guard).
             const edge = ux > 0 ? gt.x - p.w / 2 - 1 : gt.x + gt.w + p.w / 2 + 1;
             if ((ux > 0 && edge >= x0 - 1 && edge < x0 + ux * reach) || (ux < 0 && edge <= x0 + 1 && edge > x0 + ux * reach)) reach = Math.min(reach, (edge - x0) / ux);
           }
           const limit = ux > 0 ? game.worldWidth - p.w / 2 - 1 : p.w / 2 + 1;
           if ((ux > 0 && x0 + ux * reach > limit) || (ux < 0 && x0 + ux * reach < limit)) reach = (limit - x0) / ux;
         }
-        reach = Math.max(14, reach);
-        return { ux, uy, x0, y0, reach, ex: x0 + ux * reach, ey: y0 + uy * reach };
+        // Build 74: no 14px minimum — a door closer than the old floor must stop the dash flush, not bulldoze
+        // through it. The barrier loop is the hard stop; this just keeps the dash target from aiming past it.
+        reach = Math.max(0, reach);
+        let ex = x0 + ux * reach;
+        if (game.floor && Math.abs(ux) > .01) {
+          const center = p.x + p.w / 2;
+          for (const room of game.floor.rooms) {
+            const gt = room.gate;
+            if (gt.open) continue;
+            if (ux > 0 && gt.x >= center) ex = Math.min(ex, gt.x - p.w / 2 - 1);
+            else if (ux < 0 && gt.x + gt.w <= center) ex = Math.max(ex, gt.x + gt.w + p.w / 2 + 1);
+          }
+        }
+        return { ux, uy, x0, y0, reach, ex, ey: y0 + uy * reach };
       }
 
       function scripted() {
@@ -9364,7 +9376,10 @@
         if (p.phaseGate && (p.x >= p.phaseGate.x + p.phaseGate.w || p.x + p.w <= p.phaseGate.x)) p.phaseGate = null;
         for (const barrier of barriers) {
           if (!barrier.open && overlap(p, { x: barrier.x, y: 33, w: barrier.w, h: FLOOR - 33 })) {
-            if (barrier.sealed && (p.phaseGate === barrier || prevX + p.w <= barrier.x + 2)) { p.phaseGate = barrier; continue; }
+            // Build 74: the walk-through failsafe is deliberate WALKING only — a dash never phases a closed
+            // door, and neither does the post-dash momentum slide (launchTime > 0). Once the dash recovery
+            // ends, a normal walk can still phase a sealed entry door (B71 anti-softlock).
+            if (!p.dash && p.launchTime === 0 && barrier.sealed && (p.phaseGate === barrier || prevX + p.w <= barrier.x + 2)) { p.phaseGate = barrier; continue; }
             if (prevX + p.w <= barrier.x + 2) p.x = barrier.x - p.w;
             else if (prevX >= barrier.x + barrier.w - 2) p.x = barrier.x + barrier.w;
             else p.x = prevX;
@@ -15192,13 +15207,14 @@
         g.restore();
       }
       function drawMachineChargeLane(e, cam, color = PAL.danger) {
+        // Build 74: the lane is a WINDUP tell only. The instant the charge executes (chargeTime > 0) it must
+        // vanish — no indicator may linger while the enemy is actually attacking. Covers every caller.
+        if (e.chargeTime > 0) return;
         const dir = e.chargeDir || e.dir || 1;
         const y = Math.min(FLOOR - 3, Math.round(e.y + (SPECIES[e.species]?.h || 30) - 2));
-        // Build 71: while winding up the lane tracks the robot; once the dash starts it stays frozen at the
-        // telegraphed origin (chargeLaneX) instead of sliding along with the moving body (user report).
-        const ox = e.intent === 'charge' ? e.x : (e.chargeLaneX ?? e.x);
+        const ox = e.x;
         g.save();
-        g.globalAlpha = .3 + (e.intent === 'charge' ? .45 * clamp(1 - e.windup / Math.max(.01, e.windupMax), 0, 1) : .3);
+        g.globalAlpha = .3 + .45 * clamp(1 - e.windup / Math.max(.01, e.windupMax), 0, 1);
         for (let i = 1; i <= 9; i++) {
           const x = ox + dir * i * 13 - cam;
           rect(x, y, 5, 1, i % 3 ? color : '#ffd5ad');
@@ -15289,7 +15305,9 @@
         rect(12,6,5,2,'#8ca0af');rect(-17,6,5,2,'#8ca0af');rect(14,8,2,2,PAL.warm);rect(-16,8,2,2,PAL.warm);
         rect(-4,7,8,4,'#0b1423');rect(-2,8,4,2,e.volley>0?PAL.warm:'#5b738a');
         g.restore();
-        if(e.intent||e.volley>0)drawAimFan(e.aimLock||sentryAim(e,game.player),cam,3,.1,PAL.warm,.68,132);
+        // Build 74: aim fan is a windup tell only — e.volley>0 kept it visible while the sentry was already
+        // firing its burst. Gate on intent so it vanishes the instant the attack begins.
+        if(e.intent)drawAimFan(e.aimLock||sentryAim(e,game.player),cam,3,.1,PAL.warm,.68,132);
         if(e.intent==='volley'){for(let i=-1;i<=1;i++)rect(x+i*9,cy+18,4,2,PAL.danger);}
       }
       function drawChoirDrip(e, cam, p) {
@@ -15685,10 +15703,12 @@
       function eldPose(e, cam) {
         const p = enemyArtPose(e, cam);
         // Build 61 fix: infected art needs a STABLE per-enemy seed. eldSeed() derives from position, so a
-        // moving infected unit's seed changed every frame — and the corruption kit uses that seed as a
-        // direct angle for goo-eye / growth placement, teleporting them frantically. Use the cached artSeed
-        // for infected (clean legion + slimes keep their existing position-seed look, unchanged).
-        const seed = (p.sp && p.sp.infected && e.artSeed != null) ? e.artSeed : eldSeed(e);
+        // moving unit's seed changed every frame, teleporting seeded detail frantically.
+        // Build 74: extend the stable artSeed to ALL enemies (clean legion + sentries too). Their legs, hover
+        // bob, hull hum, turret scan, breath and twitch all key off this seed; with the position-seed they
+        // jittered chaotically while moving (the "frantic Rivet legs" report). artSeed is assigned once at
+        // spawn, so every oscillator now advances smoothly with time while each unit keeps a unique phase.
+        const seed = (e.artSeed != null) ? e.artSeed : eldSeed(e);
         p.seed = seed;
         p.breath = Math.sin(p.t * 2.2 + seed);
         p.twitch = Math.sin(p.t * 13 + seed * 1.7) > .9 ? 1 : 0;
@@ -16343,13 +16363,18 @@
       }
       // T1 — RIVET MK.I: light bipedal scout, cyclops optic, arm cannon. As tall as the MC (26).
       function drawRivet(e, cam, p) {
-        const { feet, t, wind, seed } = p, d = p.d, b = d.body, k = mechAggro(e);
-        const bob = e.grounded ? Math.abs(Math.sin(t * 10 + seed)) : 0;
+        const { feet, t, wind } = p, d = p.d, b = d.body, k = mechAggro(e);
+        // Build 74: the old leg phase used the position-derived seed (eldSeed), so it jumped chaotically as
+        // the Rivet walked and marched in place when idle. Drive the cycle from a STABLE per-enemy phase and
+        // gate it on actual movement — planted when idle, a smooth walk cycle when moving.
+        const moving = e.grounded && Math.abs(e.mvx || 0) > 6;
+        const walk = t * 9 + (e.artSeed || 0);
+        const bob = moving ? Math.abs(Math.sin(walk)) : 0;
         const recoil = e.volley > 0 || (e.intent && wind > .8) ? 1 : 0;
         artFrame(p, feet, () => {
           const cy = -bob;
           for (const [lx, ph] of [[-4, 0], [4, Math.PI]]) {
-            const sw = e.grounded ? Math.sin(t * 10 + seed + ph) * 2 : 0;
+            const sw = moving ? Math.sin(walk + ph) * 2 : 0;
             mechPiston(lx, -11 + cy, lx + sw, -2, 2, b);
             rect(lx + sw - 2, -2, 4, 2, b[0]); rect(lx + sw - 2, -2, 4, 1, b[2]);
           }
