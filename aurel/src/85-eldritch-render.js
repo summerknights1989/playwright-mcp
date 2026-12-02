@@ -61,12 +61,18 @@
           rect(x + (look || 0), y - 1, 1, 1, '#ffffff');
         }
       }
-      function glyphRing(cx, cy, r, n, rot, col, alpha) {
+      // Build 73: optional style {squash, motif, accent, dot} lets each infected wear a distinct halo.
+      // Omitted (attack telegraphs) keeps the original dot+tick look so windups stay readable.
+      function glyphRing(cx, cy, r, n, rot, col, alpha, style) {
+        const sq = style ? style.squash : .6, motif = style ? style.motif : 0;
+        const accent = style ? style.accent : 3, dot = style ? style.dot : 2;
         g.save(); g.globalAlpha = alpha;
         for (let i = 0; i < n; i++) {
-          const a = rot + i * Math.PI * 2 / n, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .6;
-          rect(x - 1, y - 1, 2, 2, i % 3 ? col : '#ffffff');
-          if (i % 4 === 0) rect(x, y - 2, 1, 4, col);
+          const a = rot + i * Math.PI * 2 / n, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * sq;
+          const c = i % accent ? col : '#ffffff';
+          if (motif === 1) { rect(x - 1, y, 3, 1, c); rect(x, y - 1, 1, 3, c); }              // crosses
+          else if (motif === 2) { rect(x - 2, y, 4, 1, c); if (i % 4 === 0) rect(x, y - 1, 1, 3, col); } // dashes
+          else { rect(x - 1, y - 1, dot, dot, c); if (i % 4 === 0) rect(x, y - 2, 1, 4, col); }          // dots+ticks
         }
         g.restore();
       }
@@ -931,7 +937,17 @@
           g.globalAlpha = clamp(.12 + k * .18 + Math.sin(t * 2.4 + seed) * .04, 0, .5);
           g.drawImage(lightSprite(d.glow), -W * .7, cy - H * .6, W * 1.4, H * 1.2);
           g.restore(); g.imageSmoothingEnabled = false;
-          glyphRing(0, cy, W * .62 + 2 + Math.sin(t * 2 + seed) * 2, 7 + tier * 2, t * 1.3, d.glow, .16 + k * .3);
+          // Build 73: per-enemy halo signature. Spin direction/speed, glyph count, motif, radius,
+          // squash and anchor all derive from the stable artSeed, so no two infected wear the same
+          // ring — same-tier foes no longer read as copies of one enemy.
+          const hs = seed | 0;
+          const spinDir = hs % 2 ? 1 : -1, spinSpd = .5 + (hs % 5) * .22;
+          const haloN = 6 + tier * 2 + (hs % 3);
+          const haloR = W * (.54 + (hs % 4) * .055) + 2;
+          const hx = Math.sin(hs * 2.3) * W * .08, hy = cy + Math.cos(hs * 1.7) * H * .1;
+          const haloRot = seed + t * spinSpd * spinDir + Math.sin(t * .9 + seed) * .3;
+          glyphRing(hx, hy, haloR + Math.sin(t * 2 + seed) * 2, haloN, haloRot, d.glow, .16 + k * .3,
+            { squash: .45 + (hs % 3) * .16, motif: (hs >> 2) % 3, accent: 3 + (hs % 3), dot: 1 + ((hs >> 1) % 2) });
           const growths = 1 + tier;
           for (let i = 0; i < growths; i++) {
             const a = seed * .7 + i * 2.4, gx = Math.cos(a) * W * .34, gy = cy + Math.sin(a * 1.7) * H * .3;

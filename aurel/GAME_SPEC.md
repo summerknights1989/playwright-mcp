@@ -3,7 +3,12 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 72 — "RING SIGNATURES, INDEX SCALE & PAUSE FIT" (three targeted fixes: **enemy rings keep
+- **Current build:** 73 — "PER-ENEMY CORRUPTION HALOS" (the dotted **halo around every infected mob is no longer
+  identical**: each enemy's stable `artSeed` now drives its own halo **spin direction + speed** (with a slow
+  wobble), **glyph count**, **glyph motif** (dots+ticks / crosses / dashes), **radius**, **ellipse squash** and
+  **anchor offset**, so same-tier infected no longer read as copies of one enemy — verified 6/6 species and 3/3
+  same-species instances wear distinct halos. Attack-windup telegraph rings keep the original shared look so
+  tells stay readable). On top of Build 72 "RING SIGNATURES, INDEX SCALE & PAUSE FIT" (three targeted fixes: **enemy rings keep
   full 360° coverage but gain direction variety and per-enemy VFX signatures** — each volley rotates by a
   per-enemy spin (seed-parity direction, ±0.42 rad) so consecutive rings spiral instead of repeating, and the
   bullet shape now matches the foe's nature: infected fire **spores**, airborne sentries **wisps**, machines
@@ -80,7 +85,33 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 72 — RING SIGNATURES, INDEX SCALE & PAUSE FIT (this pass)
+## Build 73 — PER-ENEMY CORRUPTION HALOS (this pass)
+
+User request, verbatim intent: "The rings are still constant, and in the same position as all infected mobs.
+They must not be always constant. People will assume they are the same enemies." (This is the decorative
+**halo** around infected mobs — the Build 61 `glyphRing` in `corruptionOverlay` — not the bullet rings.)
+
+- **Root cause:** `corruptionOverlay` (85-eldritch-render.js) drew every infected halo with the same centre
+  `(0, -H*.5)`, the same rotation `t*1.3` (global clock → all halos spin in lockstep), the same glyph count
+  `7+tier*2`, and the same dot+tick motif. Only the ±2 radius pulse used the per-enemy seed, so same-tier
+  infected looked like one shared effect.
+- **Fix — per-enemy halo signature from the stable `artSeed`** (assigned once at spawn, 20-roster.js:330):
+  - spin **direction** ±1 (seed parity) and **speed** `.5 + (seed%5)*.22` rad/s, plus a slow wobble
+    `sin(t*.9+seed)*.3` so the motion isn't metronomic; phase offset by the seed itself.
+  - **glyph count** `6 + tier*2 + (seed%3)`; **radius** `W*(.54 + (seed%4)*.055) + 2`.
+  - **motif** `(seed>>2)%3`: 0 = dots+ticks (original), 1 = crosses, 2 = dashes+tick.
+  - **ellipse squash** `.45 + (seed%3)*.16`; **white-accent cadence** `3 + (seed%3)`; **dot size** 1–2px.
+  - **anchor offset** `hx = sin(seed*2.3)*W*.08`, `hy = cy + cos(seed*1.7)*H*.1` so the ring no longer sits at
+    the identical body-centre point on every mob.
+  - `glyphRing` gained an optional `style {squash, motif, accent, dot}` argument; **omitted for attack-windup
+    telegraphs** (the 7 intent callers) so those keeps the original shared, readable look.
+- **Coverage:** all nine infected species (husk, infected, ossuary, pyre, dirge, infectedSentry, threnody,
+  requiem, vigil) route through `drawInfectedMech → corruptionOverlay`, so one change covers every infected mob.
+- **Verified:** smokes 242/242 + 181/181; `b73-halo.mjs` ALL HALO CHECKS PASS, 0 page errors — **6/6 species**
+  and **3/3 same-species (husk) instances** produce distinct signatures; screenshots show crosses/dashes on the
+  dirge vs varied dot rings on the husk trio. Proofs: `aurel/shots/b73-halo-*.png` (7).
+
+## Build 72 — RING SIGNATURES, INDEX SCALE & PAUSE FIT (previous pass)
 
 User requests, verbatim intent: (1) "if ring had variety of directions, vfx distinctions on the enemies then it
 would be good." (2) "Index ui is still small, increase scaling by another 10%." (3) "Widen the pause menu buttons
