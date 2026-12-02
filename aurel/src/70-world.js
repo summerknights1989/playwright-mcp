@@ -1770,7 +1770,7 @@
           return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
         };
       }
-      const spaceCache = { width: 0, nebula: null, planet: null, planetData: null, asteroids: [] };
+      const spaceCache = { width: 0, height: 0, nebula: null, planet: null, planetData: null, asteroids: [] };
       // Earth texture at 512x256 (texels about 2.6px on screen instead of 5), built a few rows per frame
       // while the boot screens run so start-up never stalls; drawPlanet finishes it if needed.
       const PLANET_TEX_W = 512;
@@ -1831,16 +1831,17 @@
       function buildSpaceCache() {
         const W = scene.width;
         spaceCache.width = W;
+        spaceCache.height = scene.height;
         const neb = document.createElement('canvas');
         neb.width = W;
-        neb.height = BASE_H;
+        neb.height = scene.height;
         const nc = neb.getContext('2d');
         const n = valueNoise(5);
         const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-        for (let y = 0; y < BASE_H; y += 2) {
+        for (let y = 0; y < scene.height; y += 2) {
           for (let x = 0; x < W; x += 2) {
             const v = n(x / 70, y / 40) * .6 + n(x / 26, y / 18) * .4;
-            const band = Math.max(0, 1 - Math.abs(y / BASE_H - .42 - Math.sin(x / W * 3.1) * .12) * 2.6);
+            const band = Math.max(0, 1 - Math.abs(y / scene.height - .42 - Math.sin(x / W * 3.1) * .12) * 2.6);
             const d = v * band;
             const threshold = bayer[((y >> 1) % 4) * 4 + ((x >> 1) % 4)] / 16;
             if (d > .34 + threshold * .3) {
@@ -1852,11 +1853,11 @@
         spaceCache.nebula = neb;
         const R = 210;
         const pcx = Math.round(W * .2);
-        const pcy = BASE_H + 120;
+        const pcy = scene.height + 120;
         const top = pcy - R - 3;
         const planet = document.createElement('canvas');
         planet.width = W;
-        planet.height = BASE_H - top;
+        planet.height = scene.height - top;
         const pg = planet.getContext('2d');
         const img = pg.createImageData(planet.width, planet.height);
         const map = [];
@@ -2092,7 +2093,7 @@
       }
       function drawSpace(t, speed) {
         const W = scene.width;
-        if (spaceCache.width !== W) buildSpaceCache();
+        if (spaceCache.width !== W || spaceCache.height !== scene.height) buildSpaceCache();
         const sky = g.createLinearGradient(0, 0, 0, scene.height);
         sky.addColorStop(0, '#060a1c');
         sky.addColorStop(.5, '#0b1638');
@@ -2115,7 +2116,7 @@
         const span = W + 40;
         for (const s of TITLE_STARS) {
           const x = Math.round(s.x * span - 20);
-          const y = Math.round(s.y * (BASE_H - 12) + 6);
+          const y = Math.round(s.y * (scene.height - 12) + 6);
           const color = s.z > .8 ? '#ffffff' : s.z > .3 ? '#c8d4ff' : '#7584c0';
           g.globalAlpha = .55 + s.z * .45;
           rect(x, y, 1, 1, color);
@@ -2129,10 +2130,10 @@
         drawSunDisc(t, sunX, sunY);
         drawSunFlares(t, sunX, sunY, W);
         drawSmallPlanet(Math.round(W * .42), 30, 12, '#cfa66a', '#ffe2a0', '#5e4a3a', '#a9c0ff');
-        drawSmallPlanet(Math.round(W * .47), 214, 6, '#7d8aa8', '#c8d4ff', '#2f3a58', null);
+        drawSmallPlanet(Math.round(W * .47), scene.height - 26, 6, '#7d8aa8', '#c8d4ff', '#2f3a58', null);
         for (const a of spaceCache.asteroids) {
           const ax = Math.round((((a.x * (W + 60) - t * 6 * a.z) % (W + 60)) + W + 60) % (W + 60) - 30);
-          const ay = Math.round(a.y * BASE_H + Math.sin(t * .4 + a.x * 9) * 3);
+          const ay = Math.round(a.y * scene.height + Math.sin(t * .4 + a.x * 9) * 3);
           const rotA = t * a.spin;
           const pts = a.shape.map((r, k) => [ax + Math.cos(rotA + k * Math.PI / 5) * r, ay + Math.sin(rotA + k * Math.PI / 5) * r]);
           fillPoly(pts.map(([x, y]) => [x + 1, y + 1]), '#0b0814');

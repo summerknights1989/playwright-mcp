@@ -10,7 +10,7 @@
       const fontFamily = getComputedStyle(document.documentElement).fontFamily;
       const worldLabels = [];
       const BASE_H = 240;
-      const FLOOR = 194;
+      let FLOOR = 194;
       const ROOM_W = 1280;
       const FLOOR_ROOMS = 5;
       // Build 62: a clear airlock vestibule after the last room so the exit door sits well to the right
@@ -18,10 +18,10 @@
       const EXIT_VESTIBULE = 150;
       const WORLD_W = ROOM_W * FLOOR_ROOMS + EXIT_VESTIBULE;
       const LAB_W = 840;
-      const L1 = 154;
-      const L2 = 114;
+      let L1 = 154;
+      let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 62;
+      const BUILD = 63;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -190,10 +190,10 @@
       const RANGER = HERO_PALETTES[heroParam === 'ice' || heroParam === 'd' ? 'ice' : 'classic'];
       const HERO_MODEL = heroParam === 'd' ? 'd' : 'classic';
       const ROOMS = ['WEST HANGAR', 'SERVICE CONCOURSE', 'REACTOR WING'];
-      const ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
-      const stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
-      const stitchPlatform = { x: 420, w: 420, y: 119 };
-      const platforms = [
+      let ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
+      let stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
+      let stitchPlatform = { x: 420, w: 420, y: 119 };
+      let platforms = [
         { x: 210, w: 150, y: L1 }, { x: 330, w: 110, y: L2 }, { x: 540, w: 120, y: L1 },
         { x: 770, w: 170, y: L1 }, { x: 880, w: 140, y: L2 }, { x: 1080, w: 120, y: L1 },
         { x: 1370, w: 130, y: L1 }, { x: 1570, w: 160, y: L1 }, { x: 1670, w: 150, y: L2 },
@@ -202,7 +202,7 @@
         { x: 2660, w: 140, y: L1 }, { x: 2760, w: 130, y: L2 }, { x: 2970, w: 170, y: L1 },
         { x: 3220, w: 130, y: L1 }, { x: 3320, w: 160, y: L2 }, { x: 3530, w: 120, y: L1 }
       ];
-      const surfaces = ground.concat(platforms);
+      let surfaces = ground.concat(platforms);
       const enemyDefs = [
         { kind: 'walker', x: 451, min: 393, max: 505, speed: 17, hp: 2, shot: 1.4 },
         { kind: 'walker', x: 700, min: 655, max: 745, speed: 20, hp: 2, shot: 2.1 },
@@ -220,7 +220,7 @@
       const OVERHEAT_TIME = HEAT_MAX / HEAT_DECAY;
       const SHOT_EDGE = 8;
       const SHOT_TOP = 30;
-      const floorEnemyDefs = [
+      let floorEnemyDefs = [
         [700, FLOOR, 0, 18], [855, L1, 0, 20], [1140, FLOOR, 0, 22],
         [1500, FLOOR, 1, 21], [1745, L2, 1, 22], [2245, L1, 1, 24],
         [3055, L1, 2, 21], [3400, L2, 2, 24], [3620, FLOOR, 2, 23]
@@ -230,9 +230,39 @@
       // Layout rules for generated platforms (per run; ?seed=N reproduces one).
       const HERO_HEIGHT = HERO_MODEL === 'd' ? 48 : 33; // platforms keep this much head room
       const CEILING_Y = 35;
-      const PLATFORM_TOP_LIMIT = CEILING_Y + Math.ceil(BASE_H * .05) + HERO_HEIGHT;
-      const PLATFORM_LOW = FLOOR - 44; // lowest ledge: one jump from the floor (independent of the sprite height)
+      let PLATFORM_TOP_LIMIT = CEILING_Y + Math.ceil(BASE_H * .05) + HERO_HEIGHT;
+      let PLATFORM_LOW = FLOOR - 44; // lowest ledge: one jump from the floor (independent of the sprite height)
       const MAX_RISE = 42;
+      // Build 62: the playfield grows with the screen. The scene is taller than 240 on high-res displays;
+      // instead of wasting that as ground, drop the floor (and the whole platform band, spawn heights, and
+      // ground surfaces) by the extra rows so the playable column above the floor expands. At scene.height
+      // === 240 the offset is 0 and every value is byte-identical to the original layout (baseline preserved).
+      function relayoutVertical() {
+        const dy = Math.max(0, scene.height - BASE_H);
+        FLOOR = 194 + dy;
+        L1 = 154 + dy; L2 = 114 + dy;
+        PLATFORM_LOW = FLOOR - 44;
+        PLATFORM_TOP_LIMIT = CEILING_Y + Math.ceil(BASE_H * .05) + HERO_HEIGHT + dy;
+        ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
+        stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
+        stitchPlatform = { x: 420, w: 420, y: 119 + dy };
+        platforms = [
+          { x: 210, w: 150, y: L1 }, { x: 330, w: 110, y: L2 }, { x: 540, w: 120, y: L1 },
+          { x: 770, w: 170, y: L1 }, { x: 880, w: 140, y: L2 }, { x: 1080, w: 120, y: L1 },
+          { x: 1370, w: 130, y: L1 }, { x: 1570, w: 160, y: L1 }, { x: 1670, w: 150, y: L2 },
+          { x: 1890, w: 120, y: L1 }, { x: 2050, w: 120, y: L2 }, { x: 2170, w: 150, y: L1 },
+          { x: 2390, w: 110, y: L1 },
+          { x: 2660, w: 140, y: L1 }, { x: 2760, w: 130, y: L2 }, { x: 2970, w: 170, y: L1 },
+          { x: 3220, w: 130, y: L1 }, { x: 3320, w: 160, y: L2 }, { x: 3530, w: 120, y: L1 }
+        ];
+        surfaces = ground.concat(platforms);
+        floorEnemyDefs = [
+          [700, FLOOR, 0, 18], [855, L1, 0, 20], [1140, FLOOR, 0, 22],
+          [1500, FLOOR, 1, 21], [1745, L2, 1, 22], [2245, L1, 1, 24],
+          [3055, L1, 2, 21], [3400, L2, 2, 24], [3620, FLOOR, 2, 23]
+        ].map(([x, sy, room, speed]) => ({ kind: 'walker', tier: 1, x, sy, room, speed, hp: TIER1_HP,
+          min: x - 45, max: x + 45, lo: room * ROOM_W + 30, hi: room === 2 ? WORLD_W - 134 : (room + 1) * ROOM_W - 44 }));
+      }
       function seededRandom(seed) {
         let a = seed >>> 0;
         return () => {

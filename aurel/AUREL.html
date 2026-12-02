@@ -2097,7 +2097,7 @@
       const fontFamily = getComputedStyle(document.documentElement).fontFamily;
       const worldLabels = [];
       const BASE_H = 240;
-      const FLOOR = 194;
+      let FLOOR = 194;
       const ROOM_W = 1280;
       const FLOOR_ROOMS = 5;
       // Build 62: a clear airlock vestibule after the last room so the exit door sits well to the right
@@ -2105,10 +2105,10 @@
       const EXIT_VESTIBULE = 150;
       const WORLD_W = ROOM_W * FLOOR_ROOMS + EXIT_VESTIBULE;
       const LAB_W = 840;
-      const L1 = 154;
-      const L2 = 114;
+      let L1 = 154;
+      let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 62;
+      const BUILD = 63;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -2277,10 +2277,10 @@
       const RANGER = HERO_PALETTES[heroParam === 'ice' || heroParam === 'd' ? 'ice' : 'classic'];
       const HERO_MODEL = heroParam === 'd' ? 'd' : 'classic';
       const ROOMS = ['WEST HANGAR', 'SERVICE CONCOURSE', 'REACTOR WING'];
-      const ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
-      const stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
-      const stitchPlatform = { x: 420, w: 420, y: 119 };
-      const platforms = [
+      let ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
+      let stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
+      let stitchPlatform = { x: 420, w: 420, y: 119 };
+      let platforms = [
         { x: 210, w: 150, y: L1 }, { x: 330, w: 110, y: L2 }, { x: 540, w: 120, y: L1 },
         { x: 770, w: 170, y: L1 }, { x: 880, w: 140, y: L2 }, { x: 1080, w: 120, y: L1 },
         { x: 1370, w: 130, y: L1 }, { x: 1570, w: 160, y: L1 }, { x: 1670, w: 150, y: L2 },
@@ -2289,7 +2289,7 @@
         { x: 2660, w: 140, y: L1 }, { x: 2760, w: 130, y: L2 }, { x: 2970, w: 170, y: L1 },
         { x: 3220, w: 130, y: L1 }, { x: 3320, w: 160, y: L2 }, { x: 3530, w: 120, y: L1 }
       ];
-      const surfaces = ground.concat(platforms);
+      let surfaces = ground.concat(platforms);
       const enemyDefs = [
         { kind: 'walker', x: 451, min: 393, max: 505, speed: 17, hp: 2, shot: 1.4 },
         { kind: 'walker', x: 700, min: 655, max: 745, speed: 20, hp: 2, shot: 2.1 },
@@ -2307,7 +2307,7 @@
       const OVERHEAT_TIME = HEAT_MAX / HEAT_DECAY;
       const SHOT_EDGE = 8;
       const SHOT_TOP = 30;
-      const floorEnemyDefs = [
+      let floorEnemyDefs = [
         [700, FLOOR, 0, 18], [855, L1, 0, 20], [1140, FLOOR, 0, 22],
         [1500, FLOOR, 1, 21], [1745, L2, 1, 22], [2245, L1, 1, 24],
         [3055, L1, 2, 21], [3400, L2, 2, 24], [3620, FLOOR, 2, 23]
@@ -2317,9 +2317,39 @@
       // Layout rules for generated platforms (per run; ?seed=N reproduces one).
       const HERO_HEIGHT = HERO_MODEL === 'd' ? 48 : 33; // platforms keep this much head room
       const CEILING_Y = 35;
-      const PLATFORM_TOP_LIMIT = CEILING_Y + Math.ceil(BASE_H * .05) + HERO_HEIGHT;
-      const PLATFORM_LOW = FLOOR - 44; // lowest ledge: one jump from the floor (independent of the sprite height)
+      let PLATFORM_TOP_LIMIT = CEILING_Y + Math.ceil(BASE_H * .05) + HERO_HEIGHT;
+      let PLATFORM_LOW = FLOOR - 44; // lowest ledge: one jump from the floor (independent of the sprite height)
       const MAX_RISE = 42;
+      // Build 62: the playfield grows with the screen. The scene is taller than 240 on high-res displays;
+      // instead of wasting that as ground, drop the floor (and the whole platform band, spawn heights, and
+      // ground surfaces) by the extra rows so the playable column above the floor expands. At scene.height
+      // === 240 the offset is 0 and every value is byte-identical to the original layout (baseline preserved).
+      function relayoutVertical() {
+        const dy = Math.max(0, scene.height - BASE_H);
+        FLOOR = 194 + dy;
+        L1 = 154 + dy; L2 = 114 + dy;
+        PLATFORM_LOW = FLOOR - 44;
+        PLATFORM_TOP_LIMIT = CEILING_Y + Math.ceil(BASE_H * .05) + HERO_HEIGHT + dy;
+        ground = [{ x: 0, w: WORLD_W, y: FLOOR }];
+        stitchGround = [{ x: 0, w: 300, y: FLOOR }, { x: 460, w: 380, y: FLOOR }];
+        stitchPlatform = { x: 420, w: 420, y: 119 + dy };
+        platforms = [
+          { x: 210, w: 150, y: L1 }, { x: 330, w: 110, y: L2 }, { x: 540, w: 120, y: L1 },
+          { x: 770, w: 170, y: L1 }, { x: 880, w: 140, y: L2 }, { x: 1080, w: 120, y: L1 },
+          { x: 1370, w: 130, y: L1 }, { x: 1570, w: 160, y: L1 }, { x: 1670, w: 150, y: L2 },
+          { x: 1890, w: 120, y: L1 }, { x: 2050, w: 120, y: L2 }, { x: 2170, w: 150, y: L1 },
+          { x: 2390, w: 110, y: L1 },
+          { x: 2660, w: 140, y: L1 }, { x: 2760, w: 130, y: L2 }, { x: 2970, w: 170, y: L1 },
+          { x: 3220, w: 130, y: L1 }, { x: 3320, w: 160, y: L2 }, { x: 3530, w: 120, y: L1 }
+        ];
+        surfaces = ground.concat(platforms);
+        floorEnemyDefs = [
+          [700, FLOOR, 0, 18], [855, L1, 0, 20], [1140, FLOOR, 0, 22],
+          [1500, FLOOR, 1, 21], [1745, L2, 1, 22], [2245, L1, 1, 24],
+          [3055, L1, 2, 21], [3400, L2, 2, 24], [3620, FLOOR, 2, 23]
+        ].map(([x, sy, room, speed]) => ({ kind: 'walker', tier: 1, x, sy, room, speed, hp: TIER1_HP,
+          min: x - 45, max: x + 45, lo: room * ROOM_W + 30, hi: room === 2 ? WORLD_W - 134 : (room + 1) * ROOM_W - 44 }));
+      }
       function seededRandom(seed) {
         let a = seed >>> 0;
         return () => {
@@ -2854,6 +2884,30 @@
         if (floor) made.floor.beams = [];
         return made;
       }
+      // Build 62: when the screen height changes mid-run (mobile URL bar / rotation), the floor moves; shift
+      // the active game's geometry by the same delta so platforms, entities, and pickups stay aligned. The
+      // surface list is rebuilt (not shifted twice) since it shares the ground/platform objects.
+      function shiftGameY(dy) {
+        if (!dy || !game) return;
+        const shift = o => { if (o && typeof o.y === 'number') o.y += dy; };
+        (game.ground || []).forEach(shift);
+        (game.platforms || []).forEach(shift);
+        game.surfaces = (game.ground || []).concat(game.platforms || []);
+        const p = game.player; if (p) { p.y += dy; p.safeY += dy; }
+        (game.enemies || []).forEach(e => { if (typeof e.y === 'number') e.y += dy; if (typeof e.sy === 'number') e.sy += dy; });
+        (game.bullets || []).forEach(shift);
+        (game.particles || []).forEach(shift);
+        const f = game.floor;
+        if (f) {
+          (f.drops || []).forEach(shift); (f.puddles || []).forEach(shift);
+          (f.corpses || []).forEach(shift); (f.beams || []).forEach(shift);
+          (f.orbs || []).forEach(shift); shift(f.slot);
+        }
+        const c = game.circuit;
+        if (c) { (c.nodes || []).forEach(shift); shift(c.rail); shift(c.beacon); }
+        shift(game.upgrade);
+        (game.heals || []).forEach(shift);
+      }
 
       // ---------- Build 51 ELDRITCH ROSTER: one invading presence, fifteen manifestations.
       // The ship has been colonized by THE CHOIR BELOW. Bone-white chitin over void-black gaps, wet
@@ -2963,6 +3017,10 @@
         const z = Math.max(1, Math.floor(canvas.height / BASE_H));
         scene.width = Math.max(1, Math.ceil(canvas.width / z));
         scene.height = Math.max(BASE_H, Math.ceil(canvas.height / z));
+        // Expand the playfield into the extra rows: drop the floor + platform band by (scene.height - 240).
+        const oldFloor = FLOOR;
+        relayoutVertical();
+        shiftGameY(FLOOR - oldFloor);
         screen.imageSmoothingEnabled = false;
         g.imageSmoothingEnabled = false;
         camera = clamp(camera, 0, Math.max(0, game.worldWidth - scene.width));
@@ -11577,7 +11635,7 @@
           return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
         };
       }
-      const spaceCache = { width: 0, nebula: null, planet: null, planetData: null, asteroids: [] };
+      const spaceCache = { width: 0, height: 0, nebula: null, planet: null, planetData: null, asteroids: [] };
       // Earth texture at 512x256 (texels about 2.6px on screen instead of 5), built a few rows per frame
       // while the boot screens run so start-up never stalls; drawPlanet finishes it if needed.
       const PLANET_TEX_W = 512;
@@ -11638,16 +11696,17 @@
       function buildSpaceCache() {
         const W = scene.width;
         spaceCache.width = W;
+        spaceCache.height = scene.height;
         const neb = document.createElement('canvas');
         neb.width = W;
-        neb.height = BASE_H;
+        neb.height = scene.height;
         const nc = neb.getContext('2d');
         const n = valueNoise(5);
         const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-        for (let y = 0; y < BASE_H; y += 2) {
+        for (let y = 0; y < scene.height; y += 2) {
           for (let x = 0; x < W; x += 2) {
             const v = n(x / 70, y / 40) * .6 + n(x / 26, y / 18) * .4;
-            const band = Math.max(0, 1 - Math.abs(y / BASE_H - .42 - Math.sin(x / W * 3.1) * .12) * 2.6);
+            const band = Math.max(0, 1 - Math.abs(y / scene.height - .42 - Math.sin(x / W * 3.1) * .12) * 2.6);
             const d = v * band;
             const threshold = bayer[((y >> 1) % 4) * 4 + ((x >> 1) % 4)] / 16;
             if (d > .34 + threshold * .3) {
@@ -11659,11 +11718,11 @@
         spaceCache.nebula = neb;
         const R = 210;
         const pcx = Math.round(W * .2);
-        const pcy = BASE_H + 120;
+        const pcy = scene.height + 120;
         const top = pcy - R - 3;
         const planet = document.createElement('canvas');
         planet.width = W;
-        planet.height = BASE_H - top;
+        planet.height = scene.height - top;
         const pg = planet.getContext('2d');
         const img = pg.createImageData(planet.width, planet.height);
         const map = [];
@@ -11899,7 +11958,7 @@
       }
       function drawSpace(t, speed) {
         const W = scene.width;
-        if (spaceCache.width !== W) buildSpaceCache();
+        if (spaceCache.width !== W || spaceCache.height !== scene.height) buildSpaceCache();
         const sky = g.createLinearGradient(0, 0, 0, scene.height);
         sky.addColorStop(0, '#060a1c');
         sky.addColorStop(.5, '#0b1638');
@@ -11922,7 +11981,7 @@
         const span = W + 40;
         for (const s of TITLE_STARS) {
           const x = Math.round(s.x * span - 20);
-          const y = Math.round(s.y * (BASE_H - 12) + 6);
+          const y = Math.round(s.y * (scene.height - 12) + 6);
           const color = s.z > .8 ? '#ffffff' : s.z > .3 ? '#c8d4ff' : '#7584c0';
           g.globalAlpha = .55 + s.z * .45;
           rect(x, y, 1, 1, color);
@@ -11936,10 +11995,10 @@
         drawSunDisc(t, sunX, sunY);
         drawSunFlares(t, sunX, sunY, W);
         drawSmallPlanet(Math.round(W * .42), 30, 12, '#cfa66a', '#ffe2a0', '#5e4a3a', '#a9c0ff');
-        drawSmallPlanet(Math.round(W * .47), 214, 6, '#7d8aa8', '#c8d4ff', '#2f3a58', null);
+        drawSmallPlanet(Math.round(W * .47), scene.height - 26, 6, '#7d8aa8', '#c8d4ff', '#2f3a58', null);
         for (const a of spaceCache.asteroids) {
           const ax = Math.round((((a.x * (W + 60) - t * 6 * a.z) % (W + 60)) + W + 60) % (W + 60) - 30);
-          const ay = Math.round(a.y * BASE_H + Math.sin(t * .4 + a.x * 9) * 3);
+          const ay = Math.round(a.y * scene.height + Math.sin(t * .4 + a.x * 9) * 3);
           const rotA = t * a.spin;
           const pts = a.shape.map((r, k) => [ax + Math.cos(rotA + k * Math.PI / 5) * r, ay + Math.sin(rotA + k * Math.PI / 5) * r]);
           fillPoly(pts.map(([x, y]) => [x + 1, y + 1]), '#0b0814');

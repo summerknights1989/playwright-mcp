@@ -378,3 +378,27 @@
         if (floor) made.floor.beams = [];
         return made;
       }
+      // Build 62: when the screen height changes mid-run (mobile URL bar / rotation), the floor moves; shift
+      // the active game's geometry by the same delta so platforms, entities, and pickups stay aligned. The
+      // surface list is rebuilt (not shifted twice) since it shares the ground/platform objects.
+      function shiftGameY(dy) {
+        if (!dy || !game) return;
+        const shift = o => { if (o && typeof o.y === 'number') o.y += dy; };
+        (game.ground || []).forEach(shift);
+        (game.platforms || []).forEach(shift);
+        game.surfaces = (game.ground || []).concat(game.platforms || []);
+        const p = game.player; if (p) { p.y += dy; p.safeY += dy; }
+        (game.enemies || []).forEach(e => { if (typeof e.y === 'number') e.y += dy; if (typeof e.sy === 'number') e.sy += dy; });
+        (game.bullets || []).forEach(shift);
+        (game.particles || []).forEach(shift);
+        const f = game.floor;
+        if (f) {
+          (f.drops || []).forEach(shift); (f.puddles || []).forEach(shift);
+          (f.corpses || []).forEach(shift); (f.beams || []).forEach(shift);
+          (f.orbs || []).forEach(shift); shift(f.slot);
+        }
+        const c = game.circuit;
+        if (c) { (c.nodes || []).forEach(shift); shift(c.rail); shift(c.beacon); }
+        shift(game.upgrade);
+        (game.heals || []).forEach(shift);
+      }

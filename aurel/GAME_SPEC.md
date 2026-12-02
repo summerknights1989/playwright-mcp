@@ -3,10 +3,12 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 62 — "CORE RENDERING, DASH OVERHAUL & DEV MODE" (pixel-perfect integer-zoom rendering;
-  enemy projectiles layered in front of the MC's fire; exit door moved into a clear vestibule; Dash rebuilt
-  as a core mobility pillar — i-frames, cancel-into-attack, 1.3s recharge, crisp startup/active/recovery
-  VFX + SFX; "Dev build" renamed "Dev Mode"; on top of Build 61 "HOLLOW CHOIR")
+- **Current build:** 63 — "FULL-FRAME PLAYFIELD" (the integer-zoom scene fills the screen edge-to-edge AND the
+  playfield grows into the extra rows: the floor + platform band + spawn heights drop by `scene.height − 240`,
+  so taller screens get more playable headroom instead of wasted ground; an active run shifts with the floor on
+  resize. Title/menu space art — planet, nebula, stars, asteroids — now renders to the live scene height so the
+  planet fills the bottom with no exposed cache edge. At 240px the layout is byte-identical to Build 62;
+  on top of Build 62 "CORE RENDERING, DASH OVERHAUL & DEV MODE")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -37,7 +39,35 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 62 — CORE RENDERING, DASH OVERHAUL & DEV MODE (this pass)
+## Build 63 — FULL-FRAME PLAYFIELD (this pass)
+
+User: *"The elements need to be moved now since the screen has been expanded. Like the edge of the planet in
+main menu is exposed. In game the floor below has space — clear that gap below to expand the playing field.
+Adjust assets accordingly. Look for more elements needing adjustments."*
+
+1. **Playfield grows with the screen.** Build 62's edge-to-edge integer zoom left extra rows below the floor
+   rendered as ground. Now `relayoutVertical()` (called from `resize`) drops the floor and everything tied to it
+   by `dy = scene.height − 240`: `FLOOR`, `L1/L2`, `PLATFORM_LOW`, `PLATFORM_TOP_LIMIT`, the ground/stitch
+   surfaces, the fallback platform map, and spawn heights. The platform band shifts *with* the floor, so
+   floor→ledge jump distances are unchanged (reachability preserved); the extra rows become playable headroom
+   above. At `scene.height === 240`, `dy = 0` and every value is byte-identical to Build 62 (baseline + classic
+   preserved). `shiftGameY(dy)` moves an active run's geometry (ground, platforms, surfaces, player, enemies,
+   pickups, circuit) when the height changes mid-run (mobile URL bar / rotation); surfaces are rebuilt, not
+   double-shifted. Proof: `shots/b63-playfield-expanded.png` (floor 224 @540px) vs
+   `shots/b63-playfield-baseline.png` (floor 194 @480px, identical to B62).
+2. **Title/menu space art fills the frame.** The space cache (nebula + planet) was built at the fixed 240px
+   height, so on taller screens the planet's bottom edge was exposed. `buildSpaceCache` now sizes the nebula and
+   planet to `scene.height`, places the planet centre at `scene.height + 120` (a bottom horizon that always
+   fills to the edge), and rebuilds when width OR height changes. Stars, asteroids, and the lower small planet
+   map to `scene.height` too. Proof: `shots/b63-menu-planet.png` (planet fills the bottom-left, no cutoff).
+3. **Other bounds already track the live height** (from B62): ground face, backgrounds, lift shaft, foreground
+   edge, hurt-flash border, dark overlay, sky, bottom labels. Touch controls + HUD are CSS/DOM-anchored to the
+   viewport, independent of `FLOOR`, so they stay put.
+
+Verified: smokes **205/205 + 144/144**; gameplay probe (exit walk + aim) PASS; mid-run **resize probe** PASS
+(floor 224→194→254, player + platforms track, stays grounded); 0 page errors. `?mobs=classic` baseline reachable.
+
+## Build 62 — CORE RENDERING, DASH OVERHAUL & DEV MODE
 
 User: *"Apply the following updates: 1. Overall Game Sharpening — unify visual sharpness/crispness across all
 sprites, tiles, VFX, UI. 2. Projectile Layering — enemy bullets in FRONT of the MC's bullets so thick weapons

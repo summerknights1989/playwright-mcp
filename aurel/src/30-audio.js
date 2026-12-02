@@ -18,6 +18,10 @@
         const z = Math.max(1, Math.floor(canvas.height / BASE_H));
         scene.width = Math.max(1, Math.ceil(canvas.width / z));
         scene.height = Math.max(BASE_H, Math.ceil(canvas.height / z));
+        // Expand the playfield into the extra rows: drop the floor + platform band by (scene.height - 240).
+        const oldFloor = FLOOR;
+        relayoutVertical();
+        shiftGameY(FLOOR - oldFloor);
         screen.imageSmoothingEnabled = false;
         g.imageSmoothingEnabled = false;
         camera = clamp(camera, 0, Math.max(0, game.worldWidth - scene.width));
