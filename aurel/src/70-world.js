@@ -2676,7 +2676,7 @@
         }
         ui.fullscreenToggle.setAttribute('aria-pressed', String(!!document.fullscreenElement));
       }
-      // ---------- Dev build: unlocked from SETTINGS with keypad code 2468, or directly with ?dev=1.
+      // ---------- Dev Mode: unlocked from SETTINGS with keypad code 2468, or directly with ?dev=1.
       // The test HUD can set exact benchmark power, choose a gun, and spawn targets by tier.
       const dev = { on: urlParams.get('dev') === '1', life: false, coins: false, code: '' };
       const devUi = { keypad: document.getElementById('devKeypad'), code: document.getElementById('devCode'), hud: document.getElementById('devHud'),
@@ -3749,12 +3749,34 @@
       function drawFloorStitch(cam) {
         const fx = game.floor.skillFx;
         if (!fx) return;
+        const k = clamp(fx.life / (fx.max || .26), 0, 1);
+        const sx = fx.x - cam, sy = fx.y, ex = fx.targetX - cam, ey = fx.targetY;
+        const ux = fx.ux ?? Math.sign(ex - sx || 1), uy = fx.uy ?? 0, nx = -uy, ny = ux;
         g.save();
-        g.globalAlpha = Math.min(1, fx.life / .18);
-        pixelLine(fx.x - cam, fx.y, fx.targetX - cam, fx.targetY, '#316f7c', 5);
-        pixelLine(fx.x - cam, fx.y, fx.targetX - cam, fx.targetY, PAL.pulse, 2);
-        rect(fx.targetX - cam - 4, fx.targetY - 4, 8, 8, '#b6ffe2');
-        rect(fx.targetX - cam - 2, fx.targetY - 2, 4, 4, '#246b75');
+        // Tapered motion ribbon: wide and white-hot at Aurel, narrowing to the landing point.
+        g.globalAlpha = k * .9;
+        const steps = 10;
+        for (let i = 0; i < steps; i++) {
+          const t0 = i / steps, t1 = (i + 1) / steps;
+          const w0 = (1 - t0) * 4 + 1, w1 = (1 - t1) * 4 + 1;
+          const ax = sx + (ex - sx) * t0, ay = sy + (ey - sy) * t0;
+          const bx = sx + (ex - sx) * t1, by = sy + (ey - sy) * t1;
+          fillPoly([[ax + nx * w0, ay + ny * w0], [bx + nx * w1, by + ny * w1], [bx - nx * w1, by - ny * w1], [ax - nx * w0, ay - ny * w0]], i < 3 ? '#b6ffe2' : PAL.pulse);
+        }
+        // Speed lines flanking the ribbon.
+        g.globalAlpha = k * .5;
+        for (let i = 0; i < 3; i++) {
+          const off = (i - 1) * 5;
+          pixelLine(sx + nx * off, sy + ny * off, sx + (ex - sx) * .7 + nx * off, sy + (ey - sy) * .7 + ny * off, '#7ff0e0', 1);
+        }
+        // Startup coil ring at the launch point, expanding as it fades.
+        const ring = (1 - k) * 12 + 3;
+        g.globalAlpha = k * .8;
+        for (let a = 0; a < 12; a++) { const an = a * Math.PI / 6; rect(Math.round(sx + Math.cos(an) * ring), Math.round(sy + Math.sin(an) * ring), 1, 1, '#b6ffe2'); }
+        // Landing reticle.
+        g.globalAlpha = k;
+        rect(ex - 4, ey - 4, 8, 8, '#b6ffe2');
+        rect(ex - 2, ey - 2, 4, 4, '#246b75');
         g.restore();
       }
 

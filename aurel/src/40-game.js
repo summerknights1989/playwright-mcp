@@ -167,7 +167,7 @@
           ui.swapNumber.textContent = p.skillCd > 0 ? String(Math.ceil(p.skillCd)) : '';
           ui.swapCaption.textContent = 'DASH';
           ui.pauseSkillLabel.textContent = 'DASH';
-          ui.pauseSnapGuide.textContent = 'Tap DASH to dash ahead, drag to aim, 3s recharge; K, Shift, 3, LB or RB';
+          ui.pauseSnapGuide.textContent = 'Tap DASH to dash ahead, drag to aim, 1.3s recharge; K, Shift, 3, LB or RB';
           ui.swap.classList.toggle('ready', p.skillCd === 0);
           ui.swap.setAttribute('aria-label', p.skillCd > 0 ? `Dash ready in ${Math.ceil(p.skillCd)} seconds` : 'Tap to dash ahead, drag to aim the dash');
           ui.sector.textContent = `ROOM ${game.floor.active + 1}/${FLOOR_ROOMS}`;
@@ -541,10 +541,13 @@
       window.visualViewport?.addEventListener('resize', resize);
       portraitMedia.addEventListener('change', () => syncFullscreenUI());
 
-      const mouseScene = e => ({
-        x: e.clientX * scene.width / Math.max(1, cssW) + camera,
-        y: e.clientY * scene.height / Math.max(1, cssH)
-      });
+      // Build 62: map pointer through the same integer-zoom blit as presentFrame (device px → game px),
+      // so mouse aim lands exactly on the pixel under the cursor despite the bottom letterbox strip.
+      const mouseScene = e => {
+        const z = Math.max(1, Math.floor(canvas.height / BASE_H));
+        const ox = Math.round((canvas.width - scene.width * z) / 2);
+        return { x: (e.clientX * dpr - ox) / z + camera, y: (e.clientY * dpr) / z };
+      };
       canvas.addEventListener('pointerdown', e => {
         if (mode !== 'playing' || e.pointerType === 'touch' || e.button !== 0) return;
         mouseFire = true;
@@ -951,15 +954,17 @@
         p.jumpBuffer = 0;
         p.vx = launchX;
         p.vy = 0;
-        // The dash is a straight slide to the reticle over 0.24s (eased out), untouched by gravity.
-        p.dash = { x0: p.x, y0: p.y, tx: d.ex - p.w / 2, ty: d.ey - 13, t: 0, dur: .24, ux: d.ux, uy: d.uy };
-        p.launchTime = .4;
-        p.invuln = Math.max(p.invuln, .3);
-        p.capeVX -= 90;
-        p.capeVY -= 40;
-        p.hairVX -= 60;
-        game.shake = 2;
-        game.floor.skillFx = { x: center, y: p.y + 14, targetX: d.ex, targetY: d.ey, life: .28 };
+        // Build 62 DASH overhaul: a snappier 0.2s slide that records an afterimage trail. i-frames cover the
+        // whole dash plus a brief recovery, so it reads as a crisp, committed burst rather than a long float.
+        p.dash = { x0: p.x, y0: p.y, tx: d.ex - p.w / 2, ty: d.ey - 13, t: 0, dur: .2, ux: d.ux, uy: d.uy, trail: [] };
+        p.launchTime = .34;
+        p.invuln = Math.max(p.invuln, .34);
+        p.capeVX -= 120;
+        p.capeVY -= 50;
+        p.hairVX -= 80;
+        game.shake = 3;
+        game.floor.skillFx = { x: center, y: p.y + 14, targetX: d.ex, targetY: d.ey, ux: d.ux, uy: d.uy, reach: d.reach, life: .26, max: .26 };
+        game.floor.dashPop = null;
         for (const e of game.enemies) {
           if (!e.alive || e.room !== game.floor.active || e.kind === 'boss') continue;
           // Everything near the dash path gets flung along it.
@@ -970,8 +975,11 @@
           e.flingVx = launchX / 350 * 150;
           e.flingVy = Math.min(-110, launchY / 350 * 150);
         }
-        burst(center, p.y + 15, PAL.pulse, 15, 80);
+        // Startup: a tight directional spark burst plus a bright coil kicked back along the launch vector.
+        burst(center, p.y + 15, PAL.pulse, 18, 120);
+        burst(center - d.ux * 7, p.y + 15 - d.uy * 7, '#b6ffe2', 9, 160);
         syncHud();
+        Sound.sfx('dashStart');
         Sound.sfx('dash');
       }
 

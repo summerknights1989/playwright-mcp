@@ -397,6 +397,54 @@ if (!CLASSIC) {
   console.log('  (classic path: HOLLOW CHOIR overhaul is eldritch-only)');
 }
 
+// ---------- Build 62 DASH overhaul: engage, active trail, recovery pop, short cooldown, cancel ----------
+section('dash overhaul (Build 62)');
+{
+  seedRng(6200); const g = freshGame();
+  const p = g.player; p.x = 400; p.invuln = 0; p.skillCd = 0; p.grounded = true;
+  const x0 = p.x;
+  A.useStitch(1, 0);
+  ok(!!p.dash, 'dash engages on trigger');
+  ok(p.skillCd === A.SNAP_CD, 'dash sets the cooldown');
+  ok(A.SNAP_CD <= 1.5, 'dash cooldown is short for core-pillar mobility (' + A.SNAP_CD + 's)');
+  ok(p.invuln >= p.dash.dur, 'i-frames cover the whole dash');
+  ok(Array.isArray(p.dash.trail), 'dash records an afterimage trail');
+  const target = p.dash.tx;
+  ok(target > x0, 'dash aims forward toward the reticle');
+  let moved = false, maxTrail = 0, ended = false, popSeen = false, landingX = null;
+  for (let i = 0; i < 40; i++) {
+    A.visualTime += 1 / 60; A.update(1 / 60, PAD);
+    if (p.dash) maxTrail = Math.max(maxTrail, p.dash.trail.length);
+    else { ended = true; if (landingX === null) landingX = p.x; }
+    if (g.floor.dashPop) popSeen = true;
+    if (p.x > x0 + 4) moved = true;
+  }
+  ok(moved, 'dash moves Aurel during the active phase');
+  ok(maxTrail >= 2, 'afterimage trail accumulates (>= 2 ghosts)');
+  ok(ended, 'dash resolves into recovery');
+  ok(popSeen, 'recovery pop spawns on landing');
+  ok(landingX !== null && Math.abs(landingX - target) < 3, 'dash lands on the reticle target');
+  // Cooldown gates an immediate re-trigger.
+  seedRng(6201); const g2 = freshGame(); const p2 = g2.player; p2.invuln = 0; p2.skillCd = 0;
+  A.useStitch(1, 0);
+  for (let i = 0; i < 14; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); }
+  const cdBefore = p2.skillCd; A.useStitch(1, 0);
+  ok(cdBefore > 0 && !p2.dash, 'cannot re-dash while on cooldown');
+  // Cancel into attack: firing ends the dash early.
+  seedRng(6202); const g3 = freshGame(); const p3 = g3.player; p3.invuln = 0; p3.skillCd = 0; p3.weapon = 'red'; p3.fireCd = 0;
+  A.useStitch(1, 0); ok(!!p3.dash, 'dash engages before the cancel');
+  A.shoot();
+  ok(!p3.dash, 'firing cancels the dash (cancel-into-attack)');
+}
+
+// ---------- Build 62 layout: the exit door stands clear of the last large gate ----------
+section('exit door spacing (Build 62)');
+{
+  const lastGate = A.GATE_XS[A.GATE_XS.length - 1];
+  ok(A.EXIT_X - lastGate >= 150, 'exit door is well clear of the last large gate (' + Math.round(A.EXIT_X - lastGate) + 'px)');
+  ok(A.EXIT_X < A.WORLD_W - 60, 'exit door keeps a touch-safe margin from the world edge');
+}
+
 // ---------- SFX: every eldritch voice creates audio nodes ----------
 section('audio voices');
 if (!CLASSIC && A.eldritch && A.eldritch.SFX_KEYS) {

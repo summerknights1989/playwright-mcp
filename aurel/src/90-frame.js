@@ -189,6 +189,56 @@
         return [1, heroX(part[1]), heroY(part[2]), heroX(part[3]), heroY(part[4]), Math.max(1, Math.round(part[5] * HERO_SCALE)), part[6]];
       }
 
+      // Build 62 DASH: fading afterimage ghosts along the dash path (under Aurel) plus a crisp recovery
+      // pop ring at the landing point. Additive teal so it reads as a fast, committed burst.
+      function drawDashTrail(cam) {
+        const p = game.player;
+        if (p.dash) {
+          const dsh = p.dash, tr = dsh.trail || [];
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          // Startup flash kicked back at the launch point for the first few frames.
+          if (dsh.t < .07) {
+            const fx = Math.round(dsh.x0 + p.w / 2 - cam), fy = Math.round(dsh.y0 + 14);
+            g.globalAlpha = (1 - dsh.t / .07) * .8;
+            g.imageSmoothingEnabled = true;
+            g.drawImage(lightSprite('#eafff7'), fx - 18, fy - 18, 36, 36);
+            g.imageSmoothingEnabled = false;
+          }
+          // Bold afterimage silhouettes with bright edges, oldest faintest.
+          for (let i = 0; i < tr.length; i++) {
+            const gh = tr[i], x = Math.round(gh.x - cam), y = Math.round(gh.y), a = (i + 1) / (tr.length + 1);
+            g.globalAlpha = a * .6;
+            rect(x + 2, y + 4, 12, 22, PAL.pulse);
+            rect(x + 3, y - 4, 10, 9, '#b6ffe2');
+            g.globalAlpha = a * .95;
+            rect(x + 2, y + 4, 1, 22, '#eafff7'); rect(x + 13, y + 4, 1, 22, '#eafff7');
+            rect(x + (gh.face > 0 ? 13 : 0), y + 8, 3, 7, '#7ff0e0');
+          }
+          // Glow head travelling with Aurel.
+          g.globalAlpha = .55;
+          g.imageSmoothingEnabled = true;
+          g.drawImage(lightSprite('#9fffe0'), p.x - cam - 14, p.y - 10, 44, 44);
+          g.imageSmoothingEnabled = false;
+          g.restore();
+        }
+        const pop = game.floor && game.floor.dashPop;
+        if (pop) {
+          const k = clamp(pop.life / (pop.max || .18), 0, 1);
+          const x = Math.round(pop.x - cam), y = Math.round(pop.y), r = (1 - k) * 20 + 3;
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = k * .6;
+          g.imageSmoothingEnabled = true;
+          g.drawImage(lightSprite('#b6ffe2'), x - 22, y - 22, 44, 44);
+          g.imageSmoothingEnabled = false;
+          g.globalAlpha = k;
+          for (let a = 0; a < 20; a++) { const an = a * Math.PI / 10; rect(Math.round(x + Math.cos(an) * r), Math.round(y + Math.sin(an) * r), 2, 2, '#eafff7'); }
+          rect(x - r - 3, y, 4, 2, PAL.pulse); rect(x + r, y, 4, 2, PAL.pulse);
+          rect(x, y - r - 3, 2, 4, PAL.pulse); rect(x, y + r, 2, 4, PAL.pulse);
+          g.restore();
+        }
+      }
       function drawPlayer(cam) {
         const p = game.player;
         const x = Math.round(p.x - cam);
@@ -276,8 +326,11 @@
         rect(cx - 8, top + 2, fillW, 1, '#fff1dc');
       }
 
-      function drawBullets(cam) {
+      function drawBullets(cam, enemyPass = false) {
         for (const b of game.bullets) {
+          // Two passes: the MC's bolts draw under Aurel, enemy projectiles draw ON TOP of the MC's
+          // bolts and weapon effects (Arc/orbs) so thick weapons never hide incoming fire.
+          if ((b.kind === 'enemy') !== enemyPass) continue;
           const x = Math.round(b.x - cam);
           if (x < -40 || x > scene.width + 40) continue;
           if (b.kind === 'enemy' && b.eld && !MOBS_CLASSIC && ELDRITCH.drawBullet) { ELDRITCH.drawBullet(b, cam); continue; }
@@ -935,8 +988,9 @@
           if (dev.on && game.testRoom && e.species) drawTestEnemyHealth(e, cam);
         }
         drawParticles(cam, true);
-        drawBullets(cam);
+        drawBullets(cam, false);
         if (game.floor) drawBeams(cam);
+        drawDashTrail(cam);
         drawPlayer(cam);
         if (game.floor) {
           drawHeatCharge(cam);
@@ -944,6 +998,7 @@
           drawWeaponOrbs(cam);
           drawCrosshair(cam);
         }
+        drawBullets(cam, true);
         drawHeadPopups(cam);
         if (game.floor) drawSnapGuide(cam);
         drawParticles(cam, false);
@@ -981,16 +1036,21 @@
       }
 
       function presentFrame(shakeX, shakeY) {
+        // Integer-zoom blit: each game pixel is exactly z×z device pixels (uniform, crisp). The whole scene
+        // is shown; any vertical slack is a dark strip at the bottom, so the floor and top HUD never crop.
+        const z = Math.max(1, Math.floor(canvas.height / BASE_H));
+        const dw = scene.width * z, dh = BASE_H * z;
+        const ox = Math.round((canvas.width - dw) / 2), oy = 0;
         screen.imageSmoothingEnabled = false;
-        screen.drawImage(scene, 0, 0, canvas.width, canvas.height);
+        screen.fillStyle = '#05070d';
+        screen.fillRect(0, 0, canvas.width, canvas.height);
+        screen.drawImage(scene, 0, 0, scene.width, BASE_H, ox, oy, dw, dh);
         textContext.clearRect(0, 0, textCanvas.width, textCanvas.height);
         textContext.textBaseline = 'alphabetic';
-        const scaleX = textCanvas.width / scene.width;
-        const scaleY = textCanvas.height / scene.height;
         for (const item of worldLabels) {
-          const x = Math.round((item.x + shakeX) * scaleX);
-          const y = Math.round((item.y + shakeY) * scaleY);
-          textContext.font = `800 ${Math.max(9, Math.round(item.size * scaleY))}px ${fontFamily}`;
+          const x = Math.round((item.x + shakeX) * z + ox);
+          const y = Math.round((item.y + shakeY) * z + oy);
+          textContext.font = `800 ${Math.max(9, Math.round(item.size * z))}px ${fontFamily}`;
           textContext.textAlign = item.align;
           textContext.globalAlpha = item.alpha ?? 1;
           textContext.fillStyle = '#081324';
@@ -1063,6 +1123,7 @@
           makeGame, newRun, initEnemy, spawnSpecies, enemyDef, generateFloor, aggression,
           update, updateEnemies, updateBullets, updateCorpses, drawWorld, drawBullets,
           damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies, eldPose,
+          useStitch, dashTarget, shoot, SNAP_CD, DASH_REACH, EXIT_X, GATE_XS, WORLD_W,
           startTestRoom, setMode, dev, Sound, knockBack, startLift,
           get lift() { return lift; }, set lift(v) { lift = v; },
           get eldritch() { return typeof ELDRITCH !== 'undefined' ? ELDRITCH : null; },

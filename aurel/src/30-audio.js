@@ -11,7 +11,12 @@
         canvas.height = Math.max(1, Math.round(h * dpr));
         textCanvas.width = canvas.width;
         textCanvas.height = canvas.height;
-        scene.width = Math.max(1, Math.round(BASE_H * w / h));
+        // Build 62 sharpening: pick an integer device-pixels-per-game-pixel zoom and size the scene so the
+        // blit is a whole-number scale (crisp, uniform pixels — no fractional shimmer). floor() keeps the
+        // ENTIRE 240px scene visible (floor + HUD never cropped); the slack becomes a dark strip at the
+        // bottom (where the touch controls already sit), anchored to the top in presentFrame.
+        const z = Math.max(1, Math.floor(canvas.height / BASE_H));
+        scene.width = Math.max(1, Math.round(canvas.width / z));
         scene.height = BASE_H;
         screen.imageSmoothingEnabled = false;
         g.imageSmoothingEnabled = false;
@@ -196,10 +201,21 @@
             tone(at, sfxBus, 'sine', 96 * k, 60, .05, .024);
           },
           dash() {
-            noise(at, sfxBus, .26, .08, 'bandpass', 500, 3800, 1.6);
-            tone(at, sfxBus, 'sawtooth', 110, 230, .18, .028);
-            noise(at + .02, sfxBus, .14, .03, 'highpass', 4200, 6800);
-            tone(at + .04, sfxBus, 'triangle', 880, 1320, .08, .016);
+            noise(at, sfxBus, .22, .09, 'bandpass', 700, 4200, 1.8);
+            tone(at, sfxBus, 'sawtooth', 140, 320, .16, .03);
+            noise(at + .015, sfxBus, .12, .035, 'highpass', 4600, 7200);
+            tone(at + .03, sfxBus, 'triangle', 980, 1500, .07, .018);
+          },
+          // Build 62 DASH: a crisp startup tick and a weighted recovery thud bracket the active whoosh.
+          dashStart() {
+            tone(at, sfxBus, 'square', 1320, 660, .05, .02);
+            noise(at, sfxBus, .05, .03, 'highpass', 5200, 8000);
+            tone(at, sfxBus, 'sine', 420, 880, .06, .018);
+          },
+          dashEnd() {
+            tone(at, sfxBus, 'sine', 200, 70, .12, .05);
+            noise(at, sfxBus, .08, .04, 'lowpass', 900, 400);
+            tone(at + .01, sfxBus, 'triangle', 520, 300, .07, .02);
           },
           land() {
             tone(at, sfxBus, 'sine', 120, 50, .09, .06);

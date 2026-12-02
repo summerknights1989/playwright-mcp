@@ -1953,7 +1953,7 @@
           <button id="muteButton" class="holo" type="button" aria-label="Mute sound" aria-pressed="false" style="--i: 0">SOUND ON</button>
           <button id="musicButton" class="holo" type="button" aria-label="Mute music" aria-pressed="false" style="--i: 1">MUSIC ON</button>
           <button id="fullscreenButton" class="holo" type="button" aria-label="Enter fullscreen" aria-pressed="false" style="--i: 2">ENTER FULLSCREEN</button>
-          <button id="pauseDevButton" class="holo" type="button" style="--i: 3">DEV BUILD</button>
+          <button id="pauseDevButton" class="holo" type="button" style="--i: 3">DEV MODE</button>
           <button class="holo holo-back" type="button" data-back style="--i: 4"><span class="holo-ico back" aria-hidden="true"></span><span class="holo-label">BACK</span><span class="holo-chev" aria-hidden="true"></span></button>
         </div>
       </div>
@@ -1965,7 +1965,7 @@
           <div><b>MOVE</b><span>D-pad or A / D / arrows. Down drops through platforms.</span></div>
           <div><b>JUMP</b><span>D-pad up, Space, W, or pad A.</span></div>
           <div><b>FIRE</b><span>Drag FIRE to aim all around; the crosshair marks your range. J, X, Z, mouse, pad X / RT / right stick.</span></div>
-          <div><b id="pauseSkillLabel">DASH</b><span id="pauseSnapGuide">Tap to dash ahead, drag to aim; you land on the circle. 3s recharge. K, Shift, 3, LB / RB.</span></div>
+          <div><b id="pauseSkillLabel">DASH</b><span id="pauseSnapGuide">Tap to dash ahead, drag to aim; you land on the circle. 1.3s recharge. K, Shift, 3, LB / RB.</span></div>
           <div><b>HEAT</b><span>Every gun shares one heat bar. Fill it and the gun locks until it cools.</span></div>
           <div><b>GUNS</b><span>Hold to charge the Heat Gun; the Arc and the Plasma find targets for you; the Acid leaves burning pools.</span></div>
           <div><b>SLOTS</b><span>Silver in room 3 (one spin), gold in room 5 (SPIN or ROLL AGAIN: 5 coins; press Down to roll), bronze drops rarely. Your held gun pays +1 PWR.</span></div>
@@ -2017,12 +2017,12 @@
       <label class="holo holo-row" style="--i: 0"><span class="holo-label">MUSIC</span><input id="musicSlider" type="range" min="0" max="100" step="5" value="100" aria-label="Music volume"><output id="musicValue">100</output></label>
       <label class="holo holo-row" style="--i: 1"><span class="holo-label">SOUND FX</span><input id="sfxSlider" type="range" min="0" max="100" step="5" value="100" aria-label="Sound effects volume"><output id="sfxValue">100</output></label>
       <button id="fullscreenToggle" class="holo holo-row" type="button" style="--i: 2" aria-pressed="false"><span class="holo-label">FULLSCREEN</span><span class="holo-switch" aria-hidden="true"><i></i></span></button>
-      <button id="devButton" class="holo holo-row" type="button" style="--i: 3"><span class="holo-label">DEV BUILD</span><span id="devState" class="holo-switch" aria-hidden="true"><i></i></span></button>
+      <button id="devButton" class="holo holo-row" type="button" style="--i: 3"><span class="holo-label">DEV MODE</span><span id="devState" class="holo-switch" aria-hidden="true"><i></i></span></button>
       <button id="settingsDone" class="holo holo-back" type="button" style="--i: 4"><span class="holo-ico back" aria-hidden="true"></span><span class="holo-label">BACK</span><span class="holo-chev" aria-hidden="true"></span></button>
     </div>
   </nav>
-  <div id="devKeypad" role="dialog" aria-modal="true" aria-label="Dev build code" hidden>
-    <b>DEV BUILD</b>
+  <div id="devKeypad" role="dialog" aria-modal="true" aria-label="Dev Mode code" hidden>
+    <b>DEV MODE</b>
     <output id="devCode" aria-live="polite">- - - -</output>
     <div class="dev-keys">
       <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>

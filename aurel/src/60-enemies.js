@@ -1300,6 +1300,10 @@
             game.floor.skillFx.life -= dt;
             if (game.floor.skillFx.life <= 0) game.floor.skillFx = null;
           }
+          if (game.floor.dashPop) {
+            game.floor.dashPop.life -= dt;
+            if (game.floor.dashPop.life <= 0) game.floor.dashPop = null;
+          }
         }
         p.fireCd = Math.max(0, p.fireCd - dt);
         if (game.floor && p.hp === 1 && mode === 'playing') {
@@ -1357,14 +1361,24 @@
         if (p.dash) {
           const dsh = p.dash;
           dsh.t = Math.min(dsh.dur, dsh.t + dt);
-          const k = 1 - Math.pow(1 - dsh.t / dsh.dur, 2.2);
+          const k = 1 - Math.pow(1 - dsh.t / dsh.dur, 2.6);
           p.x = dsh.x0 + (dsh.tx - dsh.x0) * k;
           p.y = dsh.y0 + (dsh.ty - dsh.y0) * k;
-          p.vx = dsh.ux * 350 * (1 - k) + dsh.ux * 120 * k;
+          p.vx = dsh.ux * 360 * (1 - k) + dsh.ux * 110 * k;
           p.vy = 0;
+          // Record an afterimage trail (oldest first) for the dash ghosts.
+          dsh.trail.push({ x: p.x, y: p.y, face: p.face });
+          if (dsh.trail.length > 6) dsh.trail.shift();
           if (dsh.t >= dsh.dur) {
             p.dash = null;
             p.vy = dsh.uy * 60;
+            // Recovery: a crisp landing pop — ring + dust, a short shake and a weighted thud.
+            const lx = p.x + p.w / 2, ly = p.y + 14;
+            if (game.floor) game.floor.dashPop = { x: lx, y: ly, life: .18, max: .18 };
+            burst(lx, ly, PAL.pulse, 12, 90);
+            burst(lx, p.y + p.h, PAL.suitShade, 6, 50);
+            game.shake = Math.max(game.shake, 2);
+            Sound.sfx('dashEnd');
           }
         } else p.x = clamp(p.x + p.vx * dt, 0, game.worldWidth - p.w);
         const barriers = game.floor ? game.floor.rooms.map(room => room.gate)

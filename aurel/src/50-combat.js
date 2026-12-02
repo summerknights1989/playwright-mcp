@@ -620,6 +620,8 @@
 
       function shoot() {
         const p = game.player;
+        // Build 62: firing cancels the dash early so you can snap in and immediately open fire.
+        if (p.dash && !scripted()) { const d = p.dash; p.dash = null; p.vy = d.uy * 50; p.launchTime = Math.min(p.launchTime, .12); }
         if (game.floor) {
           if (p.overheated || scripted()) return;
           if (p.weapon === 'heat') {

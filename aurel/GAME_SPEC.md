@@ -3,10 +3,10 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 61 — "HOLLOW CHOIR" (full 5-tier infected-robot column + full 5-tier infected-sentry
-  column; infected reuse the new robot/sentry models with corrupted palette/attacks/aura/details/VFX/SFX,
-  scarier and more ominous; amalgam is an entirely new fused model; uncommon on-death drop of 1–2 T1 slimes;
-  on top of Build 60 "POLISH CORRECTIONS")
+- **Current build:** 62 — "CORE RENDERING, DASH OVERHAUL & DEV MODE" (pixel-perfect integer-zoom rendering;
+  enemy projectiles layered in front of the MC's fire; exit door moved into a clear vestibule; Dash rebuilt
+  as a core mobility pillar — i-frames, cancel-into-attack, 1.3s recharge, crisp startup/active/recovery
+  VFX + SFX; "Dev build" renamed "Dev Mode"; on top of Build 61 "HOLLOW CHOIR")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -37,7 +37,40 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 61 — HOLLOW CHOIR (this pass)
+## Build 62 — CORE RENDERING, DASH OVERHAUL & DEV MODE (this pass)
+
+User: *"Apply the following updates: 1. Overall Game Sharpening — unify visual sharpness/crispness across all
+sprites, tiles, VFX, UI. 2. Projectile Layering — enemy bullets in FRONT of the MC's bullets so thick weapons
+(like the Arc) never hide incoming enemy attacks. 3. Room Layout Spacing — exit door further right, away from
+the last large door. 4. UI Naming — 'Dev build' → 'Dev Mode'. 5. Dash Mechanic Overhaul as a core gameplay
+pillar — improve movement responsiveness/feel; upgrade Dash GFX/VFX/SFX so startup, active dash, and recovery
+feel crisp and impactful."* Defaults approved: dash i-frames on, ground+air, short cooldown, cancel-into-attack.
+
+1. **Pixel-perfect sharpening.** The scene now blits at a whole-number device-pixels-per-game-pixel zoom
+   (`z = floor(canvas.height / BASE_H)`), sized in `resize` and presented in `presentFrame`. Every game pixel
+   is exactly z×z device pixels — uniform, crisp, no fractional shimmer. The whole 240px scene stays visible
+   (floor + top HUD never cropped); vertical slack is a dark strip at the bottom where the touch controls sit.
+   Text labels map through the same integer zoom. Intentional soft glow (auras, bloom, VFX) is preserved.
+   Proof: `shots/b62-sharpening.png`.
+2. **Projectile layering.** `drawBullets` runs in two passes: player bullets (incl. the thick Arc beam) draw
+   before the player; enemy bullets draw after the player/heat/arc/orbs. Incoming enemy fire is always legible
+   on top of the MC's own projectiles. Proof: `shots/b62-projectile-layering.png` (spores in front of the Arc).
+3. **Exit vestibule.** A 150px bare vestibule separates the last room-separating gate from the exit door
+   (`EXIT_VESTIBULE=150`, `WORLD_W` 6400→6550, last gate = `EXIT_X−72−150` = 6198, exit = 6420 ⇒ ~222px
+   separation, was ~72). The exit reads as its own space. Proof: `shots/b62-exit-spacing.png`.
+4. **Dev Mode naming.** All "Dev build" labels/aria/comments renamed "Dev Mode". Code 2468 / `?dev=1` unchanged.
+5. **Dash overhaul (core pillar).** Recharge 3s→**1.3s**; duration .2s with an ease-out burst curve
+   (`k=1−(1−t/dur)^2.6`, vx `360→110`); **i-frames** for the dash + a short recovery window; **cancel-into-attack**
+   (firing mid-dash drops the dash and keeps momentum). Distinct phases: **startup** coil + flash + `dashStart`
+   chirp, **active** tapered ribbon + speed lines + bright ghosts + glow head + `dash` zip, **recovery** landing
+   shockwave pop + reticle + `dashEnd` thud. Guide text updated to "1.3s recharge" in HUD and pause panel.
+   Proofs: `shots/b62-dash-active.png`, `shots/b62-dash-pop.png`.
+
+Smoke: **205/205 eldritch + 144/144 classic** (adds 16 dash/exit-spacing checks per mode). Dash correctness is
+asserted numerically (engage, cooldown, i-frames, trail, landing accuracy, cancel-into-attack); the stills are
+supplementary. `?mobs=classic` baseline still reachable.
+
+## Build 61 — HOLLOW CHOIR
 
 User: *"Add the new 5 infected sentries, and overhaul the 5 infected robots. Use the new sentry and robot
 models (except amalgam it must be a new model) but a distinct change on their color, atks, aura, sprites,

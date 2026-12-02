@@ -13,16 +13,19 @@
       const FLOOR = 194;
       const ROOM_W = 1280;
       const FLOOR_ROOMS = 5;
-      const WORLD_W = ROOM_W * FLOOR_ROOMS;
+      // Build 62: a clear airlock vestibule after the last room so the exit door sits well to the right
+      // of the last room-separating gate instead of crowding it. Ground spans WORLD_W, so it extends too.
+      const EXIT_VESTIBULE = 150;
+      const WORLD_W = ROOM_W * FLOOR_ROOMS + EXIT_VESTIBULE;
       const LAB_W = 840;
       const L1 = 154;
       const L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 61;
+      const BUILD = 62;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
-      const SNAP_CD = 3;
+      const SNAP_CD = 1.3;
       const PLAYER_SPEED = 168;
       const DASH_REACH = 92;
       const SPIN_COST = 5;

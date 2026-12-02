@@ -172,7 +172,9 @@
       // Airlocks sit in from the world edges so the D-pad (left) and FIRE/DASH (right) never cover them.
       const SPAWN_X = 150;
       const EXIT_X = WORLD_W - 130;
-      const GATE_XS = Array.from({ length: FLOOR_ROOMS }, (_, r) => (r < FLOOR_ROOMS - 1 ? (r + 1) * ROOM_W - 20 : EXIT_X - 72));
+      // The last gate keeps its original spot (the vestibule pushes only the exit rightward), so the exit
+      // door now stands ~220px clear of the last large door instead of ~70px.
+      const GATE_XS = Array.from({ length: FLOOR_ROOMS }, (_, r) => (r < FLOOR_ROOMS - 1 ? (r + 1) * ROOM_W - 20 : EXIT_X - 72 - EXIT_VESTIBULE));
 
       const ui = {
         overlay: document.getElementById('overlay'),

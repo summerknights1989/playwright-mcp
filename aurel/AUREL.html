@@ -1953,7 +1953,7 @@
           <button id="muteButton" class="holo" type="button" aria-label="Mute sound" aria-pressed="false" style="--i: 0">SOUND ON</button>
           <button id="musicButton" class="holo" type="button" aria-label="Mute music" aria-pressed="false" style="--i: 1">MUSIC ON</button>
           <button id="fullscreenButton" class="holo" type="button" aria-label="Enter fullscreen" aria-pressed="false" style="--i: 2">ENTER FULLSCREEN</button>
-          <button id="pauseDevButton" class="holo" type="button" style="--i: 3">DEV BUILD</button>
+          <button id="pauseDevButton" class="holo" type="button" style="--i: 3">DEV MODE</button>
           <button class="holo holo-back" type="button" data-back style="--i: 4"><span class="holo-ico back" aria-hidden="true"></span><span class="holo-label">BACK</span><span class="holo-chev" aria-hidden="true"></span></button>
         </div>
       </div>
@@ -1965,7 +1965,7 @@
           <div><b>MOVE</b><span>D-pad or A / D / arrows. Down drops through platforms.</span></div>
           <div><b>JUMP</b><span>D-pad up, Space, W, or pad A.</span></div>
           <div><b>FIRE</b><span>Drag FIRE to aim all around; the crosshair marks your range. J, X, Z, mouse, pad X / RT / right stick.</span></div>
-          <div><b id="pauseSkillLabel">DASH</b><span id="pauseSnapGuide">Tap to dash ahead, drag to aim; you land on the circle. 3s recharge. K, Shift, 3, LB / RB.</span></div>
+          <div><b id="pauseSkillLabel">DASH</b><span id="pauseSnapGuide">Tap to dash ahead, drag to aim; you land on the circle. 1.3s recharge. K, Shift, 3, LB / RB.</span></div>
           <div><b>HEAT</b><span>Every gun shares one heat bar. Fill it and the gun locks until it cools.</span></div>
           <div><b>GUNS</b><span>Hold to charge the Heat Gun; the Arc and the Plasma find targets for you; the Acid leaves burning pools.</span></div>
           <div><b>SLOTS</b><span>Silver in room 3 (one spin), gold in room 5 (SPIN or ROLL AGAIN: 5 coins; press Down to roll), bronze drops rarely. Your held gun pays +1 PWR.</span></div>
@@ -2017,12 +2017,12 @@
       <label class="holo holo-row" style="--i: 0"><span class="holo-label">MUSIC</span><input id="musicSlider" type="range" min="0" max="100" step="5" value="100" aria-label="Music volume"><output id="musicValue">100</output></label>
       <label class="holo holo-row" style="--i: 1"><span class="holo-label">SOUND FX</span><input id="sfxSlider" type="range" min="0" max="100" step="5" value="100" aria-label="Sound effects volume"><output id="sfxValue">100</output></label>
       <button id="fullscreenToggle" class="holo holo-row" type="button" style="--i: 2" aria-pressed="false"><span class="holo-label">FULLSCREEN</span><span class="holo-switch" aria-hidden="true"><i></i></span></button>
-      <button id="devButton" class="holo holo-row" type="button" style="--i: 3"><span class="holo-label">DEV BUILD</span><span id="devState" class="holo-switch" aria-hidden="true"><i></i></span></button>
+      <button id="devButton" class="holo holo-row" type="button" style="--i: 3"><span class="holo-label">DEV MODE</span><span id="devState" class="holo-switch" aria-hidden="true"><i></i></span></button>
       <button id="settingsDone" class="holo holo-back" type="button" style="--i: 4"><span class="holo-ico back" aria-hidden="true"></span><span class="holo-label">BACK</span><span class="holo-chev" aria-hidden="true"></span></button>
     </div>
   </nav>
-  <div id="devKeypad" role="dialog" aria-modal="true" aria-label="Dev build code" hidden>
-    <b>DEV BUILD</b>
+  <div id="devKeypad" role="dialog" aria-modal="true" aria-label="Dev Mode code" hidden>
+    <b>DEV MODE</b>
     <output id="devCode" aria-live="polite">- - - -</output>
     <div class="dev-keys">
       <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
@@ -2100,16 +2100,19 @@
       const FLOOR = 194;
       const ROOM_W = 1280;
       const FLOOR_ROOMS = 5;
-      const WORLD_W = ROOM_W * FLOOR_ROOMS;
+      // Build 62: a clear airlock vestibule after the last room so the exit door sits well to the right
+      // of the last room-separating gate instead of crowding it. Ground spans WORLD_W, so it extends too.
+      const EXIT_VESTIBULE = 150;
+      const WORLD_W = ROOM_W * FLOOR_ROOMS + EXIT_VESTIBULE;
       const LAB_W = 840;
       const L1 = 154;
       const L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 61;
+      const BUILD = 62;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
-      const SNAP_CD = 3;
+      const SNAP_CD = 1.3;
       const PLAYER_SPEED = 168;
       const DASH_REACH = 92;
       const SPIN_COST = 5;
@@ -2645,7 +2648,9 @@
       // Airlocks sit in from the world edges so the D-pad (left) and FIRE/DASH (right) never cover them.
       const SPAWN_X = 150;
       const EXIT_X = WORLD_W - 130;
-      const GATE_XS = Array.from({ length: FLOOR_ROOMS }, (_, r) => (r < FLOOR_ROOMS - 1 ? (r + 1) * ROOM_W - 20 : EXIT_X - 72));
+      // The last gate keeps its original spot (the vestibule pushes only the exit rightward), so the exit
+      // door now stands ~220px clear of the last large door instead of ~70px.
+      const GATE_XS = Array.from({ length: FLOOR_ROOMS }, (_, r) => (r < FLOOR_ROOMS - 1 ? (r + 1) * ROOM_W - 20 : EXIT_X - 72 - EXIT_VESTIBULE));
 
       const ui = {
         overlay: document.getElementById('overlay'),
@@ -2951,7 +2956,12 @@
         canvas.height = Math.max(1, Math.round(h * dpr));
         textCanvas.width = canvas.width;
         textCanvas.height = canvas.height;
-        scene.width = Math.max(1, Math.round(BASE_H * w / h));
+        // Build 62 sharpening: pick an integer device-pixels-per-game-pixel zoom and size the scene so the
+        // blit is a whole-number scale (crisp, uniform pixels — no fractional shimmer). floor() keeps the
+        // ENTIRE 240px scene visible (floor + HUD never cropped); the slack becomes a dark strip at the
+        // bottom (where the touch controls already sit), anchored to the top in presentFrame.
+        const z = Math.max(1, Math.floor(canvas.height / BASE_H));
+        scene.width = Math.max(1, Math.round(canvas.width / z));
         scene.height = BASE_H;
         screen.imageSmoothingEnabled = false;
         g.imageSmoothingEnabled = false;
@@ -3136,10 +3146,21 @@
             tone(at, sfxBus, 'sine', 96 * k, 60, .05, .024);
           },
           dash() {
-            noise(at, sfxBus, .26, .08, 'bandpass', 500, 3800, 1.6);
-            tone(at, sfxBus, 'sawtooth', 110, 230, .18, .028);
-            noise(at + .02, sfxBus, .14, .03, 'highpass', 4200, 6800);
-            tone(at + .04, sfxBus, 'triangle', 880, 1320, .08, .016);
+            noise(at, sfxBus, .22, .09, 'bandpass', 700, 4200, 1.8);
+            tone(at, sfxBus, 'sawtooth', 140, 320, .16, .03);
+            noise(at + .015, sfxBus, .12, .035, 'highpass', 4600, 7200);
+            tone(at + .03, sfxBus, 'triangle', 980, 1500, .07, .018);
+          },
+          // Build 62 DASH: a crisp startup tick and a weighted recovery thud bracket the active whoosh.
+          dashStart() {
+            tone(at, sfxBus, 'square', 1320, 660, .05, .02);
+            noise(at, sfxBus, .05, .03, 'highpass', 5200, 8000);
+            tone(at, sfxBus, 'sine', 420, 880, .06, .018);
+          },
+          dashEnd() {
+            tone(at, sfxBus, 'sine', 200, 70, .12, .05);
+            noise(at, sfxBus, .08, .04, 'lowpass', 900, 400);
+            tone(at + .01, sfxBus, 'triangle', 520, 300, .07, .02);
           },
           land() {
             tone(at, sfxBus, 'sine', 120, 50, .09, .06);
@@ -4029,7 +4050,7 @@
           ui.swapNumber.textContent = p.skillCd > 0 ? String(Math.ceil(p.skillCd)) : '';
           ui.swapCaption.textContent = 'DASH';
           ui.pauseSkillLabel.textContent = 'DASH';
-          ui.pauseSnapGuide.textContent = 'Tap DASH to dash ahead, drag to aim, 3s recharge; K, Shift, 3, LB or RB';
+          ui.pauseSnapGuide.textContent = 'Tap DASH to dash ahead, drag to aim, 1.3s recharge; K, Shift, 3, LB or RB';
           ui.swap.classList.toggle('ready', p.skillCd === 0);
           ui.swap.setAttribute('aria-label', p.skillCd > 0 ? `Dash ready in ${Math.ceil(p.skillCd)} seconds` : 'Tap to dash ahead, drag to aim the dash');
           ui.sector.textContent = `ROOM ${game.floor.active + 1}/${FLOOR_ROOMS}`;
@@ -4403,10 +4424,13 @@
       window.visualViewport?.addEventListener('resize', resize);
       portraitMedia.addEventListener('change', () => syncFullscreenUI());
 
-      const mouseScene = e => ({
-        x: e.clientX * scene.width / Math.max(1, cssW) + camera,
-        y: e.clientY * scene.height / Math.max(1, cssH)
-      });
+      // Build 62: map pointer through the same integer-zoom blit as presentFrame (device px → game px),
+      // so mouse aim lands exactly on the pixel under the cursor despite the bottom letterbox strip.
+      const mouseScene = e => {
+        const z = Math.max(1, Math.floor(canvas.height / BASE_H));
+        const ox = Math.round((canvas.width - scene.width * z) / 2);
+        return { x: (e.clientX * dpr - ox) / z + camera, y: (e.clientY * dpr) / z };
+      };
       canvas.addEventListener('pointerdown', e => {
         if (mode !== 'playing' || e.pointerType === 'touch' || e.button !== 0) return;
         mouseFire = true;
@@ -4813,15 +4837,17 @@
         p.jumpBuffer = 0;
         p.vx = launchX;
         p.vy = 0;
-        // The dash is a straight slide to the reticle over 0.24s (eased out), untouched by gravity.
-        p.dash = { x0: p.x, y0: p.y, tx: d.ex - p.w / 2, ty: d.ey - 13, t: 0, dur: .24, ux: d.ux, uy: d.uy };
-        p.launchTime = .4;
-        p.invuln = Math.max(p.invuln, .3);
-        p.capeVX -= 90;
-        p.capeVY -= 40;
-        p.hairVX -= 60;
-        game.shake = 2;
-        game.floor.skillFx = { x: center, y: p.y + 14, targetX: d.ex, targetY: d.ey, life: .28 };
+        // Build 62 DASH overhaul: a snappier 0.2s slide that records an afterimage trail. i-frames cover the
+        // whole dash plus a brief recovery, so it reads as a crisp, committed burst rather than a long float.
+        p.dash = { x0: p.x, y0: p.y, tx: d.ex - p.w / 2, ty: d.ey - 13, t: 0, dur: .2, ux: d.ux, uy: d.uy, trail: [] };
+        p.launchTime = .34;
+        p.invuln = Math.max(p.invuln, .34);
+        p.capeVX -= 120;
+        p.capeVY -= 50;
+        p.hairVX -= 80;
+        game.shake = 3;
+        game.floor.skillFx = { x: center, y: p.y + 14, targetX: d.ex, targetY: d.ey, ux: d.ux, uy: d.uy, reach: d.reach, life: .26, max: .26 };
+        game.floor.dashPop = null;
         for (const e of game.enemies) {
           if (!e.alive || e.room !== game.floor.active || e.kind === 'boss') continue;
           // Everything near the dash path gets flung along it.
@@ -4832,8 +4858,11 @@
           e.flingVx = launchX / 350 * 150;
           e.flingVy = Math.min(-110, launchY / 350 * 150);
         }
-        burst(center, p.y + 15, PAL.pulse, 15, 80);
+        // Startup: a tight directional spark burst plus a bright coil kicked back along the launch vector.
+        burst(center, p.y + 15, PAL.pulse, 18, 120);
+        burst(center - d.ux * 7, p.y + 15 - d.uy * 7, '#b6ffe2', 9, 160);
         syncHud();
+        Sound.sfx('dashStart');
         Sound.sfx('dash');
       }
 
@@ -6269,6 +6298,8 @@
 
       function shoot() {
         const p = game.player;
+        // Build 62: firing cancels the dash early so you can snap in and immediately open fire.
+        if (p.dash && !scripted()) { const d = p.dash; p.dash = null; p.vy = d.uy * 50; p.launchTime = Math.min(p.launchTime, .12); }
         if (game.floor) {
           if (p.overheated || scripted()) return;
           if (p.weapon === 'heat') {
@@ -8556,6 +8587,10 @@
             game.floor.skillFx.life -= dt;
             if (game.floor.skillFx.life <= 0) game.floor.skillFx = null;
           }
+          if (game.floor.dashPop) {
+            game.floor.dashPop.life -= dt;
+            if (game.floor.dashPop.life <= 0) game.floor.dashPop = null;
+          }
         }
         p.fireCd = Math.max(0, p.fireCd - dt);
         if (game.floor && p.hp === 1 && mode === 'playing') {
@@ -8613,14 +8648,24 @@
         if (p.dash) {
           const dsh = p.dash;
           dsh.t = Math.min(dsh.dur, dsh.t + dt);
-          const k = 1 - Math.pow(1 - dsh.t / dsh.dur, 2.2);
+          const k = 1 - Math.pow(1 - dsh.t / dsh.dur, 2.6);
           p.x = dsh.x0 + (dsh.tx - dsh.x0) * k;
           p.y = dsh.y0 + (dsh.ty - dsh.y0) * k;
-          p.vx = dsh.ux * 350 * (1 - k) + dsh.ux * 120 * k;
+          p.vx = dsh.ux * 360 * (1 - k) + dsh.ux * 110 * k;
           p.vy = 0;
+          // Record an afterimage trail (oldest first) for the dash ghosts.
+          dsh.trail.push({ x: p.x, y: p.y, face: p.face });
+          if (dsh.trail.length > 6) dsh.trail.shift();
           if (dsh.t >= dsh.dur) {
             p.dash = null;
             p.vy = dsh.uy * 60;
+            // Recovery: a crisp landing pop — ring + dust, a short shake and a weighted thud.
+            const lx = p.x + p.w / 2, ly = p.y + 14;
+            if (game.floor) game.floor.dashPop = { x: lx, y: ly, life: .18, max: .18 };
+            burst(lx, ly, PAL.pulse, 12, 90);
+            burst(lx, p.y + p.h, PAL.suitShade, 6, 50);
+            game.shake = Math.max(game.shake, 2);
+            Sound.sfx('dashEnd');
           }
         } else p.x = clamp(p.x + p.vx * dt, 0, game.worldWidth - p.w);
         const barriers = game.floor ? game.floor.rooms.map(room => room.gate)
@@ -12438,7 +12483,7 @@
         }
         ui.fullscreenToggle.setAttribute('aria-pressed', String(!!document.fullscreenElement));
       }
-      // ---------- Dev build: unlocked from SETTINGS with keypad code 2468, or directly with ?dev=1.
+      // ---------- Dev Mode: unlocked from SETTINGS with keypad code 2468, or directly with ?dev=1.
       // The test HUD can set exact benchmark power, choose a gun, and spawn targets by tier.
       const dev = { on: urlParams.get('dev') === '1', life: false, coins: false, code: '' };
       const devUi = { keypad: document.getElementById('devKeypad'), code: document.getElementById('devCode'), hud: document.getElementById('devHud'),
@@ -13511,12 +13556,34 @@
       function drawFloorStitch(cam) {
         const fx = game.floor.skillFx;
         if (!fx) return;
+        const k = clamp(fx.life / (fx.max || .26), 0, 1);
+        const sx = fx.x - cam, sy = fx.y, ex = fx.targetX - cam, ey = fx.targetY;
+        const ux = fx.ux ?? Math.sign(ex - sx || 1), uy = fx.uy ?? 0, nx = -uy, ny = ux;
         g.save();
-        g.globalAlpha = Math.min(1, fx.life / .18);
-        pixelLine(fx.x - cam, fx.y, fx.targetX - cam, fx.targetY, '#316f7c', 5);
-        pixelLine(fx.x - cam, fx.y, fx.targetX - cam, fx.targetY, PAL.pulse, 2);
-        rect(fx.targetX - cam - 4, fx.targetY - 4, 8, 8, '#b6ffe2');
-        rect(fx.targetX - cam - 2, fx.targetY - 2, 4, 4, '#246b75');
+        // Tapered motion ribbon: wide and white-hot at Aurel, narrowing to the landing point.
+        g.globalAlpha = k * .9;
+        const steps = 10;
+        for (let i = 0; i < steps; i++) {
+          const t0 = i / steps, t1 = (i + 1) / steps;
+          const w0 = (1 - t0) * 4 + 1, w1 = (1 - t1) * 4 + 1;
+          const ax = sx + (ex - sx) * t0, ay = sy + (ey - sy) * t0;
+          const bx = sx + (ex - sx) * t1, by = sy + (ey - sy) * t1;
+          fillPoly([[ax + nx * w0, ay + ny * w0], [bx + nx * w1, by + ny * w1], [bx - nx * w1, by - ny * w1], [ax - nx * w0, ay - ny * w0]], i < 3 ? '#b6ffe2' : PAL.pulse);
+        }
+        // Speed lines flanking the ribbon.
+        g.globalAlpha = k * .5;
+        for (let i = 0; i < 3; i++) {
+          const off = (i - 1) * 5;
+          pixelLine(sx + nx * off, sy + ny * off, sx + (ex - sx) * .7 + nx * off, sy + (ey - sy) * .7 + ny * off, '#7ff0e0', 1);
+        }
+        // Startup coil ring at the launch point, expanding as it fades.
+        const ring = (1 - k) * 12 + 3;
+        g.globalAlpha = k * .8;
+        for (let a = 0; a < 12; a++) { const an = a * Math.PI / 6; rect(Math.round(sx + Math.cos(an) * ring), Math.round(sy + Math.sin(an) * ring), 1, 1, '#b6ffe2'); }
+        // Landing reticle.
+        g.globalAlpha = k;
+        rect(ex - 4, ey - 4, 8, 8, '#b6ffe2');
+        rect(ex - 2, ey - 2, 4, 4, '#246b75');
         g.restore();
       }
 
@@ -16197,6 +16264,56 @@
         return [1, heroX(part[1]), heroY(part[2]), heroX(part[3]), heroY(part[4]), Math.max(1, Math.round(part[5] * HERO_SCALE)), part[6]];
       }
 
+      // Build 62 DASH: fading afterimage ghosts along the dash path (under Aurel) plus a crisp recovery
+      // pop ring at the landing point. Additive teal so it reads as a fast, committed burst.
+      function drawDashTrail(cam) {
+        const p = game.player;
+        if (p.dash) {
+          const dsh = p.dash, tr = dsh.trail || [];
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          // Startup flash kicked back at the launch point for the first few frames.
+          if (dsh.t < .07) {
+            const fx = Math.round(dsh.x0 + p.w / 2 - cam), fy = Math.round(dsh.y0 + 14);
+            g.globalAlpha = (1 - dsh.t / .07) * .8;
+            g.imageSmoothingEnabled = true;
+            g.drawImage(lightSprite('#eafff7'), fx - 18, fy - 18, 36, 36);
+            g.imageSmoothingEnabled = false;
+          }
+          // Bold afterimage silhouettes with bright edges, oldest faintest.
+          for (let i = 0; i < tr.length; i++) {
+            const gh = tr[i], x = Math.round(gh.x - cam), y = Math.round(gh.y), a = (i + 1) / (tr.length + 1);
+            g.globalAlpha = a * .6;
+            rect(x + 2, y + 4, 12, 22, PAL.pulse);
+            rect(x + 3, y - 4, 10, 9, '#b6ffe2');
+            g.globalAlpha = a * .95;
+            rect(x + 2, y + 4, 1, 22, '#eafff7'); rect(x + 13, y + 4, 1, 22, '#eafff7');
+            rect(x + (gh.face > 0 ? 13 : 0), y + 8, 3, 7, '#7ff0e0');
+          }
+          // Glow head travelling with Aurel.
+          g.globalAlpha = .55;
+          g.imageSmoothingEnabled = true;
+          g.drawImage(lightSprite('#9fffe0'), p.x - cam - 14, p.y - 10, 44, 44);
+          g.imageSmoothingEnabled = false;
+          g.restore();
+        }
+        const pop = game.floor && game.floor.dashPop;
+        if (pop) {
+          const k = clamp(pop.life / (pop.max || .18), 0, 1);
+          const x = Math.round(pop.x - cam), y = Math.round(pop.y), r = (1 - k) * 20 + 3;
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = k * .6;
+          g.imageSmoothingEnabled = true;
+          g.drawImage(lightSprite('#b6ffe2'), x - 22, y - 22, 44, 44);
+          g.imageSmoothingEnabled = false;
+          g.globalAlpha = k;
+          for (let a = 0; a < 20; a++) { const an = a * Math.PI / 10; rect(Math.round(x + Math.cos(an) * r), Math.round(y + Math.sin(an) * r), 2, 2, '#eafff7'); }
+          rect(x - r - 3, y, 4, 2, PAL.pulse); rect(x + r, y, 4, 2, PAL.pulse);
+          rect(x, y - r - 3, 2, 4, PAL.pulse); rect(x, y + r, 2, 4, PAL.pulse);
+          g.restore();
+        }
+      }
       function drawPlayer(cam) {
         const p = game.player;
         const x = Math.round(p.x - cam);
@@ -16284,8 +16401,11 @@
         rect(cx - 8, top + 2, fillW, 1, '#fff1dc');
       }
 
-      function drawBullets(cam) {
+      function drawBullets(cam, enemyPass = false) {
         for (const b of game.bullets) {
+          // Two passes: the MC's bolts draw under Aurel, enemy projectiles draw ON TOP of the MC's
+          // bolts and weapon effects (Arc/orbs) so thick weapons never hide incoming fire.
+          if ((b.kind === 'enemy') !== enemyPass) continue;
           const x = Math.round(b.x - cam);
           if (x < -40 || x > scene.width + 40) continue;
           if (b.kind === 'enemy' && b.eld && !MOBS_CLASSIC && ELDRITCH.drawBullet) { ELDRITCH.drawBullet(b, cam); continue; }
@@ -16943,8 +17063,9 @@
           if (dev.on && game.testRoom && e.species) drawTestEnemyHealth(e, cam);
         }
         drawParticles(cam, true);
-        drawBullets(cam);
+        drawBullets(cam, false);
         if (game.floor) drawBeams(cam);
+        drawDashTrail(cam);
         drawPlayer(cam);
         if (game.floor) {
           drawHeatCharge(cam);
@@ -16952,6 +17073,7 @@
           drawWeaponOrbs(cam);
           drawCrosshair(cam);
         }
+        drawBullets(cam, true);
         drawHeadPopups(cam);
         if (game.floor) drawSnapGuide(cam);
         drawParticles(cam, false);
@@ -16989,16 +17111,21 @@
       }
 
       function presentFrame(shakeX, shakeY) {
+        // Integer-zoom blit: each game pixel is exactly z×z device pixels (uniform, crisp). The whole scene
+        // is shown; any vertical slack is a dark strip at the bottom, so the floor and top HUD never crop.
+        const z = Math.max(1, Math.floor(canvas.height / BASE_H));
+        const dw = scene.width * z, dh = BASE_H * z;
+        const ox = Math.round((canvas.width - dw) / 2), oy = 0;
         screen.imageSmoothingEnabled = false;
-        screen.drawImage(scene, 0, 0, canvas.width, canvas.height);
+        screen.fillStyle = '#05070d';
+        screen.fillRect(0, 0, canvas.width, canvas.height);
+        screen.drawImage(scene, 0, 0, scene.width, BASE_H, ox, oy, dw, dh);
         textContext.clearRect(0, 0, textCanvas.width, textCanvas.height);
         textContext.textBaseline = 'alphabetic';
-        const scaleX = textCanvas.width / scene.width;
-        const scaleY = textCanvas.height / scene.height;
         for (const item of worldLabels) {
-          const x = Math.round((item.x + shakeX) * scaleX);
-          const y = Math.round((item.y + shakeY) * scaleY);
-          textContext.font = `800 ${Math.max(9, Math.round(item.size * scaleY))}px ${fontFamily}`;
+          const x = Math.round((item.x + shakeX) * z + ox);
+          const y = Math.round((item.y + shakeY) * z + oy);
+          textContext.font = `800 ${Math.max(9, Math.round(item.size * z))}px ${fontFamily}`;
           textContext.textAlign = item.align;
           textContext.globalAlpha = item.alpha ?? 1;
           textContext.fillStyle = '#081324';
@@ -17071,6 +17198,7 @@
           makeGame, newRun, initEnemy, spawnSpecies, enemyDef, generateFloor, aggression,
           update, updateEnemies, updateBullets, updateCorpses, drawWorld, drawBullets,
           damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies, eldPose,
+          useStitch, dashTarget, shoot, SNAP_CD, DASH_REACH, EXIT_X, GATE_XS, WORLD_W,
           startTestRoom, setMode, dev, Sound, knockBack, startLift,
           get lift() { return lift; }, set lift(v) { lift = v; },
           get eldritch() { return typeof ELDRITCH !== 'undefined' ? ELDRITCH : null; },
