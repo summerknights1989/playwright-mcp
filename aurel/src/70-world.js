@@ -2925,6 +2925,7 @@
         return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
       }
       function lightSprite(color) {
+        if (corruptMap && corruptMap[color]) color = corruptMap[color];
         let sprite = lightSprites.get(color);
         if (sprite) return sprite;
         sprite = document.createElement('canvas');

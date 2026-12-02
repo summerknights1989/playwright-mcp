@@ -365,57 +365,8 @@
           });
         }
       }
-      // 5 — HUSK CANTOR: a suit filled with wrong flesh, head split into a bell-mouth, ribs outside.
-      function drawHuskCantor(e, cam, p) {
-        const { feet, t, wind, breath, seed } = p, d = p.d, b = d.body;
-        const step = e.grounded ? Math.sin(t * 8 + seed) : 0;
-        const crouch = e.chargeTime > 0 ? 3 : 0;
-        artFrame(p, feet, () => {
-          const cy = -crouch + breath * .4;
-          // legs
-          rect(-8, -10 + cy + Math.max(0, step) * 2, 5, 10, b[0]); rect(3, -10 + cy + Math.max(0, -step) * 2, 5, 10, b[0]);
-          rect(-7, -9 + cy, 3, 8, b[1]); rect(4, -9 + cy, 3, 8, b[1]);
-          // suit torso with external ribs
-          fillPoly([[-11, -26 + cy], [-9, -33 + cy], [9, -33 + cy], [11, -26 + cy], [9, -10 + cy], [-9, -10 + cy]], b[0]);
-          fillPoly([[-9, -25 + cy], [-7, -31 + cy], [7, -31 + cy], [9, -25 + cy], [7, -12 + cy], [-7, -12 + cy]], b[1]);
-          for (let i = 0; i < 4; i++) { rect(-9, -28 + i * 4 + cy, 18, 1, b[2]); rect(-9, -28 + i * 4 + cy, 4, 1, b[3]); }
-          // wrong flesh bulge
-          pixelEllipse(4, -20 + cy + Math.sin(t * 3 + seed), 4, 5, d.ichor, 1);
-          // bell-mouth head
-          const open = (e.intent === 'toll' || e.intent === 'fan') ? wind : 0;
-          fillPoly([[-7, -33 + cy], [-5, -40 + cy], [5, -40 + cy], [7, -33 + cy]], b[0]);
-          fillPoly([[-5, -34 + cy], [-3, -39 + cy], [3, -39 + cy], [5, -34 + cy]], b[2]);
-          rect(-4, -37 + cy, 8, 2 + Math.round(open * 4), '#05030a');
-          rect(-3, -36 + cy, 6, 1 + Math.round(open * 3), d.glow);
-          eldEye(0, -39 + cy, 2, d.eye, blinkOf(e, t, seed), 0);
-        });
-      }
-      // 6 — SUTURE SERAPH: four asymmetric membrane wings, a halo of needles, a weeping core.
-      function drawSutureSeraph(e, cam, p) {
-        const { feet, t, wind, breath, seed, sp } = p, d = p.d, b = d.body;
-        const H = sp.h, beat = Math.sin(t * 6 + seed);
-        artFrame(p, feet, () => {
-          const cy = -H / 2 + breath;
-          // wings (asymmetric)
-          for (const [side, len, ph] of [[-1, 14, 0], [1, 12, 1.5], [-1, 9, 3], [1, 15, 4.5]]) {
-            const wy = cy + Math.sin(t * 6 + ph + seed) * 3;
-            fillPoly([[0, cy], [side * len, wy - 5], [side * (len + 3), wy], [side * len, wy + 4]], b[0]);
-            fillPoly([[0, cy], [side * (len - 2), wy - 3], [side * (len), wy], [side * (len - 2), wy + 2]], b[2]);
-            pixelLine(0, cy, side * len, wy, b[1], 1);
-          }
-          // core
-          pixelEllipse(0, cy, 6, 7, b[0], 1); pixelEllipse(0, cy, 4, 5, b[1], 1);
-          eldEye(0, cy, 3, d.eye, blinkOf(e, t, seed), 0);
-          // stitches
-          for (let i = -2; i <= 2; i++) rect(i * 2, cy + 5, 1, 2, b[3]);
-          // weeping
-          if (Math.sin(t * 2 + seed) > .3) rect(0, cy + 7, 1, 3, d.ichor);
-          // needle halo
-          const rot = t * 1.5 + (e.intent === 'halo' ? wind * 2 : 0);
-          for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4; const rx = Math.cos(a) * 11, ry = Math.sin(a) * 8; pixelLine(rx * .7, cy + ry * .7, rx, cy + ry, b[3], 1); }
-          if (e.intent === 'halo') glyphRing(0, cy, 14, 8, rot, d.glow, .3 + wind * .4);
-        });
-      }
+      // 5/6 — HUSK CANTOR + SUTURE SERAPH were organic one-offs; Build 61 rebuilds them (and the whole
+      // infected ladder) as corrupted STEEL LEGION chassis in the HOLLOW CHOIR kit below.
       // 7 — BROOD CHANCEL (T3): a big brood goo; translucent patches show unborn young, many eyes.
       function drawBroodChancel(e, cam, p) {
         const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
@@ -954,12 +905,106 @@
         });
       }
 
+      // ---------- Build 61 HOLLOW CHOIR: corruption kit. The infected reuse the STEEL LEGION chassis,
+      // but a scoped colour remap turns every lamp / thruster sickly, and a goo-kit overgrowth of
+      // flesh, wrong eyes and tendrils makes them read as consumed rather than merely repainted. ------
+      function corruptLamps(d) {
+        const glow = d.glow, hi = tintMix(glow, '#ffffff', .55), dim = tintMix(glow, '#05030a', .72);
+        return { '#7ff0e0': glow, '#ffb45a': glow, '#ff3b44': '#ff4636', '#ffa090': hi, '#40181c': dim,
+          '#ff7a3c': glow, '#ffe08a': hi, '#ff8a3c': glow };
+      }
+      function gooGrow(p, x, y, r, R) {
+        const pts = [];
+        for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, m = 1 + .18 * Math.sin(p.t * 2 + i * 1.7 + p.seed); pts.push([x + Math.cos(a) * r * m, y + Math.sin(a) * r * m]); }
+        gooVolume(pts, R, r * 2, r * 2, x, y);
+      }
+      function corruptionOverlay(e, cam, p, tier) {
+        const { feet, t, seed, sp } = p, d = p.d, R = gooRamp(d);
+        const W = sp.w, H = sp.h, k = mechAggro(e), cy = -H * .5;
+        artFrame(p, feet, () => {
+          g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
+          g.globalAlpha = clamp(.12 + k * .18 + Math.sin(t * 2.4 + seed) * .04, 0, .5);
+          g.drawImage(lightSprite(d.glow), -W * .7, cy - H * .6, W * 1.4, H * 1.2);
+          g.restore(); g.imageSmoothingEnabled = false;
+          glyphRing(0, cy, W * .62 + 2 + Math.sin(t * 2 + seed) * 2, 7 + tier * 2, t * 1.3, d.glow, .16 + k * .3);
+          const growths = 1 + tier;
+          for (let i = 0; i < growths; i++) {
+            const a = seed * .7 + i * 2.4, gx = Math.cos(a) * W * .34, gy = cy + Math.sin(a * 1.7) * H * .3;
+            gooGrow(p, gx, gy, W * (.1 + .04 * ((i + tier) % 3)), R);
+          }
+          for (let i = 0; i < tier; i++) {
+            const a = seed * 1.3 + i * 2.1, ex = Math.cos(a) * W * .26, ey = cy + Math.sin(a) * H * .2;
+            gooEye(ex, ey, 1.6 + tier * .3, d.eye, blinkOf(e, t, seed + i * 3), 0);
+          }
+          if (tier >= 2) for (let i = 0; i < tier - 1; i++) {
+            const side = i % 2 ? 1 : -1;
+            tentacle(side * W * .3, cy + H * .12, W * (.28 + .08 * i), side > 0 ? -.3 : Math.PI + .3, 5, t * 1.2 + i, 3, [d.body[0], d.body[1], R.skin], d.glow);
+          }
+          const feetY = e.y + H, clear = Math.max(0, surfaceBelow(e.x, feetY).y - feetY);
+          if (clear > 2 || sp.air) {
+            const len = Math.min(3 + (Math.sin(t * 1.6 + seed) * .5 + .5) * H * .2, sp.air ? H * .3 : clear);
+            rect(-W * .1, cy + H * .4, 1, len, d.ichor); rect(W * .15, cy + H * .35, 1, len * .7, R.mid);
+          }
+        });
+      }
+      function drawInfectedMech(e, cam, p, baseDraw, tier) {
+        const d = p.d;
+        if (!d.lamps) d.lamps = corruptLamps(d);
+        corruptMap = d.lamps;
+        try { baseDraw(e, cam, p); } finally { corruptMap = null; }
+        corruptionOverlay(e, cam, p, tier);
+      }
+      const drawHusk = (e, cam, p) => drawInfectedMech(e, cam, p, drawRivet, 1);
+      const drawHuskCantor = (e, cam, p) => drawInfectedMech(e, cam, p, drawPiston, 2);
+      const drawOssuary = (e, cam, p) => drawInfectedMech(e, cam, p, drawBulwark, 3);
+      const drawPyre = (e, cam, p) => drawInfectedMech(e, cam, p, drawRegent, 4);
+      const drawDirge = (e, cam, p) => drawInfectedMech(e, cam, p, drawOculus, 1);
+      const drawSutureSeraph = (e, cam, p) => drawInfectedMech(e, cam, p, drawVector, 2);
+      const drawThrenody = (e, cam, p) => drawInfectedMech(e, cam, p, drawPrism, 3);
+      const drawRequiem = (e, cam, p) => drawInfectedMech(e, cam, p, drawHalo, 4);
+      const drawVigil = (e, cam, p) => drawInfectedMech(e, cam, p, drawPanopticon, 5);
+      // THE CHIASM (amalgam, T5): a brand-new fused model — half broken command chassis, half consuming
+      // goo mass, a central maw, a crown of mismatched eyes, thruster skirt and counter-rotating rings.
+      function drawAmalgam(e, cam, p) {
+        const { feet, t, wind, breath, seed } = p, d = p.d, b = d.body, R = gooRamp(d);
+        const k = mechAggro(e), pulse = 1 + Math.sin(t * 3 + seed) * .1, hov = e.hovering ? 1 : 0;
+        if (!d.lamps) d.lamps = corruptLamps(d);
+        corruptMap = d.lamps;
+        artFrame(p, feet, () => {
+          const cy = breath * .6;
+          for (const tx of [-16, -5, 6, 17]) { mechBox(tx - 3, -8 + cy, 6, 5, b); mechThrust(tx, -3 + cy, 14, .6 + hov * .4, t); }
+          fillPoly([[-22, -14 + cy], [-20, -50 + cy], [-2, -54 + cy], [-2, -12 + cy]], b[0]);
+          fillPoly([[-19, -16 + cy], [-17, -48 + cy], [-4, -51 + cy], [-4, -14 + cy]], b[1]);
+          mechGlint(-16, -46 + cy, 8);
+          for (let i = 0; i < 3; i++) { mechRivet(-16, -40 + i * 9 + cy, b); rect(-18, -36 + i * 9 + cy, 12, 1, b[0]); }
+          mechLight(-11, -30 + cy, 3, k);
+          const mass = [];
+          for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, m = 1 + .1 * Math.sin(t * 1.3 + a * 3 + seed); mass.push([12 + Math.cos(a) * 11 * m, -32 + cy + Math.sin(a) * 20 * m]); }
+          gooVolume(mass, R, 22, 40, 12, -32 + cy); gooPores(p, 22, 44, R, 6);
+          gooMaw(0, -28 + cy, 8 * pulse, (e.intent ? wind : .2) + .2, 6, d.glow);
+          gooEye(-10, -48 + cy, 3, d.eye, blinkOf(e, t, seed), 0);
+          gooEye(8, -50 + cy, 2.4, d.eye, blinkOf(e, t, seed + 2), 0);
+          gooEye(14, -40 + cy, 2, d.eye, blinkOf(e, t, seed + 4), 0);
+          gooEye(-4, -42 + cy, 1.8, d.eye, blinkOf(e, t, seed + 6), 0);
+          for (let i = 0; i < 3; i++) { const side = i % 2 ? 1 : -1; tentacle(side * 14, -12 + cy, 16 + i * 3, side > 0 ? .4 : Math.PI - .4, 6, t * 1.1 + i, 3, [b[0], R.mid, R.skin], d.glow); }
+          const rot = t * 1.4;
+          g.save(); g.globalAlpha = .7;
+          for (let i = 0; i < 12; i++) { const a = rot + i * Math.PI / 6; rect(Math.cos(a) * 24 - 1, -28 + cy + Math.sin(a) * 8 - 1, 2, 2, b[3]); }
+          for (let i = 0; i < 12; i++) { const a = -rot * 1.3 + i * Math.PI / 6; rect(Math.cos(a) * 20 - 1, -28 + cy + Math.sin(a) * 13 - 1, 2, 2, d.glow); }
+          g.restore();
+          if (e.intent) glyphRing(0, -28 + cy, 26 + wind * 4, 12, t * 2, d.glow, .25 + wind * .35);
+        });
+        corruptMap = null;
+      }
+
       const ELD_DRAW = {
         robot: drawRivet, enforcer: drawPiston, slime: drawGraveMilk, sentry: drawOculus, ceiling: drawChoirOfOne,
         sentry2: drawVector, sentry3: drawPrism, sentry4: drawHalo, sentryBoss: drawPanopticon,
-        infected: drawHuskCantor, infectedSentry: drawSutureSeraph, bigslime: drawBroodChancel, warden: drawBulwark,
+        husk: drawHusk, infected: drawHuskCantor, ossuary: drawOssuary, pyre: drawPyre,
+        dirge: drawDirge, infectedSentry: drawSutureSeraph, threnody: drawThrenody, requiem: drawRequiem, vigil: drawVigil,
+        bigslime: drawBroodChancel, warden: drawBulwark,
         hunter: drawFeverApostle, wardenPrime: drawRegent, alphaHunter: drawSpineThrone,
-        foreman: drawMarshal, tarmother: drawMotherBelow, amalgam: drawTheChiasm, nullCantor: drawTheUnchoir
+        foreman: drawMarshal, tarmother: drawMotherBelow, amalgam: drawAmalgam, nullCantor: drawTheUnchoir
       };
 
       // ---------- telegraphs: every pattern shows its intent before it fires ----------
@@ -967,9 +1012,9 @@
         const d = p.d, sp = p.sp, glow = d.glow;
         const k = e.intent ? clamp(1 - e.windup / Math.max(.001, e.windupMax || 1), 0, 1) : 0;
         const it = e.intent;
-        if ((it === 'fan' || it === 'burst' || it === 'cross' || it === 'volley') && e.aimLock) {
-          const n = it === 'cross' ? 5 : it === 'fan' && (e.species === 'wardenPrime' || e.kind === 'boss') ? 5 : it === 'volley' ? 3 : 3;
-          drawAimFan(e.aimLock, cam, n, it === 'cross' ? .22 : .12, glow, .5 + k * .3, 132);
+        if ((it === 'fan' || it === 'burst' || it === 'cross' || it === 'volley' || it === 'spore') && e.aimLock) {
+          const n = it === 'cross' ? 5 : it === 'fan' && (e.species === 'wardenPrime' || e.kind === 'boss') ? 5 : it === 'spore' && sp.tier >= 3 ? 5 : 3;
+          drawAimFan(e.aimLock, cam, n, it === 'cross' ? .22 : it === 'spore' ? .16 : .12, glow, .5 + k * .3, 132);
         }
         if ((it === 'toll' || it === 'pyre') && e.lob) { drawLobArc(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow, e.lobs ? .2 : 0); drawLobTarget(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow); }
         // Goo spit fires from the mouth (e.x, e.y+4) — draw the arc + landing target from that exact point.
@@ -1042,6 +1087,12 @@
           g.save(); g.globalAlpha = .4 + k * .4;
           for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + b.age * 3; rect(cx + Math.cos(a) * (7 + k * 5) - 1, cy + Math.sin(a) * (7 + k * 5) - 1, 2, 2, col); }
           g.restore();
+        } else if (b.shape === 'spore') {
+          pixelCircle(cx, cy, 5, '#05030a');
+          pixelCircle(cx, cy, 4, col);
+          pixelCircle(cx, cy - 1, 2.5, tintMix(col, '#ffffff', .4));
+          rect(cx - 1, cy + 3, 2, 3, col); rect(cx - 1, cy + 6, 1, 2, tintMix(col, '#05030a', .4));
+          rect(cx - 1, cy - 2, 1, 1, '#ffffff');
         } else { // orb / wisp
           pixelCircle(cx, cy, 5, '#05030a');
           pixelCircle(cx, cy, 4, col);
@@ -1059,13 +1110,21 @@
           intent: null, windup: 0, windupMax: 1, squash: 0, phase: 0, phaseT: 0, awareness: 1, openT: 0,
           chargeTime: 0, dying: false, deathK: 0, hitT: 0 };
       }
+      // Build 61: the roster outgrew one screen, so the catalog pages (10 per page). Tap advances the
+      // page; after the last page it wraps and switches deck. catalogPage is shared with the tap handler.
+      let catalogPage = 0;
+      const CATALOG_COLS = 5, CATALOG_PER_PAGE = 10;
+      const catalogKeys = () => Object.keys(SPECIES).filter(k => !SPECIES[k].retired);
+      ELDRITCH.catalogPages = () => Math.max(1, Math.ceil(catalogKeys().length / CATALOG_PER_PAGE));
       ELDRITCH.catalog = function () {
-        const W = scene.width, cols = 5, cell = 84, gap = 6;
+        const W = scene.width, cols = CATALOG_COLS, cell = 84, gap = 6;
         const startX = Math.round((W - (cols * cell + (cols - 1) * gap)) / 2);
         rect(0, 0, W, BASE_H, '#0c0a14');
-        const keys = Object.keys(SPECIES).filter(k => !SPECIES[k].retired);
-        label(`THE CHOIR BELOW (${keys.length}) - ${deckTheme.toUpperCase()} DECK - Build ${BUILD} - tap to switch deck`, startX, 11, '#e8e4d9', 5);
-        keys.forEach((key, i) => {
+        const keys = catalogKeys(), pages = ELDRITCH.catalogPages();
+        catalogPage = clamp(catalogPage, 0, pages - 1);
+        const pageKeys = keys.slice(catalogPage * CATALOG_PER_PAGE, (catalogPage + 1) * CATALOG_PER_PAGE);
+        label(`THE CHOIR BELOW (${keys.length}) - ${deckTheme.toUpperCase()} DECK - Build ${BUILD} - page ${catalogPage + 1}/${pages} - tap: next`, startX, 11, '#e8e4d9', 5);
+        pageKeys.forEach((key, i) => {
           const sp = SPECIES[key], cx = startX + (i % cols) * (cell + gap), cy = 18 + Math.floor(i / cols) * (cell + 16);
           rect(cx, cy, cell, cell, '#16121f');
           rect(cx, cy, cell, 1, '#241c30');

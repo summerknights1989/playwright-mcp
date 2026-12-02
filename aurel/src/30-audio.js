@@ -606,6 +606,23 @@
             noise(at, out, .6, .02, 'bandpass', v.form, v.form * .7, 4);
             noise(at + .15, out, .5, .014, 'bandpass', v.form * 1.7, v.form * 1.1, 5);
             tone(at, out, 'sine', v.f * 1.5, v.f * 1.48, .6, .008, .3);
+          },
+          // Build 61 HOLLOW CHOIR voices: a wet spore squelch and a dissonant choir wail. Parametric per
+          // species so every infected unit sounds like the same organism in a lower, wetter register.
+          infSpore({ pan = 0, vol = 1, key = 'robot' } = {}) {
+            const v = (ELD[key] || ELD.robot).voice, out = panned(pan, vol * .9);
+            noise(at, out, .18, .04 * v.wet + .02, 'bandpass', v.form * .8, v.form * .3, 2);
+            tone(at, out, 'sine', v.f * 1.6, v.f * .5, .2, .04, .004);
+            tone(at + .02, out, v.type, v.f * .9, v.f * .4, .16, .02, .004);
+            tone(at, out, 'triangle', v.f * 2.3, v.f * 1.2, .1, .012);
+          },
+          infWail({ pan = 0, vol = 1, key = 'robot' } = {}) {
+            const v = (ELD[key] || ELD.robot).voice, out = panned(pan, vol * .8);
+            tone(at, out, 'sine', v.f, v.f * .97, .8, .03, .15);
+            tone(at, out, 'sine', v.f * 1.414 + 3, v.f * 1.38, .8, .02, .15);
+            tone(at, out, v.type, v.f * .5, v.f * .53, .85, .016, .2);
+            noise(at, out, .7, .02 * v.wet + .008, 'bandpass', v.form, v.form * .5, 3);
+            tone(at + .1, out, 'sine', v.f * 2.02, v.f * 1.98, .6, .008, .2);
           }
         };
         const SONGS = {

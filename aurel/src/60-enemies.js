@@ -308,9 +308,16 @@
         const feet = e.y + sp.h;
         const diff = e.diff ?? .45;
         if (sp.infected) {
-          const kid = spawnSpecies('slime', e.x, sp.air ? e.y + sp.h : feet, e.room, diff, { hp: 60, lo: e.lo, hi: e.hi });
-          Object.assign(kid, { grounded: false, surface: null, vy: -120, jumpVx: e.dir * 30, squash: 0 });
-          burst(e.x, e.y + 8, PAL.alien, 14, 70);
+          // Build 61: only SOME infected burst, and only uncommonly, releasing 1–2 T1 GRAVE MILK slimes.
+          if (Math.random() < .24) {
+            const n = Math.random() < .45 ? 2 : 1;
+            for (let i = 0; i < n; i++) {
+              const side = n === 1 ? 0 : (i ? 1 : -1);
+              const kid = spawnSpecies('slime', e.x + side * 7, sp.air ? e.y + sp.h : feet, e.room, diff, { hp: 60, lo: e.lo, hi: e.hi });
+              Object.assign(kid, { grounded: false, surface: null, vy: -120 - i * 30, jumpVx: e.dir * 30 + side * 40, squash: 0 });
+            }
+            burst(e.x, e.y + 8, eldOf(e).glow, 14, 70);
+          }
         } else if (sp.big) {
           for (const side of [-1, 1]) {
             const kid = spawnSpecies('slime', e.x + side * 8, feet, e.room, diff, { hp: 60, lo: e.lo, hi: e.hi });

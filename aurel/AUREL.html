@@ -2105,7 +2105,7 @@
       const L1 = 154;
       const L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 60;
+      const BUILD = 61;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -2200,6 +2200,10 @@
       let tintColor = null;
       let tintK = 0;
       const tintCache = new Map();
+      // Build 61 CORRUPTION: while an infected chassis is drawn, this map remaps the STEEL LEGION's
+      // lamp / thruster hexes to the species' sickly palette. Scoped on/off around each infected body
+      // so the uninfected family and the rest of the scene are untouched.
+      let corruptMap = null;
       function tintMix(color, tint, k) {
         const key = color + tint + k;
         let out = tintCache.get(key);
@@ -2211,6 +2215,10 @@
         return out;
       }
       function lookColor(color) {
+        if (corruptMap && typeof color === 'string' && color[0] === '#' && color.length === 7) {
+          const swap = corruptMap[color];
+          if (swap) color = swap;
+        }
         if (tintK > 0 && typeof color === 'string' && color[0] === '#' && color.length === 7) color = tintMix(color, tintColor, Math.round(tintK * 8) / 8);
         if (!lookColors || color[0] !== '#' || color.length !== 7) return color;
         if (colorCache.has(color)) return colorCache.get(color);
@@ -2480,8 +2488,18 @@
         sentry3: { kind: 'sentry', tier: 3, hp: TIER3_HP, w: 38, h: 34, name: 'PRISM MK.III', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
         sentry4: { kind: 'sentry', tier: 4, hp: TIER4_HUNTER_HP, w: 42, h: 38, name: 'HALO MK.IV', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
         ceiling: { kind: 'ceiling', tier: 2, hp: TIER2_HP, w: 24, h: 16, name: 'CHOIR DRIP', design: 'choir', glow: '#b698de', organic: true, ceiling: true },
-        infected: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 34, h: 39, name: 'GRIEF HUSK', design: 'grief', glow: '#b698de', organic: true, infected: true, scale: 1.3 },
-        infectedSentry: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 21, name: 'SUTURE KITE', design: 'suture', glow: '#b698de', organic: true, air: true, infected: true, scale: 1.3 },
+        // Build 61 THE HOLLOW CHOIR: infected robot + sentry ladders (T1–T5). They reuse the STEEL
+        // LEGION chassis but the corruption remaps every lamp/thruster to a sickly palette, wraps the
+        // hull in goo growths, and swaps the moveset/voice. Amalgam (T5) is a brand-new fused model.
+        husk: { kind: 'walker', tier: 1, hp: TIER1_HP, w: 20, h: 26, name: 'HOLLOW RIVET', design: 'rivet', glow: '#9dff5a', infected: true, scale: 1, family: 'robot', mech: true },
+        infected: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 26, h: 32, name: 'GRIEF HUSK', design: 'grief', glow: '#9dff5a', infected: true, scale: 1, family: 'robot', mech: true },
+        ossuary: { kind: 'walker', tier: 3, hp: TIER3_HP, w: 32, h: 40, name: 'OSSUARY BULWARK', design: 'lockjaw', glow: '#7dff8a', infected: true, scale: 1, family: 'robot', mech: true, armored: true },
+        pyre: { kind: 'walker', tier: 4, hp: TIER4_WARDEN_HP, w: 36, h: 46, name: 'PYRE REGENT', design: 'regent', glow: '#5affb0', infected: true, scale: 1, family: 'robot', mech: true, armored: true, hover: true },
+        dirge: { kind: 'sentry', tier: 1, hp: TIER1_HP, w: 30, h: 26, name: 'DIRGE OCULUS', design: 'kestrel', glow: '#9dff5a', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
+        infectedSentry: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 30, name: 'SUTURE KITE', design: 'suture', glow: '#9dff5a', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
+        threnody: { kind: 'sentry', tier: 3, hp: TIER3_HP, w: 38, h: 34, name: 'THRENODY PRISM', design: 'kestrel', glow: '#7dff8a', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
+        requiem: { kind: 'sentry', tier: 4, hp: TIER4_HUNTER_HP, w: 42, h: 38, name: 'REQUIEM HALO', design: 'kestrel', glow: '#5affb0', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
+        vigil: { kind: 'sentry', tier: 5, hp: 420, w: 58, h: 52, name: 'VIGIL PANOPTICON', design: 'kestrel', glow: '#3affc8', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
         bigslime: { kind: 'slime', tier: 3, hp: TIER3_HP, w: 40, h: 30, name: 'BROODWELL', design: 'brood', glow: '#c27bff', organic: true, big: true, ceilDrop: true },
         warden: { kind: 'walker', tier: 3, hp: TIER3_HP, w: 32, h: 40, name: 'LOCKJAW BULWARK', design: 'lockjaw', glow: '#f4b66f', armored: true, scale: 1, family: 'robot', mech: true },
         hunter: { kind: 'slime', tier: 2, hp: TIER2_HP, w: 32, h: 24, name: 'FEVER POUNCER', design: 'fever', glow: '#b06aff', organic: true, hunter: true, ceilDrop: true },
@@ -2489,7 +2507,7 @@
         alphaHunter: { kind: 'slime', tier: 4, hp: TIER4_HUNTER_HP, w: 50, h: 36, name: 'SPINE SOVEREIGN', design: 'sovereign', glow: '#b87aff', organic: true, hunter: true, doubleLeap: true, ceilDrop: true },
         foreman: { kind: 'boss', tier: 5, hp: 900, w: 56, h: 64, name: 'SPINDLE MARSHAL', design: 'marshal', glow: '#ffb45a', boss: 'foreman', scale: 1, family: 'robot', mech: true, hover: true, title: 'THE LANCE KNOWS YOUR NAME.' },
         tarmother: { kind: 'boss', tier: 5, hp: 1000, w: 144, h: 92, name: 'MOTHER OF SILT', design: 'mother', glow: '#c27bff', organic: true, boss: 'tarmother', big: true, title: 'EVERY SHADOW IS HERS.' },
-        amalgam: { kind: 'boss', tier: 5, hp: 1200, w: 60, h: 62, name: 'CHIASM ENGINE', design: 'chiasm', glow: '#7ff0e0', boss: 'amalgam', scale: 2, title: 'THE AXES DO NOT AGREE.' },
+        amalgam: { kind: 'boss', tier: 5, hp: 1200, w: 60, h: 62, name: 'CHIASM ENGINE', design: 'chiasm', glow: '#3affc8', boss: 'amalgam', scale: 2, infected: true, family: 'robot', mech: true, title: 'THE AXES DO NOT AGREE.' },
         nullCantor: { kind: 'boss', tier: 5, hp: 780, w: 48, h: 58, name: 'NULL CANTOR*', design: 'cantor', glow: '#c4a0ff', boss: 'nullCantor', testOnly: true, provisional: true, title: 'PROVISIONAL TEST PATTERN.' },
         sentryBoss: { kind: 'boss', tier: 5, hp: 820, w: 62, h: 56, name: 'PANOPTICON MK.V', design: 'kestrel', glow: '#7ff0e0', boss: 'sentryBoss', scale: 1, family: 'sentry', mech: true, testOnly: true, provisional: true, title: 'EVERY ANGLE IS WATCHED.' }
       };
@@ -2499,6 +2517,7 @@
       // simultaneous attackers; Hard, Specials, and Bosses may field three.
       const TIER_CLASS = { robot: 0, enforcer: 1, slime: 0, sentry: 0, sentry2: 1, sentry3: 2, sentry4: 3, sentryBoss: 4,
         ceiling: 1, infected: 1, infectedSentry: 1, hunter: 1,
+        husk: 0, ossuary: 2, pyre: 3, dirge: 0, threnody: 2, requiem: 3, vigil: 3,
         bigslime: 2, warden: 2, wardenPrime: 3, alphaHunter: 3, foreman: 4, tarmother: 4, amalgam: 4 };
       const TIER_BANDS = [[.2, .45], [.4, .65], [.6, .8], [.85, 1]];
       const BOSS_LEVEL = { foreman: .85, tarmother: .95, amalgam: 1 };
@@ -2525,8 +2544,8 @@
       function speciesPool(deck, floor) {
         let pool;
         if (deck === 0) pool = floor === 0 ? ['robot', 'robot', 'slime', 'slime', 'sentry'] : ['robot', 'slime', 'slime', 'sentry', 'ceiling'];
-        else if (deck === 1) pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden', 'sentry3'] : []);
-        else pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'sentry3', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
+        else if (deck === 1) pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'ceiling', 'infected', 'infectedSentry', 'husk', 'dirge', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden', 'sentry3', 'ossuary', 'threnody'] : []);
+        else pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'sentry3', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'husk', 'dirge', 'ossuary', 'threnody', 'pyre', 'requiem', 'bigslime', 'bigslime', 'warden', 'hunter'].concat(floor >= 1 ? ['vigil'] : []);
         // Build 53: CHOIR OF ONE is retired from the eldritch roster — the goo family takes the ceiling
         // niche (T2–T4 slimes hang and drop). Classic keeps the original ceiling slime.
         if (!MOBS_CLASSIC) pool = pool.map(k => k === 'ceiling' ? (deck === 2 ? 'bigslime' : 'hunter') : k);
@@ -2858,8 +2877,18 @@
         sentry4:        { name: 'HALO MK.IV',       glow: '#ffd98a', ichor: '#ffe8b8', body: ['#161e2a', '#303e50', '#5c7084', '#92a8bc'], eye: '#ff3b44', voice: { f: 420, type: 'sawtooth', form: 2800, wet: .12 } },
         sentryBoss:     { name: 'PANOPTICON MK.V',  glow: '#7ff0e0', ichor: '#bfe9ff', body: ['#101820', '#263442', '#4a5e70', '#7a92a8'], eye: '#ff3b44', title: 'EVERY ANGLE IS WATCHED.', voice: { f: 200, type: 'square', form: 1400, wet: .1 } },
         ceiling:        { name: 'CHOIR OF ONE',     glow: '#d68ad6', ichor: '#e9b6e9', body: ['#2a1424', '#5a2e50', '#a86a9a', '#e0a6d0'], eye: '#ffe0f4', voice: { f: 180, type: 'sine', form: 900, wet: .7 } },
-        infected:       { name: 'HUSK CANTOR',      glow: '#b698de', ichor: '#cdb2f0', body: ['#1c1626', '#3a2e4e', '#7a6a96', '#b6a6cc'], eye: '#e6d8ff', voice: { f: 110, type: 'square', form: 620, wet: .6 } },
-        infectedSentry: { name: 'SUTURE SERAPH',    glow: '#c4a0ff', ichor: '#d8c2ff', body: ['#20142e', '#42285e', '#8a5ec0', '#c4a0ee'], eye: '#f0e4ff', voice: { f: 400, type: 'sawtooth', form: 2600, wet: .4 } },
+        // Build 61 HOLLOW CHOIR: infected chassis reuse the STEEL LEGION bodies but the hull tones are
+        // oxidized green-black, lamps/thrusters remap to a sickly glow (see corruptLamps), eyes burn red,
+        // and the voice drops into a wet, detuned register. Amalgam is a bespoke fused model.
+        husk:           { name: 'HOLLOW RIVET',     glow: '#9dff5a', ichor: '#b8ff7a', body: ['#101810', '#243020', '#42523a', '#6a7c58'], eye: '#ff3b44', voice: { f: 150, type: 'square', form: 700, wet: .5 } },
+        infected:       { name: 'HUSK CANTOR',      glow: '#9dff5a', ichor: '#b8ff7a', body: ['#0e160e', '#202c1e', '#3c4c36', '#627454'], eye: '#ff3b44', voice: { f: 110, type: 'square', form: 620, wet: .6 } },
+        ossuary:        { name: 'OSSUARY BULWARK',  glow: '#7dff8a', ichor: '#a0ff9a', body: ['#0c140c', '#1c281a', '#364632', '#5c6e50'], eye: '#ff3b44', voice: { f: 90, type: 'sawtooth', form: 500, wet: .55 } },
+        pyre:           { name: 'PYRE REGENT',      glow: '#5affb0', ichor: '#8affc0', body: ['#0a120a', '#182416', '#30402c', '#56684c'], eye: '#ff3b44', voice: { f: 130, type: 'sawtooth', form: 800, wet: .5 } },
+        dirge:          { name: 'DIRGE OCULUS',     glow: '#9dff5a', ichor: '#b8ff7a', body: ['#101812', '#243024', '#42523e', '#6a7c5c'], eye: '#ff3b44', voice: { f: 320, type: 'triangle', form: 1500, wet: .45 } },
+        infectedSentry: { name: 'SUTURE SERAPH',    glow: '#9dff5a', ichor: '#b8ff7a', body: ['#0e1610', '#202c20', '#3c4c38', '#627456'], eye: '#ff3b44', voice: { f: 400, type: 'sawtooth', form: 2600, wet: .4 } },
+        threnody:       { name: 'THRENODY PRISM',   glow: '#7dff8a', ichor: '#a0ff9a', body: ['#0c140e', '#1c281c', '#364634', '#5c6e52'], eye: '#ff3b44', voice: { f: 280, type: 'square', form: 1300, wet: .45 } },
+        requiem:        { name: 'REQUIEM HALO',     glow: '#5affb0', ichor: '#8affc0', body: ['#0a120c', '#182418', '#30402e', '#56684e'], eye: '#ff3b44', voice: { f: 360, type: 'sawtooth', form: 2000, wet: .45 } },
+        vigil:          { name: 'VIGIL PANOPTICON', glow: '#3affc8', ichor: '#6affd8', body: ['#08100a', '#142014', '#2a3a28', '#4e6048'], eye: '#ff3b44', voice: { f: 200, type: 'square', form: 1100, wet: .5 } },
         bigslime:       { name: 'BROOD CHANCEL',    glow: '#c27bff', ichor: '#a86aff', body: ['#1e0c38', '#3a1860', '#582a8c', '#7e42b4'], eye: '#e8d4ff', voice: { f: 80, type: 'sine', form: 300, wet: .9 } },
         warden:         { name: 'BULWARK MK.III',   glow: '#ff7a4d', ichor: '#ffc0a8', body: ['#161e2a', '#323e50', '#5e7080', '#94a8b8'], eye: '#ff3b44', voice: { f: 120, type: 'square', form: 900, wet: .1 } },
         hunter:         { name: 'FEVER APOSTLE',    glow: '#b06aff', ichor: '#a86aff', body: ['#241040', '#421c6e', '#62309c', '#8a4ec0'], eye: '#e0ccff', voice: { f: 500, type: 'sawtooth', form: 3000, wet: .35 } },
@@ -2867,7 +2896,7 @@
         alphaHunter:    { name: 'SPINE THRONE',     glow: '#b87aff', ichor: '#9a5aff', body: ['#180830', '#301256', '#4c2280', '#6e36a8'], eye: '#dcc8ff', voice: { f: 260, type: 'square', form: 2000, wet: .4 } },
         foreman:        { name: 'MARSHAL MK.V',     glow: '#ff5a2c', ichor: '#ffb080', body: ['#1a2230', '#3a4658', '#6a7c8c', '#a0b2c0'], eye: '#ff3b44', title: 'THE LEGION KNOWS YOUR NAME.', voice: { f: 70, type: 'sawtooth', form: 500, wet: .1 } },
         tarmother:      { name: 'MOTHER BELOW',     glow: '#c27bff', ichor: '#a86aff', body: ['#120626', '#260e48', '#421c70', '#62309c'], eye: '#e8d4ff', title: 'SHE WAS HERE BEFORE THE SHIP.', voice: { f: 60, type: 'sine', form: 250, wet: .9 } },
-        amalgam:        { name: 'THE CHIASM',       glow: '#7ff0e0', ichor: '#b698de', body: ['#101c22', '#24404e', '#5e8a9a', '#a6e0d8'], eye: '#eafffa', title: 'THE AXES DO NOT AGREE.', voice: { f: 130, type: 'square', form: 1500, wet: .5 } },
+        amalgam:        { name: 'THE CHIASM',       glow: '#3affc8', ichor: '#6affd8', body: ['#081008', '#142012', '#2a3a26', '#4e6046'], eye: '#ff3b44', title: 'THE AXES DO NOT AGREE.', voice: { f: 70, type: 'square', form: 900, wet: .6 } },
         nullCantor:     { name: 'THE UNCHOIR*',     glow: '#c4a0ff', ichor: '#e8e0ff', body: ['#160e22', '#2e1e44', '#6a5a92', '#c4b2e8'], eye: '#f4f0ff', title: 'PROVISIONAL TEST PATTERN.', voice: { f: 200, type: 'sine', form: 1000, wet: .6 } }
       };
       // Build 50 display data, restored verbatim when ?mobs=classic so the baseline reads exactly as before.
@@ -2875,6 +2904,8 @@
         robot: ['RIVET HOUND', '#7ff0e0'], enforcer: ['RIVET MK.II', '#7ff0e0'], slime: ['MORROW SLUG', '#a86aff'], sentry: ['KESTREL EYE', '#7ff0e0'],
         sentry2: ['KESTREL MK.II', '#7ff0e0'], sentry3: ['KESTREL MK.III', '#7ff0e0'], sentry4: ['KESTREL MK.IV', '#7ff0e0'], sentryBoss: ['PANOPTICON*', '#7ff0e0', 'EVERY ANGLE IS WATCHED.'],
         ceiling: ['CHOIR DRIP', '#b698de'], infected: ['GRIEF HUSK', '#b698de'], infectedSentry: ['SUTURE KITE', '#b698de'],
+        husk: ['HOLLOW RIVET', '#9dff5a'], ossuary: ['OSSUARY BULWARK', '#7dff8a'], pyre: ['PYRE REGENT', '#5affb0'],
+        dirge: ['DIRGE OCULUS', '#9dff5a'], threnody: ['THRENODY PRISM', '#7dff8a'], requiem: ['REQUIEM HALO', '#5affb0'], vigil: ['VIGIL PANOPTICON', '#3affc8'],
         bigslime: ['BROODWELL', '#c27bff'], warden: ['LOCKJAW BULWARK', '#f4b66f'], hunter: ['FEVER POUNCER', '#ff8ad6'],
         wardenPrime: ['CINDER REGENT', '#ffc25b'], alphaHunter: ['SPINE SOVEREIGN', '#ff8ad6'],
         foreman: ['SPINDLE MARSHAL', '#ffb45a', 'THE LANCE KNOWS YOUR NAME.'],
@@ -2899,7 +2930,8 @@
       // The namespace the integration points call. Methods are attached in 65 (logic) and 85 (render).
       const ELDRITCH = {
         SFX_KEYS: ['eldAggro', 'eldWindup', 'eldShard', 'eldOrb', 'eldBell', 'eldRain', 'eldWave',
-          'eldMineTick', 'eldMinePop', 'eldDeath', 'eldDeathBig', 'eldBossFall', 'eldWhisper', 'mechThrust']
+          'eldMineTick', 'eldMinePop', 'eldDeath', 'eldDeathBig', 'eldBossFall', 'eldWhisper', 'mechThrust',
+          'infSpore', 'infWail']
       };
       const eldOf = e => ELD[e.species] || ELD.robot;
       // Soft cap: patterns ask before spawning so a busy room never melts the frame rate.
@@ -3513,6 +3545,23 @@
             noise(at, out, .6, .02, 'bandpass', v.form, v.form * .7, 4);
             noise(at + .15, out, .5, .014, 'bandpass', v.form * 1.7, v.form * 1.1, 5);
             tone(at, out, 'sine', v.f * 1.5, v.f * 1.48, .6, .008, .3);
+          },
+          // Build 61 HOLLOW CHOIR voices: a wet spore squelch and a dissonant choir wail. Parametric per
+          // species so every infected unit sounds like the same organism in a lower, wetter register.
+          infSpore({ pan = 0, vol = 1, key = 'robot' } = {}) {
+            const v = (ELD[key] || ELD.robot).voice, out = panned(pan, vol * .9);
+            noise(at, out, .18, .04 * v.wet + .02, 'bandpass', v.form * .8, v.form * .3, 2);
+            tone(at, out, 'sine', v.f * 1.6, v.f * .5, .2, .04, .004);
+            tone(at + .02, out, v.type, v.f * .9, v.f * .4, .16, .02, .004);
+            tone(at, out, 'triangle', v.f * 2.3, v.f * 1.2, .1, .012);
+          },
+          infWail({ pan = 0, vol = 1, key = 'robot' } = {}) {
+            const v = (ELD[key] || ELD.robot).voice, out = panned(pan, vol * .8);
+            tone(at, out, 'sine', v.f, v.f * .97, .8, .03, .15);
+            tone(at, out, 'sine', v.f * 1.414 + 3, v.f * 1.38, .8, .02, .15);
+            tone(at, out, v.type, v.f * .5, v.f * .53, .85, .016, .2);
+            noise(at, out, .7, .02 * v.wet + .008, 'bandpass', v.form, v.form * .5, 3);
+            tone(at + .1, out, 'sine', v.f * 2.02, v.f * 1.98, .6, .008, .2);
           }
         };
         const SONGS = {
@@ -7514,9 +7563,16 @@
         const feet = e.y + sp.h;
         const diff = e.diff ?? .45;
         if (sp.infected) {
-          const kid = spawnSpecies('slime', e.x, sp.air ? e.y + sp.h : feet, e.room, diff, { hp: 60, lo: e.lo, hi: e.hi });
-          Object.assign(kid, { grounded: false, surface: null, vy: -120, jumpVx: e.dir * 30, squash: 0 });
-          burst(e.x, e.y + 8, PAL.alien, 14, 70);
+          // Build 61: only SOME infected burst, and only uncommonly, releasing 1–2 T1 GRAVE MILK slimes.
+          if (Math.random() < .24) {
+            const n = Math.random() < .45 ? 2 : 1;
+            for (let i = 0; i < n; i++) {
+              const side = n === 1 ? 0 : (i ? 1 : -1);
+              const kid = spawnSpecies('slime', e.x + side * 7, sp.air ? e.y + sp.h : feet, e.room, diff, { hp: 60, lo: e.lo, hi: e.hi });
+              Object.assign(kid, { grounded: false, surface: null, vy: -120 - i * 30, jumpVx: e.dir * 30 + side * 40, squash: 0 });
+            }
+            burst(e.x, e.y + 8, eldOf(e).glow, 14, 70);
+          }
         } else if (sp.big) {
           for (const side of [-1, 1]) {
             const kid = spawnSpecies('slime', e.x + side * 8, feet, e.room, diff, { hp: 60, lo: e.lo, hi: e.hi });
@@ -8914,6 +8970,13 @@
         if (b) { b.shape = 'wisp'; b.wisp = { amp: o.amp || 26, freq: o.freq || 7, base: uy * speed }; b.vx = ux * speed; }
         return b;
       }
+      // Build 61 HOLLOW CHOIR spore: a slow, weaving ichor droplet that sheds a drip trail. The infected
+      // signature projectile — reads as something coughed up rather than fired.
+      function eldSpore(e, mx, my, ux, uy, speed, o = {}) {
+        const b = eldOrb(e, mx, my, ux, uy, speed, o);
+        if (b) { b.shape = 'spore'; b.wisp = { amp: o.amp || 16, freq: o.freq || 5, base: uy * speed }; b.vx = ux * speed; }
+        return b;
+      }
       function eldBell(e, sx, sy, lob, o = {}) {
         return eldPush({ sp: e.species, x: sx - 5, y: sy - 5, w: 10, h: 10, vx: lob.vx, vy: lob.vy, g: lob.g, dirX: Math.sign(lob.vx) || 1, dirY: 0, life: 3, glow: o.glow, shape: 'bell', bell: true, ring: o.ring || 6, ringSpeed: o.ringSpeed || 70 });
       }
@@ -9030,7 +9093,7 @@
         if (e.intent) {
           e.windup -= dt;
           e.mvx = (e.mvx || 0) * (1 - Math.min(1, dt * 9));
-          if ((e.intent === 'fan' || e.intent === 'burst') && e.windup <= e.windupMax * .24) eldLockAim(e, p);
+          if ((e.intent === 'fan' || e.intent === 'burst' || e.intent === 'spore') && e.windup <= e.windupMax * .24) eldLockAim(e, p);
           if ((e.intent === 'toll' || e.intent === 'pyre') && e.windup <= e.windupMax * .28 && !e.lob) {
             e.lob = lobAt(e.x + e.dir * 12, e.y + 10, p, .95);
             if (e.intent === 'pyre') e.lobs = tarFanLobs(e.x + e.dir * 12, e.y + 10, p, .2, 3, 1);
@@ -9043,13 +9106,17 @@
               const n = e.species === 'wardenPrime' ? 5 : 3;
               eldFan(e, aim.mx, aim.my, base, n, .12, A.shotSpeed + 16, 'shard');
               eldMuzzle(e, aim.mx, aim.my); Sound.sfx('eldShard', ELD_VOICE(e)); e.intent = null; e.aimLock = null;
+            } else if (e.intent === 'spore') {
+              const n = sp.tier >= 3 ? 5 : 3;
+              for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * .16; eldSpore(e, aim.mx, aim.my, Math.cos(a), Math.sin(a), A.shotSpeed + 4, { amp: 16, freq: 5 }); }
+              eldMuzzle(e, aim.mx, aim.my); Sound.sfx('infSpore', ELD_VOICE(e)); e.intent = null; e.aimLock = null;
             } else if (e.intent === 'burst') { e.volley = 3; e.volleyT = 0; }
             else if (e.intent === 'toll') {
               eldBell(e, e.x + dir * 12, e.y + 10, e.lob || lobAt(e.x + dir * 12, e.y + 10, p, .95), { ring: 6 });
-              eldMuzzle(e, e.x + dir * 12, e.y + 10); Sound.sfx('eldBell', ELD_VOICE(e)); e.intent = null; e.lob = null;
+              eldMuzzle(e, e.x + dir * 12, e.y + 10); Sound.sfx('eldBell', ELD_VOICE(e)); if (sp.infected) Sound.sfx('infWail', ELD_VOICE(e)); e.intent = null; e.lob = null;
             } else if (e.intent === 'pyre') {
               for (const lob of (e.lobs || tarFanLobs(e.x + dir * 12, e.y + 10, p, .2, 3, 1))) eldBell(e, e.x + dir * 12, e.y + 10, lob, { ring: 3, ringSpeed: 60 });
-              Sound.sfx('eldBell', ELD_VOICE(e)); e.intent = null; e.lob = null; e.lobs = null;
+              Sound.sfx('eldBell', ELD_VOICE(e)); if (sp.infected) Sound.sfx('infWail', ELD_VOICE(e)); e.intent = null; e.lob = null; e.lobs = null;
             } else if (e.intent === 'wave') {
               eldWave(e, e.x, e.y + H, -1); eldWave(e, e.x, e.y + H, 1); e.squash = .6; e.intent = null; e.recover = .26;
             } else { e.chargeTime = .46; Sound.sfx('eldWindup', ELD_VOICE(e)); e.intent = null; }
@@ -9090,11 +9157,17 @@
           const r = Math.random();
           if (e.species === 'robot') intent = r < .6 ? 'fan' : 'gnash';
           else if (e.species === 'enforcer') intent = r < .55 ? 'burst' : 'fan';
-          else if (e.species === 'infected') intent = r < .55 ? 'fan' : 'toll';
+          else if (sp.infected) {
+            // HOLLOW CHOIR robots: spore clouds + tolling bells, escalating with tier.
+            if (sp.tier <= 1) intent = r < .5 ? 'spore' : r < .8 ? 'fan' : 'gnash';
+            else if (sp.tier === 2) intent = r < .4 ? 'spore' : r < .7 ? 'toll' : 'fan';
+            else if (sp.tier === 3) intent = r < .35 ? 'spore' : r < .6 ? 'burst' : r < .85 ? 'pyre' : 'gnash';
+            else intent = r < .3 ? 'spore' : r < .55 ? 'pyre' : r < .8 ? 'wave' : 'gnash';
+          }
           else if (e.species === 'warden') intent = r < .5 ? 'burst' : 'gnash';
           else intent = levelGap < 18 && r < .3 ? 'wave' : r < .5 ? 'fan' : r < .78 ? 'pyre' : 'gnash';
           if (levelGap > 12 && intent === 'gnash') intent = 'fan';
-          const wind = intent === 'fan' || intent === 'burst' || intent === 'toll' || intent === 'pyre' ? A.windShot : A.windCharge;
+          const wind = intent === 'fan' || intent === 'burst' || intent === 'toll' || intent === 'pyre' || intent === 'spore' ? A.windShot : A.windCharge;
           beginAttack(e, A, intent, wind, null);
           Sound.sfx('eldWindup', ELD_VOICE(e));
           e.dir = Math.sign(distance) || e.dir; e.chargeDir = e.dir; e.aimLock = null; e.lob = null; e.lobs = null;
@@ -9344,10 +9417,15 @@
         }
         if (e.intent) {
           e.windup -= dt;
-          if (e.intent === 'volley' && !e.aimLock && e.windup <= e.windupMax * .24) e.aimLock = sentryAim(e, p);
+          if ((e.intent === 'volley' || e.intent === 'spore') && !e.aimLock && e.windup <= e.windupMax * .24) e.aimLock = sentryAim(e, p);
           if (e.intent === 'crossbells' && !e.lobs && e.windup <= e.windupMax * .28) e.lobs = tarCrossLobs(e.x, e.y + sp.h - 1, p, 1.2);
           if (e.windup <= 0) {
             if (e.intent === 'volley') { e.volley = 3; e.volleyT = 0; }
+            else if (e.intent === 'spore') {
+              const aim = e.aimLock || sentryAim(e, p), base = Math.atan2(aim.uy, aim.ux), n = sp.tier >= 3 ? 5 : 3;
+              for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * .18; eldSpore(e, aim.mx, aim.my, Math.cos(a), Math.sin(a), A.shotSpeed + 8, { amp: 14, freq: 4 }); }
+              eldMuzzle(e, aim.mx, aim.my); Sound.sfx('infSpore', ELD_VOICE(e));
+            }
             else if (e.intent === 'mine') { eldMine(e, e.x, e.y + sp.h + 6, { fuse: 1.15, pop: 4 }); Sound.sfx('eldOrb', ELD_VOICE(e)); }
             else if (e.intent === 'halo') {
               const ga = Math.atan2(p.y + p.h / 2 - (e.y + sp.h / 2), px - e.x);
@@ -9364,7 +9442,14 @@
         e.attackTimer -= dt;
         if (active && Math.abs(distance) < A.reach + 40 && canAttack(e, A)) {
           let intent;
-          if (sp.infected) intent = Math.random() < .5 ? 'halo' : 'crossbells';
+          if (sp.infected) {
+            // HOLLOW CHOIR sentries: weeping halos, suture cross-bells and spore clouds, tier-scaled.
+            const r = Math.random();
+            if (sp.tier <= 1) intent = r < .5 ? 'volley' : r < .8 ? 'spore' : 'mine';
+            else if (sp.tier === 2) intent = r < .4 ? 'halo' : r < .7 ? 'crossbells' : 'spore';
+            else if (sp.tier === 3) intent = r < .35 ? 'halo' : r < .6 ? 'crossbells' : r < .85 ? 'spore' : 'volley';
+            else intent = r < .3 ? 'halo' : r < .55 ? 'crossbells' : r < .8 ? 'spore' : 'mine';
+          }
           else {
             // Build 57 sentry ladder: T1 basic volley/mine; higher tiers add halo rings + cross-bells.
             const r = Math.random();
@@ -9533,7 +9618,7 @@
             else if (intent === 'pounce') { e.grounded = false; e.surface = null; e.vy = -280; e.jumpVx = clamp(distance / .8, -220, 220); e.leap = true; Sound.sfx('eldWindup', ELD_VOICE(e)); }
             else if (intent === 'pull') { e.pullT = 1; Sound.sfx('eldWhisper', ELD_VOICE(e)); }
             else if (intent === 'wail') { const ga = Math.atan2(p.y - (e.y + H / 2), px - e.x); eldRing(e, e.x, e.y + H / 2, 12, 88, ga, 1.1, {}); eldRing(e, e.x, e.y + H / 2, 8, 64, ga + Math.PI, 1.3, { rot: .3 }); Sound.sfx('eldMinePop', ELD_VOICE(e)); }
-            else if (intent === 'schism') { const cx = e.x, cy = e.y + H * .45; eldRing(e, cx, cy, 10, 86, base, 1.0, { rot: e.phaseT }); eldRing(e, cx, cy, 10, 70, base + Math.PI, 1.0, { rot: -e.phaseT * 1.3 }); Sound.sfx('eldMinePop', ELD_VOICE(e)); }
+            else if (intent === 'schism') { const cx = e.x, cy = e.y + H * .45; eldRing(e, cx, cy, 10, 86, base, 1.0, { rot: e.phaseT }); eldRing(e, cx, cy, 10, 70, base + Math.PI, 1.0, { rot: -e.phaseT * 1.3 }); Sound.sfx('eldMinePop', ELD_VOICE(e)); Sound.sfx('infWail', ELD_VOICE(e)); }
             else if (intent === 'ring') { const ga = Math.atan2(p.y - (e.y + H / 2), px - e.x); eldRing(e, e.x, e.y + H * .45, 12, 90, ga, 1.1, {}); Sound.sfx('eldOrb', ELD_VOICE(e)); }
             else if (intent === 'spiral') { e.spiral = 16; e.spiralT = 0; e.spiralA = base; Sound.sfx('eldWindup', ELD_VOICE(e)); }
           }
@@ -9583,7 +9668,7 @@
 
       // ---------- bullet behaviour: sine wisps, fused mines, toll-bells that ring on impact ----------
       ELDRITCH.bullet = function (b, dt) {
-        if (b.shape === 'wisp' && b.wisp) b.vy = b.wisp.base + Math.cos(b.age * b.wisp.freq) * b.wisp.amp;
+        if ((b.shape === 'wisp' || b.shape === 'spore') && b.wisp) b.vy = b.wisp.base + Math.cos(b.age * b.wisp.freq) * b.wisp.amp;
         if (b.mine !== undefined) {
           b.mine -= dt; b.tick -= dt;
           if (b.tick <= 0) { b.tick = .22; Sound.sfx('eldMineTick', { pan: 0, vol: .5, key: b.sp }); }
@@ -9611,6 +9696,7 @@
         const cx = b.x + b.w / 2, cy = b.y + b.h / 2, col = b.glow || '#ff9a4d';
         if (b.shape === 'wave') { game.particles.push({ x: cx, y: (b.waveY || FLOOR) - 2, vx: -b.vx * .1, vy: -10 - Math.random() * 20, life: .25, maxLife: .25, color: col, size: 1 }); return; }
         if (b.shape === 'bell') { game.particles.push({ x: cx, y: cy, vx: (Math.random() - .5) * 12, vy: 8 + Math.random() * 12, life: .3, maxLife: .3, color: col, size: 1, type: 'drip' }); return; }
+        if (b.shape === 'spore') { game.particles.push({ x: cx, y: cy, vx: (Math.random() - .5) * 8, vy: 10 + Math.random() * 12, life: .3, maxLife: .3, color: col, size: 1, type: 'drip' }); return; }
         if (b.mine !== undefined) { if (Math.random() < .5) game.particles.push({ type: 'mote', x: cx + (Math.random() - .5) * 12, y: cy + (Math.random() - .5) * 12, vx: 0, vy: -6, life: .3, maxLife: .3, color: col, size: 1 }); return; }
         const ux = b.dirX ?? (Math.sign(b.vx) || 1), uy = b.dirY ?? 0;
         game.particles.push({ x: cx - ux * 5, y: cy - uy * 5, vx: -ux * 18 + (Math.random() - .5) * 16, vy: -uy * 18 + (Math.random() - .5) * 16, life: .22, maxLife: .22, color: Math.random() > .5 ? col : '#0c0716', size: 1, type: 'mote' });
@@ -12600,6 +12686,7 @@
         return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
       }
       function lightSprite(color) {
+        if (corruptMap && corruptMap[color]) color = corruptMap[color];
         let sprite = lightSprites.get(color);
         if (sprite) return sprite;
         sprite = document.createElement('canvas');
@@ -15136,57 +15223,8 @@
           });
         }
       }
-      // 5 — HUSK CANTOR: a suit filled with wrong flesh, head split into a bell-mouth, ribs outside.
-      function drawHuskCantor(e, cam, p) {
-        const { feet, t, wind, breath, seed } = p, d = p.d, b = d.body;
-        const step = e.grounded ? Math.sin(t * 8 + seed) : 0;
-        const crouch = e.chargeTime > 0 ? 3 : 0;
-        artFrame(p, feet, () => {
-          const cy = -crouch + breath * .4;
-          // legs
-          rect(-8, -10 + cy + Math.max(0, step) * 2, 5, 10, b[0]); rect(3, -10 + cy + Math.max(0, -step) * 2, 5, 10, b[0]);
-          rect(-7, -9 + cy, 3, 8, b[1]); rect(4, -9 + cy, 3, 8, b[1]);
-          // suit torso with external ribs
-          fillPoly([[-11, -26 + cy], [-9, -33 + cy], [9, -33 + cy], [11, -26 + cy], [9, -10 + cy], [-9, -10 + cy]], b[0]);
-          fillPoly([[-9, -25 + cy], [-7, -31 + cy], [7, -31 + cy], [9, -25 + cy], [7, -12 + cy], [-7, -12 + cy]], b[1]);
-          for (let i = 0; i < 4; i++) { rect(-9, -28 + i * 4 + cy, 18, 1, b[2]); rect(-9, -28 + i * 4 + cy, 4, 1, b[3]); }
-          // wrong flesh bulge
-          pixelEllipse(4, -20 + cy + Math.sin(t * 3 + seed), 4, 5, d.ichor, 1);
-          // bell-mouth head
-          const open = (e.intent === 'toll' || e.intent === 'fan') ? wind : 0;
-          fillPoly([[-7, -33 + cy], [-5, -40 + cy], [5, -40 + cy], [7, -33 + cy]], b[0]);
-          fillPoly([[-5, -34 + cy], [-3, -39 + cy], [3, -39 + cy], [5, -34 + cy]], b[2]);
-          rect(-4, -37 + cy, 8, 2 + Math.round(open * 4), '#05030a');
-          rect(-3, -36 + cy, 6, 1 + Math.round(open * 3), d.glow);
-          eldEye(0, -39 + cy, 2, d.eye, blinkOf(e, t, seed), 0);
-        });
-      }
-      // 6 — SUTURE SERAPH: four asymmetric membrane wings, a halo of needles, a weeping core.
-      function drawSutureSeraph(e, cam, p) {
-        const { feet, t, wind, breath, seed, sp } = p, d = p.d, b = d.body;
-        const H = sp.h, beat = Math.sin(t * 6 + seed);
-        artFrame(p, feet, () => {
-          const cy = -H / 2 + breath;
-          // wings (asymmetric)
-          for (const [side, len, ph] of [[-1, 14, 0], [1, 12, 1.5], [-1, 9, 3], [1, 15, 4.5]]) {
-            const wy = cy + Math.sin(t * 6 + ph + seed) * 3;
-            fillPoly([[0, cy], [side * len, wy - 5], [side * (len + 3), wy], [side * len, wy + 4]], b[0]);
-            fillPoly([[0, cy], [side * (len - 2), wy - 3], [side * (len), wy], [side * (len - 2), wy + 2]], b[2]);
-            pixelLine(0, cy, side * len, wy, b[1], 1);
-          }
-          // core
-          pixelEllipse(0, cy, 6, 7, b[0], 1); pixelEllipse(0, cy, 4, 5, b[1], 1);
-          eldEye(0, cy, 3, d.eye, blinkOf(e, t, seed), 0);
-          // stitches
-          for (let i = -2; i <= 2; i++) rect(i * 2, cy + 5, 1, 2, b[3]);
-          // weeping
-          if (Math.sin(t * 2 + seed) > .3) rect(0, cy + 7, 1, 3, d.ichor);
-          // needle halo
-          const rot = t * 1.5 + (e.intent === 'halo' ? wind * 2 : 0);
-          for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4; const rx = Math.cos(a) * 11, ry = Math.sin(a) * 8; pixelLine(rx * .7, cy + ry * .7, rx, cy + ry, b[3], 1); }
-          if (e.intent === 'halo') glyphRing(0, cy, 14, 8, rot, d.glow, .3 + wind * .4);
-        });
-      }
+      // 5/6 — HUSK CANTOR + SUTURE SERAPH were organic one-offs; Build 61 rebuilds them (and the whole
+      // infected ladder) as corrupted STEEL LEGION chassis in the HOLLOW CHOIR kit below.
       // 7 — BROOD CHANCEL (T3): a big brood goo; translucent patches show unborn young, many eyes.
       function drawBroodChancel(e, cam, p) {
         const { feet, t, wind, seed, sp } = p, d = p.d, b = d.body;
@@ -15725,12 +15763,106 @@
         });
       }
 
+      // ---------- Build 61 HOLLOW CHOIR: corruption kit. The infected reuse the STEEL LEGION chassis,
+      // but a scoped colour remap turns every lamp / thruster sickly, and a goo-kit overgrowth of
+      // flesh, wrong eyes and tendrils makes them read as consumed rather than merely repainted. ------
+      function corruptLamps(d) {
+        const glow = d.glow, hi = tintMix(glow, '#ffffff', .55), dim = tintMix(glow, '#05030a', .72);
+        return { '#7ff0e0': glow, '#ffb45a': glow, '#ff3b44': '#ff4636', '#ffa090': hi, '#40181c': dim,
+          '#ff7a3c': glow, '#ffe08a': hi, '#ff8a3c': glow };
+      }
+      function gooGrow(p, x, y, r, R) {
+        const pts = [];
+        for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, m = 1 + .18 * Math.sin(p.t * 2 + i * 1.7 + p.seed); pts.push([x + Math.cos(a) * r * m, y + Math.sin(a) * r * m]); }
+        gooVolume(pts, R, r * 2, r * 2, x, y);
+      }
+      function corruptionOverlay(e, cam, p, tier) {
+        const { feet, t, seed, sp } = p, d = p.d, R = gooRamp(d);
+        const W = sp.w, H = sp.h, k = mechAggro(e), cy = -H * .5;
+        artFrame(p, feet, () => {
+          g.save(); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
+          g.globalAlpha = clamp(.12 + k * .18 + Math.sin(t * 2.4 + seed) * .04, 0, .5);
+          g.drawImage(lightSprite(d.glow), -W * .7, cy - H * .6, W * 1.4, H * 1.2);
+          g.restore(); g.imageSmoothingEnabled = false;
+          glyphRing(0, cy, W * .62 + 2 + Math.sin(t * 2 + seed) * 2, 7 + tier * 2, t * 1.3, d.glow, .16 + k * .3);
+          const growths = 1 + tier;
+          for (let i = 0; i < growths; i++) {
+            const a = seed * .7 + i * 2.4, gx = Math.cos(a) * W * .34, gy = cy + Math.sin(a * 1.7) * H * .3;
+            gooGrow(p, gx, gy, W * (.1 + .04 * ((i + tier) % 3)), R);
+          }
+          for (let i = 0; i < tier; i++) {
+            const a = seed * 1.3 + i * 2.1, ex = Math.cos(a) * W * .26, ey = cy + Math.sin(a) * H * .2;
+            gooEye(ex, ey, 1.6 + tier * .3, d.eye, blinkOf(e, t, seed + i * 3), 0);
+          }
+          if (tier >= 2) for (let i = 0; i < tier - 1; i++) {
+            const side = i % 2 ? 1 : -1;
+            tentacle(side * W * .3, cy + H * .12, W * (.28 + .08 * i), side > 0 ? -.3 : Math.PI + .3, 5, t * 1.2 + i, 3, [d.body[0], d.body[1], R.skin], d.glow);
+          }
+          const feetY = e.y + H, clear = Math.max(0, surfaceBelow(e.x, feetY).y - feetY);
+          if (clear > 2 || sp.air) {
+            const len = Math.min(3 + (Math.sin(t * 1.6 + seed) * .5 + .5) * H * .2, sp.air ? H * .3 : clear);
+            rect(-W * .1, cy + H * .4, 1, len, d.ichor); rect(W * .15, cy + H * .35, 1, len * .7, R.mid);
+          }
+        });
+      }
+      function drawInfectedMech(e, cam, p, baseDraw, tier) {
+        const d = p.d;
+        if (!d.lamps) d.lamps = corruptLamps(d);
+        corruptMap = d.lamps;
+        try { baseDraw(e, cam, p); } finally { corruptMap = null; }
+        corruptionOverlay(e, cam, p, tier);
+      }
+      const drawHusk = (e, cam, p) => drawInfectedMech(e, cam, p, drawRivet, 1);
+      const drawHuskCantor = (e, cam, p) => drawInfectedMech(e, cam, p, drawPiston, 2);
+      const drawOssuary = (e, cam, p) => drawInfectedMech(e, cam, p, drawBulwark, 3);
+      const drawPyre = (e, cam, p) => drawInfectedMech(e, cam, p, drawRegent, 4);
+      const drawDirge = (e, cam, p) => drawInfectedMech(e, cam, p, drawOculus, 1);
+      const drawSutureSeraph = (e, cam, p) => drawInfectedMech(e, cam, p, drawVector, 2);
+      const drawThrenody = (e, cam, p) => drawInfectedMech(e, cam, p, drawPrism, 3);
+      const drawRequiem = (e, cam, p) => drawInfectedMech(e, cam, p, drawHalo, 4);
+      const drawVigil = (e, cam, p) => drawInfectedMech(e, cam, p, drawPanopticon, 5);
+      // THE CHIASM (amalgam, T5): a brand-new fused model — half broken command chassis, half consuming
+      // goo mass, a central maw, a crown of mismatched eyes, thruster skirt and counter-rotating rings.
+      function drawAmalgam(e, cam, p) {
+        const { feet, t, wind, breath, seed } = p, d = p.d, b = d.body, R = gooRamp(d);
+        const k = mechAggro(e), pulse = 1 + Math.sin(t * 3 + seed) * .1, hov = e.hovering ? 1 : 0;
+        if (!d.lamps) d.lamps = corruptLamps(d);
+        corruptMap = d.lamps;
+        artFrame(p, feet, () => {
+          const cy = breath * .6;
+          for (const tx of [-16, -5, 6, 17]) { mechBox(tx - 3, -8 + cy, 6, 5, b); mechThrust(tx, -3 + cy, 14, .6 + hov * .4, t); }
+          fillPoly([[-22, -14 + cy], [-20, -50 + cy], [-2, -54 + cy], [-2, -12 + cy]], b[0]);
+          fillPoly([[-19, -16 + cy], [-17, -48 + cy], [-4, -51 + cy], [-4, -14 + cy]], b[1]);
+          mechGlint(-16, -46 + cy, 8);
+          for (let i = 0; i < 3; i++) { mechRivet(-16, -40 + i * 9 + cy, b); rect(-18, -36 + i * 9 + cy, 12, 1, b[0]); }
+          mechLight(-11, -30 + cy, 3, k);
+          const mass = [];
+          for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, m = 1 + .1 * Math.sin(t * 1.3 + a * 3 + seed); mass.push([12 + Math.cos(a) * 11 * m, -32 + cy + Math.sin(a) * 20 * m]); }
+          gooVolume(mass, R, 22, 40, 12, -32 + cy); gooPores(p, 22, 44, R, 6);
+          gooMaw(0, -28 + cy, 8 * pulse, (e.intent ? wind : .2) + .2, 6, d.glow);
+          gooEye(-10, -48 + cy, 3, d.eye, blinkOf(e, t, seed), 0);
+          gooEye(8, -50 + cy, 2.4, d.eye, blinkOf(e, t, seed + 2), 0);
+          gooEye(14, -40 + cy, 2, d.eye, blinkOf(e, t, seed + 4), 0);
+          gooEye(-4, -42 + cy, 1.8, d.eye, blinkOf(e, t, seed + 6), 0);
+          for (let i = 0; i < 3; i++) { const side = i % 2 ? 1 : -1; tentacle(side * 14, -12 + cy, 16 + i * 3, side > 0 ? .4 : Math.PI - .4, 6, t * 1.1 + i, 3, [b[0], R.mid, R.skin], d.glow); }
+          const rot = t * 1.4;
+          g.save(); g.globalAlpha = .7;
+          for (let i = 0; i < 12; i++) { const a = rot + i * Math.PI / 6; rect(Math.cos(a) * 24 - 1, -28 + cy + Math.sin(a) * 8 - 1, 2, 2, b[3]); }
+          for (let i = 0; i < 12; i++) { const a = -rot * 1.3 + i * Math.PI / 6; rect(Math.cos(a) * 20 - 1, -28 + cy + Math.sin(a) * 13 - 1, 2, 2, d.glow); }
+          g.restore();
+          if (e.intent) glyphRing(0, -28 + cy, 26 + wind * 4, 12, t * 2, d.glow, .25 + wind * .35);
+        });
+        corruptMap = null;
+      }
+
       const ELD_DRAW = {
         robot: drawRivet, enforcer: drawPiston, slime: drawGraveMilk, sentry: drawOculus, ceiling: drawChoirOfOne,
         sentry2: drawVector, sentry3: drawPrism, sentry4: drawHalo, sentryBoss: drawPanopticon,
-        infected: drawHuskCantor, infectedSentry: drawSutureSeraph, bigslime: drawBroodChancel, warden: drawBulwark,
+        husk: drawHusk, infected: drawHuskCantor, ossuary: drawOssuary, pyre: drawPyre,
+        dirge: drawDirge, infectedSentry: drawSutureSeraph, threnody: drawThrenody, requiem: drawRequiem, vigil: drawVigil,
+        bigslime: drawBroodChancel, warden: drawBulwark,
         hunter: drawFeverApostle, wardenPrime: drawRegent, alphaHunter: drawSpineThrone,
-        foreman: drawMarshal, tarmother: drawMotherBelow, amalgam: drawTheChiasm, nullCantor: drawTheUnchoir
+        foreman: drawMarshal, tarmother: drawMotherBelow, amalgam: drawAmalgam, nullCantor: drawTheUnchoir
       };
 
       // ---------- telegraphs: every pattern shows its intent before it fires ----------
@@ -15738,9 +15870,9 @@
         const d = p.d, sp = p.sp, glow = d.glow;
         const k = e.intent ? clamp(1 - e.windup / Math.max(.001, e.windupMax || 1), 0, 1) : 0;
         const it = e.intent;
-        if ((it === 'fan' || it === 'burst' || it === 'cross' || it === 'volley') && e.aimLock) {
-          const n = it === 'cross' ? 5 : it === 'fan' && (e.species === 'wardenPrime' || e.kind === 'boss') ? 5 : it === 'volley' ? 3 : 3;
-          drawAimFan(e.aimLock, cam, n, it === 'cross' ? .22 : .12, glow, .5 + k * .3, 132);
+        if ((it === 'fan' || it === 'burst' || it === 'cross' || it === 'volley' || it === 'spore') && e.aimLock) {
+          const n = it === 'cross' ? 5 : it === 'fan' && (e.species === 'wardenPrime' || e.kind === 'boss') ? 5 : it === 'spore' && sp.tier >= 3 ? 5 : 3;
+          drawAimFan(e.aimLock, cam, n, it === 'cross' ? .22 : it === 'spore' ? .16 : .12, glow, .5 + k * .3, 132);
         }
         if ((it === 'toll' || it === 'pyre') && e.lob) { drawLobArc(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow, e.lobs ? .2 : 0); drawLobTarget(e.x + (e.dir || 1) * 12, e.y + 10, e.lob, cam, glow); }
         // Goo spit fires from the mouth (e.x, e.y+4) — draw the arc + landing target from that exact point.
@@ -15813,6 +15945,12 @@
           g.save(); g.globalAlpha = .4 + k * .4;
           for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + b.age * 3; rect(cx + Math.cos(a) * (7 + k * 5) - 1, cy + Math.sin(a) * (7 + k * 5) - 1, 2, 2, col); }
           g.restore();
+        } else if (b.shape === 'spore') {
+          pixelCircle(cx, cy, 5, '#05030a');
+          pixelCircle(cx, cy, 4, col);
+          pixelCircle(cx, cy - 1, 2.5, tintMix(col, '#ffffff', .4));
+          rect(cx - 1, cy + 3, 2, 3, col); rect(cx - 1, cy + 6, 1, 2, tintMix(col, '#05030a', .4));
+          rect(cx - 1, cy - 2, 1, 1, '#ffffff');
         } else { // orb / wisp
           pixelCircle(cx, cy, 5, '#05030a');
           pixelCircle(cx, cy, 4, col);
@@ -15830,13 +15968,21 @@
           intent: null, windup: 0, windupMax: 1, squash: 0, phase: 0, phaseT: 0, awareness: 1, openT: 0,
           chargeTime: 0, dying: false, deathK: 0, hitT: 0 };
       }
+      // Build 61: the roster outgrew one screen, so the catalog pages (10 per page). Tap advances the
+      // page; after the last page it wraps and switches deck. catalogPage is shared with the tap handler.
+      let catalogPage = 0;
+      const CATALOG_COLS = 5, CATALOG_PER_PAGE = 10;
+      const catalogKeys = () => Object.keys(SPECIES).filter(k => !SPECIES[k].retired);
+      ELDRITCH.catalogPages = () => Math.max(1, Math.ceil(catalogKeys().length / CATALOG_PER_PAGE));
       ELDRITCH.catalog = function () {
-        const W = scene.width, cols = 5, cell = 84, gap = 6;
+        const W = scene.width, cols = CATALOG_COLS, cell = 84, gap = 6;
         const startX = Math.round((W - (cols * cell + (cols - 1) * gap)) / 2);
         rect(0, 0, W, BASE_H, '#0c0a14');
-        const keys = Object.keys(SPECIES).filter(k => !SPECIES[k].retired);
-        label(`THE CHOIR BELOW (${keys.length}) - ${deckTheme.toUpperCase()} DECK - Build ${BUILD} - tap to switch deck`, startX, 11, '#e8e4d9', 5);
-        keys.forEach((key, i) => {
+        const keys = catalogKeys(), pages = ELDRITCH.catalogPages();
+        catalogPage = clamp(catalogPage, 0, pages - 1);
+        const pageKeys = keys.slice(catalogPage * CATALOG_PER_PAGE, (catalogPage + 1) * CATALOG_PER_PAGE);
+        label(`THE CHOIR BELOW (${keys.length}) - ${deckTheme.toUpperCase()} DECK - Build ${BUILD} - page ${catalogPage + 1}/${pages} - tap: next`, startX, 11, '#e8e4d9', 5);
+        pageKeys.forEach((key, i) => {
           const sp = SPECIES[key], cx = startX + (i % cols) * (cell + gap), cy = 18 + Math.floor(i / cols) * (cell + 16);
           rect(cx, cy, cell, cell, '#16121f');
           rect(cx, cy, cell, 1, '#241c30');
@@ -16898,7 +17044,9 @@
       if (catalogMode) {
         measureCatalog();
         canvas.addEventListener('pointerdown', () => {
-          deckTheme = THEME_NAMES[(THEME_NAMES.indexOf(deckTheme) + 1) % THEME_NAMES.length];
+          const pages = ELDRITCH.catalogPages ? ELDRITCH.catalogPages() : 1;
+          catalogPage++;
+          if (catalogPage >= pages) { catalogPage = 0; deckTheme = THEME_NAMES[(THEME_NAMES.indexOf(deckTheme) + 1) % THEME_NAMES.length]; }
         });
       }
       setMode(catalogMode ? 'catalog' : 'splash');

@@ -53,6 +53,13 @@
         if (b) { b.shape = 'wisp'; b.wisp = { amp: o.amp || 26, freq: o.freq || 7, base: uy * speed }; b.vx = ux * speed; }
         return b;
       }
+      // Build 61 HOLLOW CHOIR spore: a slow, weaving ichor droplet that sheds a drip trail. The infected
+      // signature projectile — reads as something coughed up rather than fired.
+      function eldSpore(e, mx, my, ux, uy, speed, o = {}) {
+        const b = eldOrb(e, mx, my, ux, uy, speed, o);
+        if (b) { b.shape = 'spore'; b.wisp = { amp: o.amp || 16, freq: o.freq || 5, base: uy * speed }; b.vx = ux * speed; }
+        return b;
+      }
       function eldBell(e, sx, sy, lob, o = {}) {
         return eldPush({ sp: e.species, x: sx - 5, y: sy - 5, w: 10, h: 10, vx: lob.vx, vy: lob.vy, g: lob.g, dirX: Math.sign(lob.vx) || 1, dirY: 0, life: 3, glow: o.glow, shape: 'bell', bell: true, ring: o.ring || 6, ringSpeed: o.ringSpeed || 70 });
       }
@@ -169,7 +176,7 @@
         if (e.intent) {
           e.windup -= dt;
           e.mvx = (e.mvx || 0) * (1 - Math.min(1, dt * 9));
-          if ((e.intent === 'fan' || e.intent === 'burst') && e.windup <= e.windupMax * .24) eldLockAim(e, p);
+          if ((e.intent === 'fan' || e.intent === 'burst' || e.intent === 'spore') && e.windup <= e.windupMax * .24) eldLockAim(e, p);
           if ((e.intent === 'toll' || e.intent === 'pyre') && e.windup <= e.windupMax * .28 && !e.lob) {
             e.lob = lobAt(e.x + e.dir * 12, e.y + 10, p, .95);
             if (e.intent === 'pyre') e.lobs = tarFanLobs(e.x + e.dir * 12, e.y + 10, p, .2, 3, 1);
@@ -182,13 +189,17 @@
               const n = e.species === 'wardenPrime' ? 5 : 3;
               eldFan(e, aim.mx, aim.my, base, n, .12, A.shotSpeed + 16, 'shard');
               eldMuzzle(e, aim.mx, aim.my); Sound.sfx('eldShard', ELD_VOICE(e)); e.intent = null; e.aimLock = null;
+            } else if (e.intent === 'spore') {
+              const n = sp.tier >= 3 ? 5 : 3;
+              for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * .16; eldSpore(e, aim.mx, aim.my, Math.cos(a), Math.sin(a), A.shotSpeed + 4, { amp: 16, freq: 5 }); }
+              eldMuzzle(e, aim.mx, aim.my); Sound.sfx('infSpore', ELD_VOICE(e)); e.intent = null; e.aimLock = null;
             } else if (e.intent === 'burst') { e.volley = 3; e.volleyT = 0; }
             else if (e.intent === 'toll') {
               eldBell(e, e.x + dir * 12, e.y + 10, e.lob || lobAt(e.x + dir * 12, e.y + 10, p, .95), { ring: 6 });
-              eldMuzzle(e, e.x + dir * 12, e.y + 10); Sound.sfx('eldBell', ELD_VOICE(e)); e.intent = null; e.lob = null;
+              eldMuzzle(e, e.x + dir * 12, e.y + 10); Sound.sfx('eldBell', ELD_VOICE(e)); if (sp.infected) Sound.sfx('infWail', ELD_VOICE(e)); e.intent = null; e.lob = null;
             } else if (e.intent === 'pyre') {
               for (const lob of (e.lobs || tarFanLobs(e.x + dir * 12, e.y + 10, p, .2, 3, 1))) eldBell(e, e.x + dir * 12, e.y + 10, lob, { ring: 3, ringSpeed: 60 });
-              Sound.sfx('eldBell', ELD_VOICE(e)); e.intent = null; e.lob = null; e.lobs = null;
+              Sound.sfx('eldBell', ELD_VOICE(e)); if (sp.infected) Sound.sfx('infWail', ELD_VOICE(e)); e.intent = null; e.lob = null; e.lobs = null;
             } else if (e.intent === 'wave') {
               eldWave(e, e.x, e.y + H, -1); eldWave(e, e.x, e.y + H, 1); e.squash = .6; e.intent = null; e.recover = .26;
             } else { e.chargeTime = .46; Sound.sfx('eldWindup', ELD_VOICE(e)); e.intent = null; }
@@ -229,11 +240,17 @@
           const r = Math.random();
           if (e.species === 'robot') intent = r < .6 ? 'fan' : 'gnash';
           else if (e.species === 'enforcer') intent = r < .55 ? 'burst' : 'fan';
-          else if (e.species === 'infected') intent = r < .55 ? 'fan' : 'toll';
+          else if (sp.infected) {
+            // HOLLOW CHOIR robots: spore clouds + tolling bells, escalating with tier.
+            if (sp.tier <= 1) intent = r < .5 ? 'spore' : r < .8 ? 'fan' : 'gnash';
+            else if (sp.tier === 2) intent = r < .4 ? 'spore' : r < .7 ? 'toll' : 'fan';
+            else if (sp.tier === 3) intent = r < .35 ? 'spore' : r < .6 ? 'burst' : r < .85 ? 'pyre' : 'gnash';
+            else intent = r < .3 ? 'spore' : r < .55 ? 'pyre' : r < .8 ? 'wave' : 'gnash';
+          }
           else if (e.species === 'warden') intent = r < .5 ? 'burst' : 'gnash';
           else intent = levelGap < 18 && r < .3 ? 'wave' : r < .5 ? 'fan' : r < .78 ? 'pyre' : 'gnash';
           if (levelGap > 12 && intent === 'gnash') intent = 'fan';
-          const wind = intent === 'fan' || intent === 'burst' || intent === 'toll' || intent === 'pyre' ? A.windShot : A.windCharge;
+          const wind = intent === 'fan' || intent === 'burst' || intent === 'toll' || intent === 'pyre' || intent === 'spore' ? A.windShot : A.windCharge;
           beginAttack(e, A, intent, wind, null);
           Sound.sfx('eldWindup', ELD_VOICE(e));
           e.dir = Math.sign(distance) || e.dir; e.chargeDir = e.dir; e.aimLock = null; e.lob = null; e.lobs = null;
@@ -483,10 +500,15 @@
         }
         if (e.intent) {
           e.windup -= dt;
-          if (e.intent === 'volley' && !e.aimLock && e.windup <= e.windupMax * .24) e.aimLock = sentryAim(e, p);
+          if ((e.intent === 'volley' || e.intent === 'spore') && !e.aimLock && e.windup <= e.windupMax * .24) e.aimLock = sentryAim(e, p);
           if (e.intent === 'crossbells' && !e.lobs && e.windup <= e.windupMax * .28) e.lobs = tarCrossLobs(e.x, e.y + sp.h - 1, p, 1.2);
           if (e.windup <= 0) {
             if (e.intent === 'volley') { e.volley = 3; e.volleyT = 0; }
+            else if (e.intent === 'spore') {
+              const aim = e.aimLock || sentryAim(e, p), base = Math.atan2(aim.uy, aim.ux), n = sp.tier >= 3 ? 5 : 3;
+              for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * .18; eldSpore(e, aim.mx, aim.my, Math.cos(a), Math.sin(a), A.shotSpeed + 8, { amp: 14, freq: 4 }); }
+              eldMuzzle(e, aim.mx, aim.my); Sound.sfx('infSpore', ELD_VOICE(e));
+            }
             else if (e.intent === 'mine') { eldMine(e, e.x, e.y + sp.h + 6, { fuse: 1.15, pop: 4 }); Sound.sfx('eldOrb', ELD_VOICE(e)); }
             else if (e.intent === 'halo') {
               const ga = Math.atan2(p.y + p.h / 2 - (e.y + sp.h / 2), px - e.x);
@@ -503,7 +525,14 @@
         e.attackTimer -= dt;
         if (active && Math.abs(distance) < A.reach + 40 && canAttack(e, A)) {
           let intent;
-          if (sp.infected) intent = Math.random() < .5 ? 'halo' : 'crossbells';
+          if (sp.infected) {
+            // HOLLOW CHOIR sentries: weeping halos, suture cross-bells and spore clouds, tier-scaled.
+            const r = Math.random();
+            if (sp.tier <= 1) intent = r < .5 ? 'volley' : r < .8 ? 'spore' : 'mine';
+            else if (sp.tier === 2) intent = r < .4 ? 'halo' : r < .7 ? 'crossbells' : 'spore';
+            else if (sp.tier === 3) intent = r < .35 ? 'halo' : r < .6 ? 'crossbells' : r < .85 ? 'spore' : 'volley';
+            else intent = r < .3 ? 'halo' : r < .55 ? 'crossbells' : r < .8 ? 'spore' : 'mine';
+          }
           else {
             // Build 57 sentry ladder: T1 basic volley/mine; higher tiers add halo rings + cross-bells.
             const r = Math.random();
@@ -672,7 +701,7 @@
             else if (intent === 'pounce') { e.grounded = false; e.surface = null; e.vy = -280; e.jumpVx = clamp(distance / .8, -220, 220); e.leap = true; Sound.sfx('eldWindup', ELD_VOICE(e)); }
             else if (intent === 'pull') { e.pullT = 1; Sound.sfx('eldWhisper', ELD_VOICE(e)); }
             else if (intent === 'wail') { const ga = Math.atan2(p.y - (e.y + H / 2), px - e.x); eldRing(e, e.x, e.y + H / 2, 12, 88, ga, 1.1, {}); eldRing(e, e.x, e.y + H / 2, 8, 64, ga + Math.PI, 1.3, { rot: .3 }); Sound.sfx('eldMinePop', ELD_VOICE(e)); }
-            else if (intent === 'schism') { const cx = e.x, cy = e.y + H * .45; eldRing(e, cx, cy, 10, 86, base, 1.0, { rot: e.phaseT }); eldRing(e, cx, cy, 10, 70, base + Math.PI, 1.0, { rot: -e.phaseT * 1.3 }); Sound.sfx('eldMinePop', ELD_VOICE(e)); }
+            else if (intent === 'schism') { const cx = e.x, cy = e.y + H * .45; eldRing(e, cx, cy, 10, 86, base, 1.0, { rot: e.phaseT }); eldRing(e, cx, cy, 10, 70, base + Math.PI, 1.0, { rot: -e.phaseT * 1.3 }); Sound.sfx('eldMinePop', ELD_VOICE(e)); Sound.sfx('infWail', ELD_VOICE(e)); }
             else if (intent === 'ring') { const ga = Math.atan2(p.y - (e.y + H / 2), px - e.x); eldRing(e, e.x, e.y + H * .45, 12, 90, ga, 1.1, {}); Sound.sfx('eldOrb', ELD_VOICE(e)); }
             else if (intent === 'spiral') { e.spiral = 16; e.spiralT = 0; e.spiralA = base; Sound.sfx('eldWindup', ELD_VOICE(e)); }
           }
@@ -722,7 +751,7 @@
 
       // ---------- bullet behaviour: sine wisps, fused mines, toll-bells that ring on impact ----------
       ELDRITCH.bullet = function (b, dt) {
-        if (b.shape === 'wisp' && b.wisp) b.vy = b.wisp.base + Math.cos(b.age * b.wisp.freq) * b.wisp.amp;
+        if ((b.shape === 'wisp' || b.shape === 'spore') && b.wisp) b.vy = b.wisp.base + Math.cos(b.age * b.wisp.freq) * b.wisp.amp;
         if (b.mine !== undefined) {
           b.mine -= dt; b.tick -= dt;
           if (b.tick <= 0) { b.tick = .22; Sound.sfx('eldMineTick', { pan: 0, vol: .5, key: b.sp }); }
@@ -750,6 +779,7 @@
         const cx = b.x + b.w / 2, cy = b.y + b.h / 2, col = b.glow || '#ff9a4d';
         if (b.shape === 'wave') { game.particles.push({ x: cx, y: (b.waveY || FLOOR) - 2, vx: -b.vx * .1, vy: -10 - Math.random() * 20, life: .25, maxLife: .25, color: col, size: 1 }); return; }
         if (b.shape === 'bell') { game.particles.push({ x: cx, y: cy, vx: (Math.random() - .5) * 12, vy: 8 + Math.random() * 12, life: .3, maxLife: .3, color: col, size: 1, type: 'drip' }); return; }
+        if (b.shape === 'spore') { game.particles.push({ x: cx, y: cy, vx: (Math.random() - .5) * 8, vy: 10 + Math.random() * 12, life: .3, maxLife: .3, color: col, size: 1, type: 'drip' }); return; }
         if (b.mine !== undefined) { if (Math.random() < .5) game.particles.push({ type: 'mote', x: cx + (Math.random() - .5) * 12, y: cy + (Math.random() - .5) * 12, vx: 0, vy: -6, life: .3, maxLife: .3, color: col, size: 1 }); return; }
         const ux = b.dirX ?? (Math.sign(b.vx) || 1), uy = b.dirY ?? 0;
         game.particles.push({ x: cx - ux * 5, y: cy - uy * 5, vx: -ux * 18 + (Math.random() - .5) * 16, vy: -uy * 18 + (Math.random() - .5) * 16, life: .22, maxLife: .22, color: Math.random() > .5 ? col : '#0c0716', size: 1, type: 'mote' });

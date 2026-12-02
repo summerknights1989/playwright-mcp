@@ -3,9 +3,10 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 60 — "POLISH CORRECTIONS" (inter-room gate seals behind + room starts on seal;
-  elevator midline wiring with solid side rails; ship flies in from off-screen on return-from-pause;
-  on top of Build 59 "POLISH BATCH")
+- **Current build:** 61 — "HOLLOW CHOIR" (full 5-tier infected-robot column + full 5-tier infected-sentry
+  column; infected reuse the new robot/sentry models with corrupted palette/attacks/aura/details/VFX/SFX,
+  scarier and more ominous; amalgam is an entirely new fused model; uncommon on-death drop of 1–2 T1 slimes;
+  on top of Build 60 "POLISH CORRECTIONS")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -16,21 +17,59 @@ concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives
   title/pause predate §4 (pause already shares the title backdrop, Build 41–42); a dedicated menu-compliance
   pass is available on request, not yet authorized. Game artifact unchanged by this docs update (BUILD 58).
 
-## Roster target — the 20-enemy grid (4 categories × 5 tiers)
+## Roster target — the grid (now 6 columns × 5 tiers, 27 species keys)
 
 One mob of each category per tier. Categories: **Slime** (done, Builds 53–55), **Sentry** (uninfected air,
-done Build 57), **Uninfected robot** (ground; T4/T5 thruster-hover, done Build 57), **Infected robot** (later
-pass). Sentries are NOT infected; `infectedSentry` belongs to the infected-robot category.
+done Build 57), **Uninfected robot** (ground; T4/T5 thruster-hover, done Build 57), **Infected robot**
+(done Build 61), **Infected sentry** (done Build 61). Build 61 added the two infected columns: the infected
+reuse the new robot/sentry silhouettes but are corrupted in color/attacks/aura/details/VFX/SFX, and read
+scarier and more ominous than the clean legion. The uninfected sentry column itself stays uninfected.
 
-| Tier | Slime (done) | Sentry (done) | Uninfected robot (done) | Infected robot |
-|------|--------------|---------------|-------------------------|----------------|
-| T1 | GRAVE MILK | **OCULUS MK.I** | **RIVET MK.I** | (later) |
-| T2 | FEVER APOSTLE | **VECTOR MK.II** (new) | **PISTON MK.II** (new) | HUSK CANTOR |
-| T3 | BROOD CHANCEL | **PRISM MK.III** (new) | **BULWARK MK.III** | (later) |
-| T4 | SPINE THRONE | **HALO MK.IV** (new) | **REGENT MK.IV** (hover) | (later) |
-| T5 | MOTHER BELOW | **PANOPTICON MK.V** (new, dev-only) | **MARSHAL MK.V** (hover) | (later) |
+| Tier | Slime | Sentry (clean) | Robot (clean) | Infected robot | Infected sentry |
+|------|-------|----------------|---------------|----------------|-----------------|
+| T1 | GRAVE MILK | OCULUS MK.I | RIVET MK.I | **HOLLOW RIVET** | **DIRGE OCULUS** |
+| T2 | FEVER APOSTLE | VECTOR MK.II | PISTON MK.II | **GRIEF HUSK** | **SUTURE KITE** |
+| T3 | BROOD CHANCEL | PRISM MK.III | BULWARK MK.III | **OSSUARY BULWARK** | **THRENODY PRISM** |
+| T4 | SPINE THRONE | HALO MK.IV | REGENT MK.IV (hover) | **PYRE REGENT** (hover) | **REQUIEM HALO** |
+| T5 | MOTHER BELOW | PANOPTICON MK.V (dev-only) | MARSHAL MK.V (hover) | **CHIASM ENGINE** (boss, new model) | **VIGIL PANOPTICON** |
 
-## Build 60 — POLISH CORRECTIONS (this pass)
+27 species keys = the original 20 + 7 new (`husk`, `ossuary`, `pyre`, `dirge`, `threnody`, `requiem`, `vigil`);
+`infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
+catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
+
+## Build 61 — HOLLOW CHOIR (this pass)
+
+User: *"Add the new 5 infected sentries, and overhaul the 5 infected robots. Use the new sentry and robot
+models (except amalgam it must be a new model) but a distinct change on their color, atks, aura, sprites,
+details, vfx, and sfx; overall design and feel. They feel more scary and ominous than the uninfected ones.
+Some drop 1-2 T1 slimes but uncommon."*
+
+1. **Two full infected columns (T1–T5).** Robot: HOLLOW RIVET → GRIEF HUSK → OSSUARY BULWARK → PYRE REGENT
+   (hover) → CHIASM ENGINE (boss). Sentry: DIRGE OCULUS → SUTURE KITE → THRENODY PRISM → REQUIEM HALO →
+   VIGIL PANOPTICON. T1 infected are MC-height (26px); each ladder's size strictly increases; five distinct
+   form factors per column (reusing the clean robot/sentry models, not scaled variants).
+2. **Corruption kit (`85-eldritch-render.js`).** `drawInfectedMech` wraps the clean model draw with a
+   `corruptMap` hex remap (oxidized green-black chassis, red aggression eyes) applied in `lookColor`
+   (`10-core`) and `lightSprite` (`70-world`) *before* tint/cache so infected palettes never poison the
+   clean cache. `corruptionOverlay` adds a miasma aura, glyph ring, tier-scaled goo growths, red goo-eyes,
+   tentacles (≥T2) and ichor drips — so every tier differs in color, aura, sprite details and VFX.
+3. **New amalgam model.** `drawAmalgam` is an entirely new fused boss: half broken chassis / half goo mass,
+   toothed goo maw, four-eye crown, tentacles, counter-rotating rings and a four-thruster hover skirt.
+4. **Distinct attacks + SFX.** Infected fire weaving `spore` projectiles (`eldSpore`, drip trail) plus
+   tier-scaled fan/toll/pyre/halo/crossbells/mine intents. Two new parametric voices — `infSpore` (wet
+   squelch) and `infWail` (dissonant choir wail) — registered in `SFX_KEYS` and synthesized per-species in
+   `30-audio.js`, so each infected unit sounds like the same organism in a lower, wetter register.
+5. **Uncommon slime drop.** On death, infected have a ~24% chance (`burstSpawn`, `60-enemies`) to release
+   1–2 T1 GRAVE MILK slimes (`slime`), most kills drop nothing. Verified uncommon (some-but-not-all) and
+   capped at 2 in the smoke.
+6. **Baseline + catalog.** `?mobs=classic` stays reachable (infected overhaul is eldritch-only). The mob
+   catalog pages 10-per-page to fit 27 keys on the fixed 240px scene.
+
+Proofs: `shots/b61-infected-robot-ladder.png`, `shots/b61-infected-sentry-ladder.png`,
+`shots/b61-infected-vs-clean.png`, `shots/b61-amalgam-new-model.png`, `shots/b61-spore-attack.png`,
+`shots/b61-catalog-paging.png`. Smokes: 186/186 eldritch + 128/128 classic.
+
+## Build 60 — POLISH CORRECTIONS
 
 User clarified three Build 59 items; corrected and verified:
 

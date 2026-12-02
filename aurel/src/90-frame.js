@@ -1042,7 +1042,9 @@
       if (catalogMode) {
         measureCatalog();
         canvas.addEventListener('pointerdown', () => {
-          deckTheme = THEME_NAMES[(THEME_NAMES.indexOf(deckTheme) + 1) % THEME_NAMES.length];
+          const pages = ELDRITCH.catalogPages ? ELDRITCH.catalogPages() : 1;
+          catalogPage++;
+          if (catalogPage >= pages) { catalogPage = 0; deckTheme = THEME_NAMES[(THEME_NAMES.indexOf(deckTheme) + 1) % THEME_NAMES.length]; }
         });
       }
       setMode(catalogMode ? 'catalog' : 'splash');

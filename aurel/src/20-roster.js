@@ -15,8 +15,18 @@
         sentry3: { kind: 'sentry', tier: 3, hp: TIER3_HP, w: 38, h: 34, name: 'PRISM MK.III', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
         sentry4: { kind: 'sentry', tier: 4, hp: TIER4_HUNTER_HP, w: 42, h: 38, name: 'HALO MK.IV', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
         ceiling: { kind: 'ceiling', tier: 2, hp: TIER2_HP, w: 24, h: 16, name: 'CHOIR DRIP', design: 'choir', glow: '#b698de', organic: true, ceiling: true },
-        infected: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 34, h: 39, name: 'GRIEF HUSK', design: 'grief', glow: '#b698de', organic: true, infected: true, scale: 1.3 },
-        infectedSentry: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 21, name: 'SUTURE KITE', design: 'suture', glow: '#b698de', organic: true, air: true, infected: true, scale: 1.3 },
+        // Build 61 THE HOLLOW CHOIR: infected robot + sentry ladders (T1–T5). They reuse the STEEL
+        // LEGION chassis but the corruption remaps every lamp/thruster to a sickly palette, wraps the
+        // hull in goo growths, and swaps the moveset/voice. Amalgam (T5) is a brand-new fused model.
+        husk: { kind: 'walker', tier: 1, hp: TIER1_HP, w: 20, h: 26, name: 'HOLLOW RIVET', design: 'rivet', glow: '#9dff5a', infected: true, scale: 1, family: 'robot', mech: true },
+        infected: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 26, h: 32, name: 'GRIEF HUSK', design: 'grief', glow: '#9dff5a', infected: true, scale: 1, family: 'robot', mech: true },
+        ossuary: { kind: 'walker', tier: 3, hp: TIER3_HP, w: 32, h: 40, name: 'OSSUARY BULWARK', design: 'lockjaw', glow: '#7dff8a', infected: true, scale: 1, family: 'robot', mech: true, armored: true },
+        pyre: { kind: 'walker', tier: 4, hp: TIER4_WARDEN_HP, w: 36, h: 46, name: 'PYRE REGENT', design: 'regent', glow: '#5affb0', infected: true, scale: 1, family: 'robot', mech: true, armored: true, hover: true },
+        dirge: { kind: 'sentry', tier: 1, hp: TIER1_HP, w: 30, h: 26, name: 'DIRGE OCULUS', design: 'kestrel', glow: '#9dff5a', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
+        infectedSentry: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 30, name: 'SUTURE KITE', design: 'suture', glow: '#9dff5a', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
+        threnody: { kind: 'sentry', tier: 3, hp: TIER3_HP, w: 38, h: 34, name: 'THRENODY PRISM', design: 'kestrel', glow: '#7dff8a', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
+        requiem: { kind: 'sentry', tier: 4, hp: TIER4_HUNTER_HP, w: 42, h: 38, name: 'REQUIEM HALO', design: 'kestrel', glow: '#5affb0', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
+        vigil: { kind: 'sentry', tier: 5, hp: 420, w: 58, h: 52, name: 'VIGIL PANOPTICON', design: 'kestrel', glow: '#3affc8', air: true, infected: true, scale: 1, family: 'sentry', mech: true },
         bigslime: { kind: 'slime', tier: 3, hp: TIER3_HP, w: 40, h: 30, name: 'BROODWELL', design: 'brood', glow: '#c27bff', organic: true, big: true, ceilDrop: true },
         warden: { kind: 'walker', tier: 3, hp: TIER3_HP, w: 32, h: 40, name: 'LOCKJAW BULWARK', design: 'lockjaw', glow: '#f4b66f', armored: true, scale: 1, family: 'robot', mech: true },
         hunter: { kind: 'slime', tier: 2, hp: TIER2_HP, w: 32, h: 24, name: 'FEVER POUNCER', design: 'fever', glow: '#b06aff', organic: true, hunter: true, ceilDrop: true },
@@ -24,7 +34,7 @@
         alphaHunter: { kind: 'slime', tier: 4, hp: TIER4_HUNTER_HP, w: 50, h: 36, name: 'SPINE SOVEREIGN', design: 'sovereign', glow: '#b87aff', organic: true, hunter: true, doubleLeap: true, ceilDrop: true },
         foreman: { kind: 'boss', tier: 5, hp: 900, w: 56, h: 64, name: 'SPINDLE MARSHAL', design: 'marshal', glow: '#ffb45a', boss: 'foreman', scale: 1, family: 'robot', mech: true, hover: true, title: 'THE LANCE KNOWS YOUR NAME.' },
         tarmother: { kind: 'boss', tier: 5, hp: 1000, w: 144, h: 92, name: 'MOTHER OF SILT', design: 'mother', glow: '#c27bff', organic: true, boss: 'tarmother', big: true, title: 'EVERY SHADOW IS HERS.' },
-        amalgam: { kind: 'boss', tier: 5, hp: 1200, w: 60, h: 62, name: 'CHIASM ENGINE', design: 'chiasm', glow: '#7ff0e0', boss: 'amalgam', scale: 2, title: 'THE AXES DO NOT AGREE.' },
+        amalgam: { kind: 'boss', tier: 5, hp: 1200, w: 60, h: 62, name: 'CHIASM ENGINE', design: 'chiasm', glow: '#3affc8', boss: 'amalgam', scale: 2, infected: true, family: 'robot', mech: true, title: 'THE AXES DO NOT AGREE.' },
         nullCantor: { kind: 'boss', tier: 5, hp: 780, w: 48, h: 58, name: 'NULL CANTOR*', design: 'cantor', glow: '#c4a0ff', boss: 'nullCantor', testOnly: true, provisional: true, title: 'PROVISIONAL TEST PATTERN.' },
         sentryBoss: { kind: 'boss', tier: 5, hp: 820, w: 62, h: 56, name: 'PANOPTICON MK.V', design: 'kestrel', glow: '#7ff0e0', boss: 'sentryBoss', scale: 1, family: 'sentry', mech: true, testOnly: true, provisional: true, title: 'EVERY ANGLE IS WATCHED.' }
       };
@@ -34,6 +44,7 @@
       // simultaneous attackers; Hard, Specials, and Bosses may field three.
       const TIER_CLASS = { robot: 0, enforcer: 1, slime: 0, sentry: 0, sentry2: 1, sentry3: 2, sentry4: 3, sentryBoss: 4,
         ceiling: 1, infected: 1, infectedSentry: 1, hunter: 1,
+        husk: 0, ossuary: 2, pyre: 3, dirge: 0, threnody: 2, requiem: 3, vigil: 3,
         bigslime: 2, warden: 2, wardenPrime: 3, alphaHunter: 3, foreman: 4, tarmother: 4, amalgam: 4 };
       const TIER_BANDS = [[.2, .45], [.4, .65], [.6, .8], [.85, 1]];
       const BOSS_LEVEL = { foreman: .85, tarmother: .95, amalgam: 1 };
@@ -60,8 +71,8 @@
       function speciesPool(deck, floor) {
         let pool;
         if (deck === 0) pool = floor === 0 ? ['robot', 'robot', 'slime', 'slime', 'sentry'] : ['robot', 'slime', 'slime', 'sentry', 'ceiling'];
-        else if (deck === 1) pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden', 'sentry3'] : []);
-        else pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'sentry3', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
+        else if (deck === 1) pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'ceiling', 'infected', 'infectedSentry', 'husk', 'dirge', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden', 'sentry3', 'ossuary', 'threnody'] : []);
+        else pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'sentry3', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'husk', 'dirge', 'ossuary', 'threnody', 'pyre', 'requiem', 'bigslime', 'bigslime', 'warden', 'hunter'].concat(floor >= 1 ? ['vigil'] : []);
         // Build 53: CHOIR OF ONE is retired from the eldritch roster — the goo family takes the ceiling
         // niche (T2–T4 slimes hang and drop). Classic keeps the original ceiling slime.
         if (!MOBS_CLASSIC) pool = pool.map(k => k === 'ceiling' ? (deck === 2 ? 'bigslime' : 'hunter') : k);

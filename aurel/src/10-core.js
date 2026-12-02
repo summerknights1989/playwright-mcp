@@ -18,7 +18,7 @@
       const L1 = 154;
       const L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 60;
+      const BUILD = 61;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -113,6 +113,10 @@
       let tintColor = null;
       let tintK = 0;
       const tintCache = new Map();
+      // Build 61 CORRUPTION: while an infected chassis is drawn, this map remaps the STEEL LEGION's
+      // lamp / thruster hexes to the species' sickly palette. Scoped on/off around each infected body
+      // so the uninfected family and the rest of the scene are untouched.
+      let corruptMap = null;
       function tintMix(color, tint, k) {
         const key = color + tint + k;
         let out = tintCache.get(key);
@@ -124,6 +128,10 @@
         return out;
       }
       function lookColor(color) {
+        if (corruptMap && typeof color === 'string' && color[0] === '#' && color.length === 7) {
+          const swap = corruptMap[color];
+          if (swap) color = swap;
+        }
         if (tintK > 0 && typeof color === 'string' && color[0] === '#' && color.length === 7) color = tintMix(color, tintColor, Math.round(tintK * 8) / 8);
         if (!lookColors || color[0] !== '#' || color.length !== 7) return color;
         if (colorCache.has(color)) return colorCache.get(color);

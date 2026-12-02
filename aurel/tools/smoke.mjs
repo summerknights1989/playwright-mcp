@@ -131,7 +131,7 @@ ok(!!A, 'harness hook exposed');
 if (!A) process.exit(1);
 section('load');
 ok(A.BUILD >= 51, 'BUILD >= 51 (got ' + A.BUILD + ')');
-ok(Object.keys(A.SPECIES).length === 20, '20 species (got ' + Object.keys(A.SPECIES).length + ')');
+ok(Object.keys(A.SPECIES).length === 27, '27 species (got ' + Object.keys(A.SPECIES).length + ')');
 ok(A.mobsClassic === CLASSIC, 'mobsClassic flag matches query (' + A.mobsClassic + ')');
 
 // ---------- table invariants vs Build 50 baseline ----------
@@ -140,7 +140,9 @@ ok(A.mobsClassic === CLASSIC, 'mobsClassic flag matches query (' + A.mobsClassic
 const BASE = {
   robot: ['walker', 1, 120, 20, 26], enforcer: ['walker', 2, 180, 26, 32], slime: ['slime', 1, 120, 26, 18], sentry: ['sentry', 1, 120, 30, 26],
   sentry2: ['sentry', 2, 180, 34, 30], sentry3: ['sentry', 3, 240, 38, 34], sentry4: ['sentry', 4, 300, 42, 38], sentryBoss: ['boss', 5, 820, 62, 56],
-  ceiling: ['ceiling', 2, 180, 24, 16], infected: ['walker', 2, 180, 34, 39], infectedSentry: ['sentry', 2, 180, 34, 21],
+  ceiling: ['ceiling', 2, 180, 24, 16], infected: ['walker', 2, 180, 26, 32], infectedSentry: ['sentry', 2, 180, 34, 30],
+  husk: ['walker', 1, 120, 20, 26], ossuary: ['walker', 3, 240, 32, 40], pyre: ['walker', 4, 360, 36, 46],
+  dirge: ['sentry', 1, 120, 30, 26], threnody: ['sentry', 3, 240, 38, 34], requiem: ['sentry', 4, 300, 42, 38], vigil: ['sentry', 5, 420, 58, 52],
   hunter: ['slime', 2, 180, 32, 24], bigslime: ['slime', 3, 240, 40, 30], warden: ['walker', 3, 240, 32, 40],
   wardenPrime: ['walker', 4, 360, 36, 46], alphaHunter: ['slime', 4, 300, 50, 36],
   foreman: ['boss', 5, 900, 56, 64], tarmother: ['boss', 5, 1000, 144, 92], amalgam: ['boss', 5, 1200, 60, 62], nullCantor: ['boss', 5, 780, 48, 58]
@@ -348,6 +350,41 @@ if (!CLASSIC) {
   ok(floated, 'T5 PANOPTICON holds altitude (flies, does not fall to the deck)');
 } else {
   console.log('  (classic path: sentry overhaul is eldritch-only)');
+}
+
+// ---------- Build 61 HOLLOW CHOIR: infected robot + sentry ladders (T1–T5), corruption, uncommon drops ----------
+section('hollow choir (infected ladders)');
+if (!CLASSIC) {
+  const rob = ['husk', 'infected', 'ossuary', 'pyre', 'amalgam'];
+  const sen = ['dirge', 'infectedSentry', 'threnody', 'requiem', 'vigil'];
+  ok(rob.every(k => A.SPECIES[k].infected === true && A.SPECIES[k].family === 'robot' && A.SPECIES[k].mech === true), 'all 5 infected robots flagged infected/robot/mech');
+  ok(sen.every(k => A.SPECIES[k].infected === true && A.SPECIES[k].family === 'sentry' && A.SPECIES[k].mech === true && A.SPECIES[k].air === true), 'all 5 infected sentries flagged infected/sentry/mech/air');
+  ok(A.SPECIES.husk.h === 26, 'T1 HOLLOW RIVET is as tall as the MC (26px)');
+  let asc = true; for (let i = 1; i < rob.length; i++) if (A.SPECIES[rob[i]].h <= A.SPECIES[rob[i - 1]].h) asc = false;
+  ok(asc, 'infected robot size ladder strictly increases T1 -> T5');
+  asc = true; for (let i = 1; i < sen.length; i++) if (A.SPECIES[sen[i]].h <= A.SPECIES[sen[i - 1]].h) asc = false;
+  ok(asc, 'infected sentry size ladder strictly increases T1 -> T5');
+  ok(A.SPECIES.pyre.hover === true, 'T4 PYRE REGENT has the thruster hover skill');
+  ok(A.SPECIES.amalgam.boss === 'amalgam' && A.SPECIES.amalgam.kind === 'boss', 'amalgam remains the T5 infected boss (new model)');
+  ok(A.SPECIES.husk.glow !== A.SPECIES.robot.glow && A.SPECIES.dirge.glow !== A.SPECIES.sentry.glow, 'infected glow palette differs from the uninfected legion');
+  seedRng(6100); const g1 = freshGame(); g1.player.x = 300; g1.player.invuln = 1e9;
+  const ir = A.spawnSpecies('infected', 400, 194, 0, .8); ir.awareness = 2; ir.calmT = 99;
+  let irIntent = false; for (let i = 0; i < 300; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); if (ir.intent) irIntent = true; }
+  ok(irIntent, 'T2 HUSK CANTOR joins the fight and attacks');
+  seedRng(6101); const g2 = freshGame(); g2.player.x = 300; g2.player.invuln = 1e9;
+  const is = A.spawnSpecies('infectedSentry', 380, 100, 0, .8); is.awareness = 2; is.calmT = 99;
+  let isIntent = false; for (let i = 0; i < 300; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); if (is.intent) isIntent = true; }
+  ok(isIntent, 'T2 SUTURE SERAPH joins the fight and attacks');
+  // Uncommon 1–2 T1 slime drop: some infected burst, most do not.
+  seedRng(6102); const g3 = freshGame();
+  const donor = A.spawnSpecies('ossuary', 500, 194, 0, .8);
+  let drops = 0, maxPer = 0;
+  for (let i = 0; i < 60; i++) { const before = g3.enemies.length; A.burstSpawn(donor); const added = g3.enemies.length - before; if (added > 0) { drops++; maxPer = Math.max(maxPer, added); } }
+  ok(drops > 0 && drops < 60, 'slime drop is uncommon (some but not all: ' + drops + '/60)');
+  ok(maxPer >= 1 && maxPer <= 2, 'slime drop releases 1–2 T1 slimes (max ' + maxPer + ')');
+  ok(g3.enemies.slice(1).every(e => e.species === 'slime'), 'the dropped spawn is the T1 slime (GRAVE MILK)');
+} else {
+  console.log('  (classic path: HOLLOW CHOIR overhaul is eldritch-only)');
 }
 
 // ---------- SFX: every eldritch voice creates audio nodes ----------
