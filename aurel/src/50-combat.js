@@ -1180,6 +1180,12 @@
         glass.addColorStop(1, 'rgba(4, 10, 24, .3)');
         g.fillStyle = glass;
         g.fillRect(x0 + 3, 0, Math.max(1, w - 6), H);
+        for (const side of [0, 1]) {
+          const rx = side ? x0 + w - 8 : x0 + 4;
+          rect(rx, 0, 4, H, T('#1d2c40'));
+          rect(rx + (side ? 2 : 0), 0, 1, H, accent);
+          rect(rx + (side ? 0 : 3), 0, 1, H, T('#0a1422'));
+        }
         for (let i = -1; i < 7; i++) {
           const y = ((i * 42 - d * 1.15) % 294 + 294) % 294 - 26;
           const near = clamp(1 - Math.abs(y + 3 - H * .52) / 100, 0, 1);
@@ -1231,11 +1237,15 @@
         const floorY = carY + carH - 20;
         const windowH = Math.max(20, floorY - windowY + 2);
         const motion = clamp(sp, 0, 1.2);
-        // Cable and side guides stay in the shaft while the glass cabin enters, pauses, and descends.
-        rect(cx - 2, Math.min(carY - 26, H - 1), 4, Math.max(1, Math.min(carH + 52, H - Math.max(0, carY - 26))), T('#0b1422'));
-        rect(cx - 1, Math.min(carY - 24, H - 1), 1, Math.max(1, Math.min(carH + 48, H - Math.max(0, carY - 24))), T('#6f86a0'));
-        drawLiftWiring(x0 + 5, d, accent);
-        drawLiftWiring(x0 + w - 7, d, accent);
+        // The traveling cable runs down the cabin MIDLINE (top to bottom), behind the glass car, while
+        // the side guide rails stay defined metal. The wiring shows above and below the cabin.
+        drawLiftWiring(cx, d, accent);
+        const leftRail = x0 + 4;
+        const rightRail = x0 + w - 8;
+        rect(leftRail, 0, 3, H, T('#16243a'));
+        rect(leftRail + 1, 0, 1, H, '#6f86a0');
+        rect(rightRail, 0, 3, H, T('#16243a'));
+        rect(rightRail + 1, 0, 1, H, '#0a1422');
         // Deep contact shadow makes the carriage sit inside the tube rather than float over it.
         g.save();
         g.globalAlpha = .44;

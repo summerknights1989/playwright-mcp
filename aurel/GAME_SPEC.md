@@ -3,8 +3,9 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 59 — "POLISH BATCH" (door/room sequencing, UNLI+PWR, HUD gutter, elevator wiring +
-  bigger rider + down-arrow, cleaner title fly-in, RESUME label; on top of Build 58 "FORM FACTORS")
+- **Current build:** 60 — "POLISH CORRECTIONS" (inter-room gate seals behind + room starts on seal;
+  elevator midline wiring with solid side rails; ship flies in from off-screen on return-from-pause;
+  on top of Build 59 "POLISH BATCH")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V21 (`HEII_V21.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
@@ -29,7 +30,35 @@ pass). Sentries are NOT infected; `infectedSentry` belongs to the infected-robot
 | T4 | SPINE THRONE | **HALO MK.IV** (new) | **REGENT MK.IV** (hover) | (later) |
 | T5 | MOTHER BELOW | **PANOPTICON MK.V** (new, dev-only) | **MARSHAL MK.V** (hover) | (later) |
 
-## Build 59 — POLISH BATCH (this pass)
+## Build 60 — POLISH CORRECTIONS (this pass)
+
+User clarified three Build 59 items; corrected and verified:
+
+1. **The doors that seal are the large room-separating gates, not the floor airlock.** Added a per-room
+   entry seal: walking forward into room R (>0) starts `floor.entry`; the gate behind (rooms[R-1].gate)
+   seals once Aurel is **10% of the room width past it** (`gate.x + ROOM_W*.10`), with a 1.6s fallback so
+   lingering can't stall the room. The gate closes (`open=false`, `sealed=true`, animated `openT→0`),
+   shows a dim lock + **SEALED** label and no "ready" chevrons, and won't re-open. Room R's enemies stay
+   dormant until the seal, then activate. The Build 59 airlock entrance is kept as the floor-entry
+   animation (room 0). Verified: enter R1 at aware 0 → seal at px≈1391 (gate.x 1260 + 128) → aware 2
+   after; visual `aurel/shots/gate-sealed.png`. (`60-enemies.js`, `40-game.js`, `70-world.js`)
+2. **Elevator: wiring in the cabin MIDLINE, solid metal side rails.** Reverted the Build 59 side-rail
+   removal — the tube's side guide rails are defined metal again. The traveling-cable wiring
+   (`drawLiftWiring`) now runs down the cabin **midline (cx), top to bottom**, behind the glass car,
+   visible above and below it (replacing the old 2-line central cable). Visual
+   `aurel/shots/elevator-wiring.png`. (`50-combat.js`)
+3. **Ship flies in from fully off-screen on return-from-pause.** `toMainMenu()` now sets `menuClock = 0`
+   (was 1.5, which left the ship midway on screen) and lets the entrance cues play in order, so the ship
+   enters from the left edge and glides to rest. Visual `aurel/shots/title-flyin-offscreen.png` (early
+   frame shows only the nose tip at the left edge). (`70-world.js`)
+
+### Verification
+- Smoke green: **143/143 eld + 100/100 classic ALL GREEN**.
+- Behavioural harness: inter-room seal position + dormant-until-seal + post-seal aggro; real-frame proofs
+  for the sealed gate, the corrected elevator, and the off-screen ship start.
+- **Unverified on a real device:** feel of the gate seal pacing and the ship fly-in motion.
+
+## Build 59 — POLISH BATCH
 
 User feedback list (7 items), all landed and verified:
 

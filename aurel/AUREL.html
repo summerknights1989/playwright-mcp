@@ -2105,7 +2105,7 @@
       const L1 = 154;
       const L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 59;
+      const BUILD = 60;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -4719,7 +4719,7 @@
           }
           if (f.intro.closed && f.intro.t > (f.intro.closeT || 0) + .5) f.intro = null;
         }
-        for (const room of f.rooms) room.gate.openT = room.gate.open ? Math.min(1, (room.gate.openT || 0) + dt * 1.6) : 0;
+        for (const room of f.rooms) room.gate.openT = clamp((room.gate.openT || 0) + (room.gate.open ? 1 : -1) * dt * 1.6, 0, 1);
         const powered = f.rooms[FLOOR_ROOMS - 1].cleared;
         const near = powered && Math.abs(p.x + p.w / 2 - EXIT_X) < 70;
         const target = f.outro ? (f.outro.t < .85 ? 1 : 0) : near ? 1 : 0;
@@ -6779,6 +6779,12 @@
         glass.addColorStop(1, 'rgba(4, 10, 24, .3)');
         g.fillStyle = glass;
         g.fillRect(x0 + 3, 0, Math.max(1, w - 6), H);
+        for (const side of [0, 1]) {
+          const rx = side ? x0 + w - 8 : x0 + 4;
+          rect(rx, 0, 4, H, T('#1d2c40'));
+          rect(rx + (side ? 2 : 0), 0, 1, H, accent);
+          rect(rx + (side ? 0 : 3), 0, 1, H, T('#0a1422'));
+        }
         for (let i = -1; i < 7; i++) {
           const y = ((i * 42 - d * 1.15) % 294 + 294) % 294 - 26;
           const near = clamp(1 - Math.abs(y + 3 - H * .52) / 100, 0, 1);
@@ -6830,11 +6836,15 @@
         const floorY = carY + carH - 20;
         const windowH = Math.max(20, floorY - windowY + 2);
         const motion = clamp(sp, 0, 1.2);
-        // Cable and side guides stay in the shaft while the glass cabin enters, pauses, and descends.
-        rect(cx - 2, Math.min(carY - 26, H - 1), 4, Math.max(1, Math.min(carH + 52, H - Math.max(0, carY - 26))), T('#0b1422'));
-        rect(cx - 1, Math.min(carY - 24, H - 1), 1, Math.max(1, Math.min(carH + 48, H - Math.max(0, carY - 24))), T('#6f86a0'));
-        drawLiftWiring(x0 + 5, d, accent);
-        drawLiftWiring(x0 + w - 7, d, accent);
+        // The traveling cable runs down the cabin MIDLINE (top to bottom), behind the glass car, while
+        // the side guide rails stay defined metal. The wiring shows above and below the cabin.
+        drawLiftWiring(cx, d, accent);
+        const leftRail = x0 + 4;
+        const rightRail = x0 + w - 8;
+        rect(leftRail, 0, 3, H, T('#16243a'));
+        rect(leftRail + 1, 0, 1, H, '#6f86a0');
+        rect(rightRail, 0, 3, H, T('#16243a'));
+        rect(rightRail + 1, 0, 1, H, '#0a1422');
         // Deep contact shadow makes the carriage sit inside the tube rather than float over it.
         g.save();
         g.globalAlpha = .44;
@@ -8195,9 +8205,10 @@
       }
       function updateEnemies(dt) {
         const p = game.player;
-        // The floor's encounter starts only when the entry door seals (intro.closed). Until then the
-        // room's enemies stand dormant — no AI, no contact damage — while Aurel walks in.
-        const sealed = game.floor && game.floor.intro && !game.floor.intro.closed;
+        // A room's encounter starts only when its entry door seals: the floor airlock (intro.closed) for
+        // room 0, or the separating gate behind Aurel (entry.closed) for later rooms. Until then the
+        // room's enemies stand dormant — no AI, no contact damage — while he walks in.
+        const sealed = game.floor && ((game.floor.intro && !game.floor.intro.closed) || (game.floor.entry && !game.floor.entry.closed));
         for (const e of game.enemies) {
           if (!e.alive) continue;
           if (sealed) continue;
@@ -8722,9 +8733,28 @@
           const lastRoom = FLOOR_ROOMS - 1;
           const currentRoom = clamp(Math.floor((p.x + p.w / 2) / ROOM_W), 0, lastRoom);
           if (currentRoom !== f.active) {
+            const prev = f.active;
             f.active = currentRoom;
             lightRoom(currentRoom);
+            // Walking forward into a new room through its separating gate: that large door seals behind
+            // Aurel once he is 10% of the room width past it, and the room's encounter begins on seal.
+            if (currentRoom > prev && currentRoom > 0) {
+              f.entry = { room: currentRoom, gate: f.rooms[currentRoom - 1].gate, closed: false, t: 0 };
+            }
             syncHud();
+          }
+          if (f.entry && !f.entry.closed) {
+            f.entry.t += dt;
+            const sealX = f.entry.gate.x + ROOM_W * .10;
+            // Seal on the 10% mark, with a short fallback so lingering just past the door can't stall the room.
+            if ((p.x + p.w / 2) >= sealX || f.entry.t > 1.6) {
+              f.entry.closed = true;
+              f.entry.gate.open = false;
+              f.entry.gate.sealed = true;
+              burst(f.entry.gate.x + 10, FLOOR - 22, PAL.pulse, 12, 50);
+              Sound.sfx('airlock', .6);
+              f.entry = null;
+            }
           }
           updateRoomLights(dt);
           updateSlot(dt);
@@ -8746,7 +8776,7 @@
           }
           // A cleared room's door opens only when Aurel walks up to it.
           const door = room.gate;
-          if (room.cleared && !door.open && Math.abs(p.x + p.w / 2 - (door.x + door.w / 2)) < 60) {
+          if (room.cleared && !door.open && !door.sealed && Math.abs(p.x + p.w / 2 - (door.x + door.w / 2)) < 60) {
             door.open = true;
             burst(door.x + 10, FLOOR - 22, PAL.pulse, 17, 60);
             for (let k = 0; k < 5; k++) emitSmoke(door.x + 4 + k * 3, FLOOR - 4, 1.2);
@@ -12288,9 +12318,10 @@
         if (game?.floor && mode === 'paused') saveRun();
         syncResumeButton();
         titleT = 0;
-        menuClock = 1.5;
+        // Start the fly-in from fully off-screen (menuClock 0), not midway: the ship enters from the left
+        // edge and glides to rest, with the entrance cues playing in order.
+        menuClock = 0;
         titleCues.clear();
-        titleCues.add('fly');
         settingsOpen = false;
         ui.titleMenu.classList.remove('in', 'out', 'show-settings');
         setMode('menu');
@@ -13204,7 +13235,7 @@
             rect(hx, top - 9, 3, 3, PAL.warm);
             rect(hx + 3, top - 9, 3, 3, '#1a1420');
           }
-          const lockColor = gate.open ? T('#7fe0d0') : room.cleared ? PAL.warm : PAL.danger;
+          const lockColor = gate.sealed ? T('#5f9a9c') : gate.open ? T('#7fe0d0') : room.cleared ? PAL.warm : PAL.danger;
           rect(x + 6, top - 17, 8, 5, T('#0a121e'));
           rect(x + 7, top - 16, 6, 3, gate.open || Math.sin(visualTime * 4 + i) > -.3 ? lockColor : '#5a2028');
           rect(x, top, 20, slabH, T('#070d18'));
@@ -13236,7 +13267,8 @@
           rect(x - 12, FLOOR - 2, 44, 4, T('#465d75'));
           rect(x - 12, FLOOR - 2, 44, 1, T('#a9bccd'));
           if (!gate.open && !room.cleared) label(`LOCK 0${i + 1}`, x + 10, top - 21, PAL.warm, 6, 'center');
-          if (!gate.open && room.cleared) {
+          if (gate.sealed) label('SEALED', x + 10, top - 21, T('#8fc0c2'), 6, 'center');
+          if (!gate.open && room.cleared && !gate.sealed) {
             // Ready: amber chevrons run toward the next room until Aurel walks up to the door.
             const run3 = Math.floor(visualTime * 6) % 3;
             for (let k = 0; k < 3; k++) {

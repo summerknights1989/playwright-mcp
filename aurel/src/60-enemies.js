@@ -999,9 +999,10 @@
       }
       function updateEnemies(dt) {
         const p = game.player;
-        // The floor's encounter starts only when the entry door seals (intro.closed). Until then the
-        // room's enemies stand dormant — no AI, no contact damage — while Aurel walks in.
-        const sealed = game.floor && game.floor.intro && !game.floor.intro.closed;
+        // A room's encounter starts only when its entry door seals: the floor airlock (intro.closed) for
+        // room 0, or the separating gate behind Aurel (entry.closed) for later rooms. Until then the
+        // room's enemies stand dormant — no AI, no contact damage — while he walks in.
+        const sealed = game.floor && ((game.floor.intro && !game.floor.intro.closed) || (game.floor.entry && !game.floor.entry.closed));
         for (const e of game.enemies) {
           if (!e.alive) continue;
           if (sealed) continue;
@@ -1526,9 +1527,28 @@
           const lastRoom = FLOOR_ROOMS - 1;
           const currentRoom = clamp(Math.floor((p.x + p.w / 2) / ROOM_W), 0, lastRoom);
           if (currentRoom !== f.active) {
+            const prev = f.active;
             f.active = currentRoom;
             lightRoom(currentRoom);
+            // Walking forward into a new room through its separating gate: that large door seals behind
+            // Aurel once he is 10% of the room width past it, and the room's encounter begins on seal.
+            if (currentRoom > prev && currentRoom > 0) {
+              f.entry = { room: currentRoom, gate: f.rooms[currentRoom - 1].gate, closed: false, t: 0 };
+            }
             syncHud();
+          }
+          if (f.entry && !f.entry.closed) {
+            f.entry.t += dt;
+            const sealX = f.entry.gate.x + ROOM_W * .10;
+            // Seal on the 10% mark, with a short fallback so lingering just past the door can't stall the room.
+            if ((p.x + p.w / 2) >= sealX || f.entry.t > 1.6) {
+              f.entry.closed = true;
+              f.entry.gate.open = false;
+              f.entry.gate.sealed = true;
+              burst(f.entry.gate.x + 10, FLOOR - 22, PAL.pulse, 12, 50);
+              Sound.sfx('airlock', .6);
+              f.entry = null;
+            }
           }
           updateRoomLights(dt);
           updateSlot(dt);
@@ -1550,7 +1570,7 @@
           }
           // A cleared room's door opens only when Aurel walks up to it.
           const door = room.gate;
-          if (room.cleared && !door.open && Math.abs(p.x + p.w / 2 - (door.x + door.w / 2)) < 60) {
+          if (room.cleared && !door.open && !door.sealed && Math.abs(p.x + p.w / 2 - (door.x + door.w / 2)) < 60) {
             door.open = true;
             burst(door.x + 10, FLOOR - 22, PAL.pulse, 17, 60);
             for (let k = 0; k < 5; k++) emitSmoke(door.x + 4 + k * 3, FLOOR - 4, 1.2);

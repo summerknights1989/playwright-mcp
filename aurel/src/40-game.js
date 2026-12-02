@@ -907,7 +907,7 @@
           }
           if (f.intro.closed && f.intro.t > (f.intro.closeT || 0) + .5) f.intro = null;
         }
-        for (const room of f.rooms) room.gate.openT = room.gate.open ? Math.min(1, (room.gate.openT || 0) + dt * 1.6) : 0;
+        for (const room of f.rooms) room.gate.openT = clamp((room.gate.openT || 0) + (room.gate.open ? 1 : -1) * dt * 1.6, 0, 1);
         const powered = f.rooms[FLOOR_ROOMS - 1].cleared;
         const near = powered && Math.abs(p.x + p.w / 2 - EXIT_X) < 70;
         const target = f.outro ? (f.outro.t < .85 ? 1 : 0) : near ? 1 : 0;

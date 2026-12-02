@@ -2643,9 +2643,10 @@
         if (game?.floor && mode === 'paused') saveRun();
         syncResumeButton();
         titleT = 0;
-        menuClock = 1.5;
+        // Start the fly-in from fully off-screen (menuClock 0), not midway: the ship enters from the left
+        // edge and glides to rest, with the entrance cues playing in order.
+        menuClock = 0;
         titleCues.clear();
-        titleCues.add('fly');
         settingsOpen = false;
         ui.titleMenu.classList.remove('in', 'out', 'show-settings');
         setMode('menu');
@@ -3559,7 +3560,7 @@
             rect(hx, top - 9, 3, 3, PAL.warm);
             rect(hx + 3, top - 9, 3, 3, '#1a1420');
           }
-          const lockColor = gate.open ? T('#7fe0d0') : room.cleared ? PAL.warm : PAL.danger;
+          const lockColor = gate.sealed ? T('#5f9a9c') : gate.open ? T('#7fe0d0') : room.cleared ? PAL.warm : PAL.danger;
           rect(x + 6, top - 17, 8, 5, T('#0a121e'));
           rect(x + 7, top - 16, 6, 3, gate.open || Math.sin(visualTime * 4 + i) > -.3 ? lockColor : '#5a2028');
           rect(x, top, 20, slabH, T('#070d18'));
@@ -3591,7 +3592,8 @@
           rect(x - 12, FLOOR - 2, 44, 4, T('#465d75'));
           rect(x - 12, FLOOR - 2, 44, 1, T('#a9bccd'));
           if (!gate.open && !room.cleared) label(`LOCK 0${i + 1}`, x + 10, top - 21, PAL.warm, 6, 'center');
-          if (!gate.open && room.cleared) {
+          if (gate.sealed) label('SEALED', x + 10, top - 21, T('#8fc0c2'), 6, 'center');
+          if (!gate.open && room.cleared && !gate.sealed) {
             // Ready: amber chevrons run toward the next room until Aurel walks up to the door.
             const run3 = Math.floor(visualTime * 6) % 3;
             for (let k = 0; k < 3; k++) {
