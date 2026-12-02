@@ -152,7 +152,12 @@ and every attack telegraphs.
 - `node tools/smoke.mjs` — runs the full IIFE in a recording DOM/Audio stub; asserts load, 15 species,
   geometry/HP preserved, per-species spawn→attack→render→death, telegraph floors, and that every eldritch
   SFX voice synthesizes audio nodes. `--classic` runs the baseline path.
-- Live preview: `node tools/serve.mjs` (port 8080). Real-device feel / visuals remain user-verified.
+- Live preview: `node tools/serve.mjs` (port 8080).
+- Visual verification: `node tools/shot.mjs` / `shot-game.mjs` render real headless-Chromium frames
+  (isolated install in `/.scratch`; see `tools/SCREENSHOTS.md`). Visual/animation changes are
+  self-judged from captured frames before handoff — this is **real-browser visual evidence**, not a
+  device playtest. Proof shots live in `aurel/shots/`. Real-device feel, balance, and performance
+  remain user-verified.
 
 ### Feature truth
 - Build 53 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
