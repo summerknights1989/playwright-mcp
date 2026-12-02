@@ -736,20 +736,34 @@
         // Taller meters on big screens; a slimmer 7px row on short/landscape phones so the two
         // stacked PWR/HEAT rows still fit the compact plate without clipping.
         hudMeters.meterH = cssH >= 620 ? 11 : cssH <= 480 ? 7 : 9;
-        // Build 76: anchor the v44 HUD to the RENDERED floor instead of a fixed vh clamp. The bottom
-        // edge touches the screen edge; the top sits 5% of screen height below the floor line so the
-        // plate never covers the walkable floor. The floor's CSS position is FLOOR (scene rows) times
-        // the integer zoom, divided by dpr — so the same rule unifies phones, tablets and desktop.
-        // On very short/low-dpr windows the ground band is thin; clamp to a usable minimum so the 5%
-        // gap shrinks gracefully rather than the HUD ever crossing the floor. ?ui=classic keeps its
-        // own bottom-5vh strip (inline styles cleared).
+        // Build 77: the HUD is ONE fixed-proportion module scaled UNIFORMLY to fit the available space
+        // (object-fit: contain), centred in the band — never stretched to fill it. A single scale factor
+        // drives every internal size (fonts/icons/bars/gaps are container-query units), so phone and
+        // tablet are pixel-proportionally identical, just smaller/larger. This kills the "phone squished
+        // / tablet too wide" hurdle: the old vh-fonts + fill-the-band-width made two different shapes.
+        //   design box = 640 x 100 (aspect 6.4). scale = min(bandW/640, availH/100, 1.3).
+        //   availH = floor-anchored height (bottom flush, >=5% gap below the rendered floor, never cross).
+        // The plate width = 640*scale (capped by the band), centred via margin-inline:auto. ?ui=classic
+        // clears the inline box and keeps its own bottom-5vh strip.
         if (document.body.classList.contains('ui-v44')) {
           const z = Math.max(1, Math.floor(canvas.height / BASE_H));
           const floorCss = FLOOR * z / dpr;
-          const h = clamp(Math.round(cssH - floorCss - cssH * 0.05), 40, 132);
-          ui.hud.style.height = h + 'px';
+          // 5% gap below the floor on tall screens; trimmed to <=8px on short landscape phones so the
+          // uniformly-scaled HUD gets enough height to stay readable (a full 5% of a 400px screen would
+          // starve it). Never crosses the floor either way.
+          const gap = cssH <= 480 ? Math.min(cssH * 0.05, 8) : cssH * 0.05;
+          const availH = clamp(cssH - floorCss - gap, 36, 132);
+          const cs = getComputedStyle(ui.hud);
+          const bandW = Math.max(160, cssW - (parseFloat(cs.left) || 0) - (parseFloat(cs.right) || 0));
+          const scale = Math.min(bandW / 640, availH / 100, 1.3);
+          const hudH = Math.round(100 * scale), hudW = Math.round(640 * scale);
+          ui.hud.style.width = hudW + 'px';
+          ui.hud.style.height = hudH + 'px';
           ui.hud.style.bottom = '0px';
+          hudMeters.px = hudH >= 80 ? 3 : 2;
+          hudMeters.meterH = clamp(Math.round(hudH * 0.12), 4, 13);
         } else {
+          ui.hud.style.width = '';
           ui.hud.style.height = '';
           ui.hud.style.bottom = '';
         }
@@ -777,7 +791,9 @@
           sizeMeter(ui.hpCanvas, cells * 8 + 7, H);
           const pwrBox = ui.powerMeter.parentElement, heatBox = ui.heatMeter.parentElement;
           const colW = Math.min(pwrBox?.clientWidth || 140, heatBox?.clientWidth || 140);
-          M.powerW = clamp(Math.floor((colW - 24) / M.px), 36, 220);
+          // Build 77: fill the column content box proportionally (the plate is uniformly scaled, so the
+          // bar length tracks the column on every device — no fixed 36..220 cell clamp that distorted it).
+          M.powerW = clamp(Math.floor((colW - 6) / M.px), 8, 400);
           sizeMeter(ui.powerMeter, M.powerW, H);
           sizeMeter(ui.heatMeter, M.powerW, H);
           M.layoutDirty = false;

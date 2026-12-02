@@ -1133,8 +1133,8 @@
       content: '';
       position: absolute;
       left: calc(50% - 1px);
-      top: -12px;
-      bottom: -12px;
+      top: -30px;
+      bottom: -30px;
       width: 2px;
       background: linear-gradient(180deg, transparent, #7ff0e0 30%, #4a78f0 70%, transparent);
       opacity: 0;
@@ -1722,16 +1722,18 @@
 
     /* ===== Build 75: 4-column bottom HUD (20/30/30/20), taller, numeric HP, mobile ergonomics ===== */
     body.ui-v44 #hud {
+      /* Build 77: a uniformly-scaled module. layoutHud() sets width/height (fixed 6.4:1 aspect, contain-
+         fitted to the band x floor-height, centred). container-type lets every internal size use cqw so
+         the whole HUD scales as ONE unit — phone and tablet are proportionally identical. */
+      container-type: inline-size;
       display: grid;
       grid-template-columns: 2fr 3fr 3fr 2fr;
       align-items: stretch;
-      gap: clamp(6px, 1vw, 12px);
+      gap: 1.4cqw;
       width: auto;
-      /* Build 76: bottom edge flush to the screen; height is set per-frame by layoutHud() from the
-         rendered floor (5% gap below the floor line). The clamp here is only the pre-JS fallback. */
       bottom: 0;
-      height: clamp(62px, 13.5vh, 116px);
-      padding: clamp(5px, .9vh, 9px) clamp(8px, 1.2vw, 14px);
+      height: 100px; /* pre-JS fallback; layoutHud overrides */
+      padding: 1.2cqw;
     }
     body.ui-v44 #hud > .hud-hp,
     body.ui-v44 #hud > .hud-power,
@@ -1747,12 +1749,12 @@
     /* Column 1 — numeric HP + heart (no bar segments). */
     body.ui-v44 #hud > .hud-hp {
       --module-accent: #7dff9a;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-      padding: 4px 6px; grid-template-columns: none; grid-template-rows: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5cqw;
+      padding: 1cqw; grid-template-columns: none; grid-template-rows: none;
     }
-    body.ui-v44 .hud-sigil-hp { grid-column: auto; grid-row: auto; width: clamp(18px, 3.4vh, 26px); height: clamp(18px, 3.4vh, 26px); color: #7dff9a; }
-    body.ui-v44 .hud-hp-num { display: block; color: #fff6dc; font-size: clamp(18px, 4.4vh, 32px); font-weight: 700; line-height: .9; letter-spacing: .04em; text-shadow: 2px 2px 0 #0b0814; }
-    body.ui-v44 #hpLabel { grid-column: auto; grid-row: auto; align-self: center; color: #7dff9a; font-size: clamp(8px, 1.4vh, 10px); letter-spacing: .18em; }
+    body.ui-v44 .hud-sigil-hp { grid-column: auto; grid-row: auto; width: 3.6cqw; height: 3.6cqw; color: #7dff9a; }
+    body.ui-v44 .hud-hp-num { display: block; color: #fff6dc; font-size: 4.8cqw; font-weight: 700; line-height: .9; letter-spacing: .04em; text-shadow: 2px 2px 0 #0b0814; }
+    body.ui-v44 #hpLabel { grid-column: auto; grid-row: auto; align-self: center; color: #7dff9a; font-size: max(6px, 1.5cqw); letter-spacing: .18em; }
     body.ui-v44 #hpCanvas { display: none; }
     body.ui-v44 #hud.hp-critical .hud-sigil-hp { color: #ff3b44; animation: vitalBeat .5s steps(2, end) infinite; filter: drop-shadow(0 0 6px rgba(255, 59, 68, .85)); }
     body.ui-v44 #hud.hp-critical .hud-hp-num { color: #ff5a64; animation: hpFlash .5s steps(2, end) infinite; }
@@ -1761,29 +1763,34 @@
     /* Column 2 — Power bar. */
     body.ui-v44 #hud > .hud-power {
       --module-accent: var(--ui-signal);
-      display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px;
-      padding: 6px 10px; grid-template-columns: none; grid-template-rows: none;
+      display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 1cqw;
+      padding: 1.2cqw; grid-template-columns: none; grid-template-rows: none;
     }
     body.ui-v44 .hud-sigil-power { display: none; }
-    body.ui-v44 .hud-pwr-head { grid-column: auto; grid-row: auto; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    body.ui-v44 .hud-pwr-head { grid-column: auto; grid-row: auto; display: flex; align-items: baseline; justify-content: space-between; gap: 1cqw; }
     body.ui-v44 #powerMeter { grid-column: auto; grid-row: auto; justify-self: stretch; align-self: center; max-width: 100%; }
-    body.ui-v44 #powerValue { font-size: clamp(13px, 2.6vh, 19px); }
+    body.ui-v44 #powerValue { font-size: 3cqw; }
     /* Column 3 — Overheat bar. */
     body.ui-v44 #hud > .hud-heat {
       --module-accent: #ffc45a;
-      display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px;
-      padding: 6px 10px;
+      display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 1cqw;
+      padding: 1.2cqw;
     }
     body.ui-v44 .hud-heat-head { grid-column: auto; grid-row: auto; display: flex; align-items: center; }
     body.ui-v44 #heatMeter { grid-column: auto; grid-row: auto; justify-self: stretch; align-self: center; max-width: 100%; }
     /* Column 4 — Coins + Threats stacked and centred. */
     body.ui-v44 #hud > .hud-side {
       --module-accent: #ffd36c;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      padding: 6px 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw;
+      padding: 1.2cqw;
     }
     body.ui-v44 .hud-mini { justify-content: center; min-width: 0; width: 100%; }
     body.ui-v44 #objective { text-align: center; }
+    /* Build 77: uniform caption/value sizing (cqw), with small px floors so tiny labels stay legible. */
+    body.ui-v44 #hud .hud-label { font-size: max(7px, 1.5cqw); letter-spacing: .12em; }
+    body.ui-v44 #hud #credits { font-size: 2.6cqw; }
+    body.ui-v44 #hud #objective { font-size: max(6px, 1.4cqw); letter-spacing: .045em; }
+    body.ui-v44 #hud .hud-mini { padding: .4cqw 1cqw; gap: .8cqw; }
     body.ui-v44 #hud.enter > .hud-heat { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) .08s both; }
 
     /* D-pad: a single machined cross with four independent inset caps and pixel-cut directional runes. */
@@ -2025,17 +2032,10 @@
       animation-play-state: paused;
     }
 
+    /* Build 77: the HUD is uniformly scaled by layoutHud() + cqw on EVERY screen size, so the old
+       short-screen HUD overrides (fixed heights, vh fonts, horizontal column grids) are removed — they
+       were the source of the phone-squished / tablet-stretched mismatch. Only the D-pad rune sizing stays. */
     @media (max-width: 720px), (max-height: 480px) {
-      body.ui-v44 #hud { height: clamp(40px, 9.8vh, 54px); gap: 2px; padding: 3px; }
-      body.ui-v44 #hud > .hud-hp { grid-template-columns: 12px minmax(0, 1fr); column-gap: 3px; padding: 2px 4px; }
-      body.ui-v44 #hud > .hud-power { grid-template-columns: 12px auto minmax(28px, 1fr); column-gap: 4px; row-gap: 3px; padding: 2px 6px; }
-      body.ui-v44 #hud > .hud-side { gap: 3px; padding: 2px 5px; }
-      body.ui-v44 .hud-mini { min-width: 60px; padding: 1px 5px; }
-      body.ui-v44 .hud-sigil { width: 12px; height: 12px; }
-      body.ui-v44 #credits { font-size: clamp(10px, 2.4vh, 14px); }
-      body.ui-v44 #objective { font-size: clamp(7px, 1.65vh, 9px); letter-spacing: .045em; }
-      body.ui-v44 .hud-meter-head .hud-label, body.ui-v44 #hpLabel { font-size: clamp(8px, 2vh, 10px); }
-      body.ui-v44 #powerValue { font-size: clamp(11px, 2.8vh, 15px); }
       body.ui-v44 .dpad-arrow b { font-size: max(8px, calc(var(--pad-size) * .064)); }
     }
     @media (max-width: 640px) and (orientation: landscape) {

@@ -3,7 +3,17 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 76 — "UNIFIED PHONE/TABLET SCALING" (a dynamic-scaling pass: the **bottom HUD now anchors to
+- **Current build:** 77 — "ONE HUD, ONE SCALE" (kills the recurring phone-squished / tablet-stretched HUD for
+  good: the HUD is now **a single fixed-proportion module (design box 640×100, aspect 6.4:1) scaled UNIFORMLY**
+  — `layoutHud` contain-fits it into `min(bandW/640, availH/100, 1.3)`, centres it, keeps it bottom-flush below
+  the floor, and every internal size (fonts, heart, captions, gaps, paddings) is a **container-query unit
+  (`cqw`)** of the plate, so phone/tablet/desktop are pixel-proportionally identical — verified by constant
+  font/width and heart/width ratios across five viewports. The old vh-clamped fonts + fill-the-band width and
+  the short-screen HUD override block are **deleted**. On short landscape phones (≤480px tall) the floor gap
+  trims to ≤8px so the module stays readable; tall screens keep the full 5%. **Main menu: the B76 rail move is
+  REVERTED in direction** — the vertical line stays at its original spot and the **button column moves onto
+  it** (centred on the rail, clamped clear of the ship's nose); the rail now extends past the button stack so
+  it reads as a line the buttons sit on). On top of Build 76 "UNIFIED PHONE/TABLET SCALING" (a dynamic-scaling pass: the **bottom HUD now anchors to
   the rendered floor** — its bottom edge sits flush to the screen edge and its top stays **5% of screen height
   below the floor line**, with the height derived from the real floor position (integer zoom ÷ dpr) so the same
   rule unifies phones, tablets and desktop, clamped to a usable minimum so it never crosses the floor; **How to
@@ -111,7 +121,46 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 76 — UNIFIED PHONE/TABLET SCALING (this pass)
+## Build 77 — ONE HUD, ONE SCALE (this pass)
+
+User evidence: Android phone screenshot showed the HUD internals **squished**; tablet screenshot showed them
+**too wide**. Verbatim intent: (1) main menu — "The line in main menu you made it midline behind the buttons.
+I wanted the buttons to line up the middle of the line. Revert, and fix." (2) HUD — "This has been a developing
+hurdle. The next prompt should kill this problem."
+
+Root cause (finally killed): the HUD box width came from the band (vw-driven) while every internal used
+`vh` clamps, so a short-wide phone produced a wide-flat plate with tiny internals and a tall tablet produced
+over-long bars with big internals — two different shapes, not one HUD scaled. Patching per-band clamps could
+never converge; the model itself was wrong.
+
+- **Uniform-scale HUD** (`50-combat.js layoutHud` + `00-head.html` v44 block):
+  - Design box **640×100** (aspect 6.4). `scale = min(bandW/640, availH/100, 1.3)`; plate width/height =
+    design × scale, centred in the band, `bottom: 0`. `availH = clamp(cssH − floorCss − gap, 36, 132)` with
+    `gap = cssH ≤ 480 ? min(5%, 8px) : 5%` (short landscape phones trim the gap so the module stays readable;
+    never crosses the floor).
+  - `#hud` gets `container-type: inline-size`; **all internals are `cqw`** of the plate: HP number 4.8cqw,
+    heart 3.6cqw, PWR value 3cqw, credits 2.6cqw, labels max(7px,1.5cqw), objective max(6px,1.4cqw),
+    gaps/paddings ~1–1.4cqw. Tiny px floors only on the two smallest captions.
+  - Meter canvases: `px = hudH ≥ 80 ? 3 : 2`, `meterH = clamp(round(hudH*.12), 4, 13)`; PWR/HEAT bar length
+    fills the (uniformly scaled) column content box — the old fixed 36..220-cell clamp is gone.
+  - **Deleted** the `@media (max-width:720px),(max-height:480px)` HUD override block (fixed heights, vh fonts,
+    horizontal column grids) — it fought the uniform model. Only its D-pad rune rule remains.
+  - Proof (`b77-ui.mjs`): aspect ≈6.4 on all five viewports; column ratios 20/30/30/20; **hpFont/width ≈0.045
+    and heart/width ≈0.034 constant** desk↔phone↔tablet; flush bottom; noCross; no Fire/Dash overlap.
+    desk 653×102 gap 5% · phoneLand 387×61 gap 1.9% · tabletLand 621×97 gap 5% · phonePort 404×63 ·
+    tabletPort 784×123.
+- **Main menu rail — buttons move to the line** (`70-world.js drawTitleScene` + rail pseudo-elements):
+  - B76 moved the LINE to the button midline; user wanted the BUTTONS moved to the line. Reverted in
+    direction: `railX = baseCol − menuHalf − 14` (the line's original spot), column centre =
+    `max(railX, cssW*.55 + menuHalf + 12)` so the buttons sit on the rail but never overlap the ship's nose.
+    Portrait phones stay dead-centre (50%).
+  - Rail `::before/::after` extend ±30px beyond the stack so the line visibly runs THROUGH the buttons.
+    Verified: railAtMid true on desk + phone; desk column centre 67.7% (was 76.6%), phone-land 75.3%,
+    portrait 50%.
+- Regressions: smokes 242/242 + 181/181 (`?ui=classic` untouched — inline box cleared); b76-ui (one assert
+  updated: phone-land gap now ≥1.5% by design), b75-ui, b74-fixes, b71-fixes, b72-ring ALL PASS, 0 page errors.
+
+## Build 76 — UNIFIED PHONE/TABLET SCALING
 
 User proposal, verbatim intent: (1) "the bottom hud must touch the edge of the screen. On both android phones
 and tablets the HUD must leave 5% space on the upper part before it goes past the floor." (2) "rescale and

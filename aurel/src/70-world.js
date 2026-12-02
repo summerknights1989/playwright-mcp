@@ -2564,9 +2564,15 @@
         const logoScale = mode === 'splash' || portraitPhone ? clamp(Math.floor((W - 24) / 66), 2, 4) : clamp(Math.floor(room / 66), 2, 4);
         const cx = mode === 'splash' || portraitPhone ? Math.round(W / 2) : Math.round(leftBound + room / 2);
         const cy = mode === 'splash' ? 96 : 62;
-        // Menu column: a little right of the logo's centre on wide screens; dead-centre on portrait phones.
+        // Menu column: dead-centre on portrait phones. On wide screens, Build 77 centres the BUTTONS on
+        // the vertical rail's ORIGINAL position (the line stays put; the buttons move to it — the reverse
+        // of B76, which moved the line behind the buttons). railX = where the line used to sit (just left
+        // of the old column); clamp so the buttons stay clear of the ship's nose (~55% across).
         const menuHalf = Math.min(cssW * (portraitPhone ? .72 : .44), 300) / 2;
-        const colPx = portraitPhone ? cssW / 2 : Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
+        const baseCol = Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
+        const railX = baseCol - menuHalf - 14;
+        const clearShip = cssW * .55 + menuHalf + 12;
+        const colPx = portraitPhone ? cssW / 2 : Math.max(railX, clearShip);
         const column = `${(colPx / Math.max(1, cssW) * 100).toFixed(2)}%`;
         if (ui.titleMenu.style.getPropertyValue?.('--col') !== column) ui.titleMenu.style.setProperty('--col', column);
         // Build 68: expose the wordmark's bottom edge (CSS px) so the button column can centre in the band
