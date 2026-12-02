@@ -67,6 +67,10 @@ Adjust assets accordingly. Look for more elements needing adjustments."*
 Verified: smokes **205/205 + 144/144**; gameplay probe (exit walk + aim) PASS; mid-run **resize probe** PASS
 (floor 224→194→254, player + platforms track, stays grounded); 0 page errors. `?mobs=classic` baseline reachable.
 
+**Deferred (user, next pass):** bullet-pattern polish. Because the playfield height now follows the screen, tall
+displays give enemy fire more vertical air to travel; the bullet-hell patterns are to be tuned/rebalanced for the
+expanded headroom in a later pass. The dynamic playfield stays as shipped (no fixed-height cap).
+
 ## Build 62 — CORE RENDERING, DASH OVERHAUL & DEV MODE
 
 User: *"Apply the following updates: 1. Overall Game Sharpening — unify visual sharpness/crispness across all
