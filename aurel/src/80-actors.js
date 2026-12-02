@@ -591,10 +591,13 @@
       function drawMachineChargeLane(e, cam, color = PAL.danger) {
         const dir = e.chargeDir || e.dir || 1;
         const y = Math.min(FLOOR - 3, Math.round(e.y + (SPECIES[e.species]?.h || 30) - 2));
+        // Build 71: while winding up the lane tracks the robot; once the dash starts it stays frozen at the
+        // telegraphed origin (chargeLaneX) instead of sliding along with the moving body (user report).
+        const ox = e.intent === 'charge' ? e.x : (e.chargeLaneX ?? e.x);
         g.save();
         g.globalAlpha = .3 + (e.intent === 'charge' ? .45 * clamp(1 - e.windup / Math.max(.01, e.windupMax), 0, 1) : .3);
         for (let i = 1; i <= 9; i++) {
-          const x = e.x + dir * i * 13 - cam;
+          const x = ox + dir * i * 13 - cam;
           rect(x, y, 5, 1, i % 3 ? color : '#ffd5ad');
           if (i % 3 === 0) rect(x + dir * 2, y - 3, 1, 5, color);
         }

@@ -93,7 +93,7 @@
           game.floor.lastKill = { x: e.x, y: e.y };
           const roll = game.lootRand || Math.random;
           if (game.defeated === 1 || roll() < .2) dropCell(e.x, e.y, 'power');
-          else if (roll() < .06) dropCell(e.x, e.y, 'hp');
+          else if (roll() < .16) dropCell(e.x, e.y, 'hp'); // Build 71: HP drop chance +10 points (was .06).
           // Preserve the slot economy: 1/2/3 coins for Basic/Moderate/Hard and up.
           if (e.species) dropCell(e.x + 12, e.y, 'coin', Math.min(SPECIES[e.species].tier, 3));
           // Rarely, a mini slot machine (one free spin) drops in rooms without the real one.
@@ -1029,7 +1029,9 @@
         return smooth01(k);
       }
       const ROOM_WALL_TOP = 35;
-      const ROOM_WALL_BOTTOM = FLOOR;
+      // Build 71: the wall bottom must track the LIVE floor. It used to capture FLOOR at load (194), so after
+      // the field expanded on taller screens the blackout stopped at the old floor line and left a bright
+      // band across the bottom when a room's lights came on. Read FLOOR at draw time instead.
       // One shared value keeps the full room in step. The tiny, eased flutter avoids a hard strobe.
       function roomLightAt(index) {
         const room = game.floor?.rooms[index];
@@ -1077,7 +1079,7 @@
           g.save();
           g.fillStyle = `rgba(3, 6, 16, ${.84 * darkness})`;
           // Clip the blackout to the wall surface, leaving the ceiling and floor edges crisp.
-          g.fillRect(x0 - cam, ROOM_WALL_TOP, ROOM_W, ROOM_WALL_BOTTOM - ROOM_WALL_TOP);
+          g.fillRect(x0 - cam, ROOM_WALL_TOP, ROOM_W, FLOOR - ROOM_WALL_TOP);
           g.restore();
 
           // A cleared bulkhead leaves a quiet, tapered pool of light through its open doorway.
@@ -1089,7 +1091,7 @@
               g.globalCompositeOperation = 'lighter';
               g.globalAlpha = spill;
               fillPoly([[x0 - cam, ROOM_WALL_TOP], [x0 + 18 - cam, ROOM_WALL_TOP],
-                [x0 + 154 - cam, ROOM_WALL_BOTTOM], [x0 - cam, ROOM_WALL_BOTTOM]], T('#bfe3ee'));
+                [x0 + 154 - cam, FLOOR], [x0 - cam, FLOOR]], T('#bfe3ee'));
               g.imageSmoothingEnabled = true;
               g.globalAlpha = spill * .8;
               g.drawImage(lightSprite(T('#bfe3ee')), x0 - cam - 24, FLOOR - 122, 176, 118);

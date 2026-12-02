@@ -3,7 +3,17 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 70 — "INDEX FRAMING, THREAT ORDER & DEPTH" (the Index frame sits at **20% margins on every
+- **Current build:** 71 — "COMBAT & FIELD FIXES + INDEX SCALE" (nine targeted fixes: the Index frame and its
+  inner image stage each **scale up 10%** (outer margins 20%→17%, image stage 60→66cq); **HP drop chance +10
+  points** (6%→16%); **omnidirectional rings now cover 360°** — the old player-facing "dodge gap" wedge that
+  made ring attacks useless is removed (`eldRing`) and `bossRing` fires its player-facing bullet again;
+  **hanging slimes stay pinned to the ceiling** when the field expands (`shiftGameY` skips ceiling-hangers);
+  **charge-lane telegraphs freeze** at the dash-start origin instead of sliding with the robot; **burst-flung
+  slimes launch farther and away from Aurel** with a brief no-contact guard so close-combat kills don't clip
+  him; a **locked-out Aurel can phase back through a sealed entry door from the left side only** (anti-softlock,
+  exit doors stay solid); and the **dark-room blackout now reaches the live floor** so no bright band shows at
+  the bottom when a room's lights come on. The infected **glyph-ring halo is intentional** (Build 61 corruption
+  kit), not a glitch — left as-is). On top of Build 70 "INDEX FRAMING, THREAT ORDER & DEPTH" — the Index frame sits at **20% margins on every
   side** over the menu scene; the enemy list is arranged **by tier, then by threat level within each tier**
   (ascending), with glowing TIER group headers and per-row threat pips. THREAT is now a real 1–5 danger rating
   derived from tier + behaviour flags + HP, not the tier number. The animated image lives in **its own framed
@@ -63,7 +73,53 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 70 — INDEX FRAMING, THREAT ORDER & DEPTH (this pass)
+## Build 71 — COMBAT & FIELD FIXES + INDEX SCALE (this pass)
+
+User requests, verbatim intent: (1) "Index UI scaling increase by 10% and 10% on the image UI." (2) "HP drop
+chance increase by 10%." (3) "Omnidirectional bullet attacks … empty space directed towards aurel … making the
+attack useless." (4) "hanging slimes have a visual glitch." (5) "land robot charge indicators … moves with the
+robot when charging." (6) "All infected have dotted ring halos … is this a visual glitch?" (7) "Slimes from
+defeated enemies fling farther to not accidentally hit aurel in close combat." (8) "If locked out of door to a
+room, aurel may phase through as precautionary solution. Only on the left side." (9) "Fix the turning on lights,
+visual bug on the bottom after the expansion of field."
+
+- **Index +10% scale:** `#indexPanel` margins 20vh/20vw → **17vh/17vw** (frame 60%→66% of the viewport, +10%
+  linear). Inner image stage `min(60cqw,60cqh)` → **`min(66cqw,66cqh)`** (+10% of its container). Portrait sides
+  stay 5vw, top/bottom 17vh. Verified margins 17/17 desk+land, 5/17 portrait; image stage 149→193px desk,
+  92→101px portrait, 65→87px land; cols 15/35/50, tier→threat order, infoFits, 0 errors all viewports.
+- **HP drop +10 points:** `50-combat.js` kill loot roll `.06` → **`.16`** (6%→16%). Read as +10 percentage points
+  (a relative ×1.1 would be 6%→6.6%, imperceptible); flagged to the user with the alternative.
+- **Omnidirectional rings = full 360°:** `eldRing` (65-eldritch-enemies.js) no longer skips the wedge within
+  `gapSize/2` of `gapAngle` (callers aimed that gap straight at the player → a permanent safe hole). Params kept
+  for call-site compatibility. `bossRing` (60-enemies.js) loop `i=1`→**`i=0`** restores the player-facing bullet.
+  Proof: foreman hover ring = 10 bullets, nearest **12.9°** to Aurel (was a ~80° hole).
+- **Hanging slimes anchored:** `shiftGameY` (20-roster.js) now `if (e.hanging) return;` — ceiling-hangers stay at
+  CEIL_Y=37 when the field expands downward instead of dropping with the floor (which detached them mid-wall on
+  stretched strands). Proof: 4 hangers stay y=37 across two portrait resizes (was 37→79).
+- **Charge-lane freeze:** dash-start sites set `e.chargeLaneX = e.x` (classic robot/boss 60-enemies.js, eld
+  robot/boss 65-eldritch-enemies.js). `drawMachineChargeLane` (80-actors.js) draws from `chargeLaneX` during the
+  dash (tracks live `e.x` only while winding up). Proof: lane frozen at x=360 while body moved to 402.
+- **Death fling farther + away + guard:** `burstSpawn` (60-enemies.js) launches kids with `away = sign(corpse -
+  player)`, stronger vy (infected −190−i·40, big −240) and jumpVx (away·120/140 + side spread), plus
+  `spawnGuard=.6`. Contact checks skip guarded slimes; guard decrements in `updateEnemies`. Proof: 2 kids,
+  jumpVx [95,185] (both away from a player on the left), vy −240, all guarded.
+- **Door phase (anti-softlock):** the 1.6s entry-seal fallback can seal a door (`gate.sealed=true`) while Aurel
+  is still left of it, locking him out of a begun encounter (sealed doors never reopen). The barrier loop
+  (60-enemies.js) lets him phase a **sealed** door initiated from the **left** (`prevX+p.w <= gate.x+2`), latched
+  via `p.phaseGate` until fully clear so he doesn't stall mid-doorway. `dashTarget` (40-game.js) matches for
+  dashes. Exit doors are never `sealed`, so fights can't be skipped; entering from the right stays blocked.
+  Proof: walk + dash both pass a sealed door; a non-sealed exit door (live enemy present) still blocks.
+- **Dark-room bottom band:** `ROOM_WALL_BOTTOM = FLOOR` captured the load-time floor (194); after the field
+  expanded on taller screens the blackout stopped at the old floor line, leaving a bright bottom band when lights
+  came on. Removed the constant; `drawDarkRooms` (50-combat.js) reads live `FLOOR`. Proof: fully-dark portrait
+  room, lower-band/upper-band luminance ratio **0.94** (covered; was a bright seam).
+- **Infected halo = intentional:** the dotted ring is `glyphRing` in `corruptionOverlay` (85-eldritch-render.js,
+  Build 61 HOLLOW CHOIR corruption kit) — rotating choir glyphs marking consumed chassis. NOT a glitch; left
+  unchanged (offered to remove/subtle on request).
+- **Verified:** smokes 242/242 + 181/181; `b71-fixes.mjs` ALL FIX CHECKS PASS, 0 page errors; Index geometry
+  green at desk/port/land/dev. Proofs: `aurel/shots/b71-fix-*.png` + `b71-*-index-*.png`.
+
+## Build 70 — INDEX FRAMING, THREAT ORDER & DEPTH (previous pass)
 
 User requests, verbatim intent: (1) "The margin on the UI make it 20% on each side." (2) "Arrange the index by
 tiers of enemies, within the tiers its threat level." (3) "The UI where the animated image is need its own UI

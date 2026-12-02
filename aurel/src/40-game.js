@@ -968,6 +968,9 @@
           for (const room of game.floor.rooms) {
             const gt = room.gate;
             if (gt.open) continue;
+            // Build 71: match the walk-through failsafe — a sealed entry door can be dashed back through
+            // from the left when locked out (exit doors are never sealed, so progress stays gated).
+            if (gt.sealed && ux > 0 && x0 <= gt.x) continue;
             const edge = ux > 0 ? gt.x - p.w / 2 - 1 : gt.x + gt.w + p.w / 2 + 1;
             if ((ux > 0 && edge >= x0 - 1 && edge < x0 + ux * reach) || (ux < 0 && edge <= x0 + 1 && edge > x0 + ux * reach)) reach = Math.min(reach, (edge - x0) / ux);
           }

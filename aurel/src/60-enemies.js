@@ -233,6 +233,7 @@
               e.recover = Math.max(e.recover || 0, .24);
             } else {
               e.chargeTime = .48;
+              e.chargeLaneX = e.x; // Build 71: freeze the charge lane where the dash begins.
               burst(e.x, e.y + 27, PAL.warm, 6, 32);
               Sound.sfx('charge');
               e.intent = null;
@@ -307,6 +308,11 @@
         const sp = SPECIES[e.species];
         const feet = e.y + sp.h;
         const diff = e.diff ?? .45;
+        // Build 71: fling the burst slimes FARTHER and away from Aurel so a close-combat kill doesn't land
+        // them on top of him. `away` points from the player toward the corpse; spawnGuard gives them a brief
+        // no-contact window while they arc out, so the fling itself can't clip him.
+        const p = game.player;
+        const away = Math.sign(e.x - (p.x + p.w / 2)) || e.dir || 1;
         if (sp.infected) {
           // Build 61: only SOME infected burst, and only uncommonly, releasing 1–2 T1 GRAVE MILK slimes.
           if (Math.random() < .24) {
@@ -314,14 +320,14 @@
             for (let i = 0; i < n; i++) {
               const side = n === 1 ? 0 : (i ? 1 : -1);
               const kid = spawnSpecies('slime', e.x + side * 7, sp.air ? e.y + sp.h : feet, e.room, diff, { hp: 60, lo: e.lo, hi: e.hi });
-              Object.assign(kid, { grounded: false, surface: null, vy: -120 - i * 30, jumpVx: e.dir * 30 + side * 40, squash: 0 });
+              Object.assign(kid, { grounded: false, surface: null, vy: -190 - i * 40, jumpVx: away * 120 + side * 35, dir: away, squash: 0, spawnGuard: .6 });
             }
             burst(e.x, e.y + 8, eldOf(e).glow, 14, 70);
           }
         } else if (sp.big) {
           for (const side of [-1, 1]) {
             const kid = spawnSpecies('slime', e.x + side * 8, feet, e.room, diff, { hp: 60, lo: e.lo, hi: e.hi });
-            Object.assign(kid, { grounded: false, surface: null, vy: -170, jumpVx: side * 55, dir: side, squash: 0 });
+            Object.assign(kid, { grounded: false, surface: null, vy: -240, jumpVx: away * 140 + side * 45, dir: away, squash: 0, spawnGuard: .6 });
           }
           burst(e.x, e.y + 10, PAL.alien, 18, 80);
         }
@@ -788,7 +794,9 @@
         const aim = e.aimLock || bossAim(e, p);
         const base = Math.atan2(aim.uy, aim.ux);
         const speed = e.A.shotSpeed + 20;
-        for (let i = 1; i < 8; i++) {
+        // Build 71: fire the full ring INCLUDING the lane aimed at Aurel. It used to start at i=1, which
+        // dropped exactly the player-facing bullet and left a safe wedge straight at him (user report).
+        for (let i = 0; i < 8; i++) {
           const a = base + i * Math.PI * 2 / 8, ux = Math.cos(a), uy = Math.sin(a);
           game.bullets.push({ x: aim.mx - 6, y: aim.my - 4, w: 12, h: 8, vx: ux * speed, vy: uy * speed, dirX: ux, dirY: uy, life: 3.2, age: 0, kind: 'enemy', smoke: 0 });
         }
@@ -923,7 +931,7 @@
             if (intent === 'shot') { bossLances(e, p, e.species === 'amalgam' ? 5 : 3, .22); e.aimLock = null; }
             else if (intent === 'cross') { bossCross(e, p); e.aimLock = null; }
             else if (intent === 'ring') { bossRing(e, p); e.aimLock = null; }
-            else if (intent === 'charge') { e.chargeDir = Math.sign(distance) || e.dir; e.chargeTime = .75; Sound.sfx('charge'); }
+            else if (intent === 'charge') { e.chargeDir = Math.sign(distance) || e.dir; e.chargeTime = .75; e.chargeLaneX = e.x; Sound.sfx('charge'); }
             else if (intent === 'slam') { e.grounded = false; e.surface = null; e.vy = -300; e.jumpVx = clamp(distance / .9, -90, 90); e.slamming = true; Sound.sfx('robotHop', robotEar(e)); }
             else if (intent === 'rain') bossRain(e, p, e.species === 'amalgam' ? 4 : 5);
             else if (intent === 'spawn') {
@@ -1012,6 +1020,7 @@
         const sealed = game.floor && ((game.floor.intro && !game.floor.intro.closed) || (game.floor.entry && !game.floor.entry.closed));
         for (const e of game.enemies) {
           if (!e.alive) continue;
+          if (e.spawnGuard > 0) e.spawnGuard -= dt; // Build 71: burst-flung slimes can't contact-hit mid-fling.
           if (sealed) continue;
           if (e.flingTime > 0 && !e.species) {
             e.intent = null;
@@ -1042,7 +1051,7 @@
             }
             if (!MOBS_CLASSIC && ELDRITCH.update) ELDRITCH.update(e, dt, p);
             else (e.kind === 'slime' ? updateSlime : e.kind === 'sentry' ? updateSentry : e.kind === 'ceiling' ? updateCeiling : e.kind === 'boss' ? updateBoss : updateRobot)(e, dt, p);
-            if (overlap(p, enemyBox(e))) hurt(p.x + p.w / 2 < e.x ? -1 : 1);
+            if (!(e.spawnGuard > 0) && overlap(p, enemyBox(e))) hurt(p.x + p.w / 2 < e.x ? -1 : 1);
             continue;
           }
           const toPlayer = p.x + p.w / 2 - e.x;
@@ -1078,7 +1087,7 @@
             e.shot = e.tier === 1 ? 1.85 : e.kind === 'drone' ? 2.6 : 2.15;
             burst(e.x + dir * 9, muzzleY + 1, PAL.danger, 3, 20);
           }
-          if (overlap(p, enemyBox(e))) hurt(p.x + p.w / 2 < e.x ? -1 : 1);
+          if (!(e.spawnGuard > 0) && overlap(p, enemyBox(e))) hurt(p.x + p.w / 2 < e.x ? -1 : 1);
         }
       }
 
@@ -1390,8 +1399,15 @@
         } else p.x = clamp(p.x + p.vx * dt, 0, game.worldWidth - p.w);
         const barriers = game.floor ? game.floor.rooms.map(room => room.gate)
           : game.circuit ? [game.circuit.door, game.circuit.exitGate] : [game.gate];
+        // Build 71 anti-softlock: a sealed ENTRY door can close while Aurel is still left of it (the 1.6s
+        // seal fallback), locking him out of a room whose encounter has already begun. He may phase back
+        // through a SEALED door initiated from the LEFT side only. Once he starts crossing, `phaseGate`
+        // keeps him phasing until he is fully clear (a per-frame edge test would stall him mid-doorway).
+        // Exit doors are never `sealed`, so this can't skip a fight; entering from the right stays blocked.
+        if (p.phaseGate && (p.x >= p.phaseGate.x + p.phaseGate.w || p.x + p.w <= p.phaseGate.x)) p.phaseGate = null;
         for (const barrier of barriers) {
           if (!barrier.open && overlap(p, { x: barrier.x, y: 33, w: barrier.w, h: FLOOR - 33 })) {
+            if (barrier.sealed && (p.phaseGate === barrier || prevX + p.w <= barrier.x + 2)) { p.phaseGate = barrier; continue; }
             if (prevX + p.w <= barrier.x + 2) p.x = barrier.x - p.w;
             else if (prevX >= barrier.x + barrier.w - 2) p.x = barrier.x + barrier.w;
             else p.x = prevX;

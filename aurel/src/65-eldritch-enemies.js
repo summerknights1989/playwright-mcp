@@ -76,14 +76,14 @@
       function eldMine(e, x, y, o = {}) {
         return eldPush({ sp: e.species, x: x - 5, y: y - 5, w: 10, h: 10, vx: 0, vy: 0, dirX: 1, dirY: 0, life: (o.fuse || 1.2) + .1, glow: o.glow, shape: 'mine', mine: o.fuse || 1.2, mineMax: o.fuse || 1.2, pop: o.pop || 4, tick: 0 });
       }
-      // A ring of orbs with a guaranteed dodge gap aimed toward gapAngle (usually at the player so the
-      // safe lane is readable). gapSize in radians of opening.
+      // A full 360° ring of orbs. Build 71: the old "dodge gap" wedge was aimed straight at the player, so
+      // every omnidirectional attack had a hole exactly where Aurel stood and never hit him (user report:
+      // "the attack is useless"). The gap is removed — rings now cover every direction, including at him.
+      // gapAngle/gapSize stay in the signature for call-site compatibility but no longer skip anything.
       function eldRing(e, cx, cy, count, speed, gapAngle, gapSize, o = {}) {
         const shape = o.shape || 'orb';
         for (let i = 0; i < count; i++) {
           const a = i * Math.PI * 2 / count + (o.rot || 0);
-          let da = Math.abs(((a - gapAngle) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
-          if (da < gapSize / 2) continue;
           const ux = Math.cos(a), uy = Math.sin(a);
           if (shape === 'shard') eldShard(e, cx, cy, ux, uy, speed, o); else eldOrb(e, cx, cy, ux, uy, speed, o);
         }
@@ -202,7 +202,7 @@
               Sound.sfx('eldBell', ELD_VOICE(e)); if (sp.infected) Sound.sfx('infWail', ELD_VOICE(e)); e.intent = null; e.lob = null; e.lobs = null;
             } else if (e.intent === 'wave') {
               eldWave(e, e.x, e.y + H, -1); eldWave(e, e.x, e.y + H, 1); e.squash = .6; e.intent = null; e.recover = .26;
-            } else { e.chargeTime = .46; Sound.sfx('eldWindup', ELD_VOICE(e)); e.intent = null; }
+            } else { e.chargeTime = .46; e.chargeLaneX = e.x; Sound.sfx('eldWindup', ELD_VOICE(e)); e.intent = null; }
           }
           return;
         }
@@ -692,7 +692,7 @@
               for (const lane of plan.lanes) eldRain(e, lane.x, { speed: 96 });
               e.rainPlan = null; Sound.sfx('eldRain', ELD_VOICE(e));
             }
-            else if (intent === 'gnash') { e.chargeDir = Math.sign(distance) || e.dir; e.chargeTime = .75; Sound.sfx('eldWindup', ELD_VOICE(e)); }
+            else if (intent === 'gnash') { e.chargeDir = Math.sign(distance) || e.dir; e.chargeTime = .75; e.chargeLaneX = e.x; Sound.sfx('eldWindup', ELD_VOICE(e)); }
             else if (intent === 'slam') { e.grounded = false; e.surface = null; e.vy = -300; e.jumpVx = clamp(distance / .9, -90, 90); e.slamming = true; Sound.sfx('eldWindup', ELD_VOICE(e)); }
             else if (intent === 'spawn') {
               for (const side of [-1, 1]) { const kid = spawnSpecies('slime', clamp(e.x + side * 20, e.lo, e.hi), e.y + H, e.room, e.diff, { hp: 60 }); Object.assign(kid, { grounded: false, surface: null, vy: -200, jumpVx: side * 70 }); }

@@ -871,10 +871,10 @@
 
     /* ---------- Build 67: Index panel ---------- */
     .holo-ico.index { filter: drop-shadow(0 0 4px rgba(127, 240, 224, .45)); }
-    /* ---------- Build 70: Index — 20% margins, framed image stage, tier/threat order, depth + font pop ---------- */
+    /* ---------- Build 71: Index — +10% scale (17% margins), framed image stage, tier/threat order, depth ---------- */
     #indexPanel {
       position: fixed; inset: 0; z-index: 18; display: flex; color: #fff6dc;
-      padding: calc(20vh + env(safe-area-inset-top)) calc(20vw + env(safe-area-inset-right)) calc(20vh + env(safe-area-inset-bottom)) calc(20vw + env(safe-area-inset-left));
+      padding: calc(17vh + env(safe-area-inset-top)) calc(17vw + env(safe-area-inset-right)) calc(17vh + env(safe-area-inset-bottom)) calc(17vw + env(safe-area-inset-left));
     }
     #indexPanel[hidden] { display: none; }
     .index-frame {
@@ -937,11 +937,11 @@
     .index-name-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(2, 4, 12, .65), inset 0 1px 0 rgba(170, 200, 255, .2); }
     .index-name-btn.locked { opacity: .72; }
     .index-name-btn.locked .nb-name { color: #7686a6; text-shadow: 1px 1px 0 #06101f; }
-    /* 50% — animated detail, image in its own framed stage with 20% inner margins */
+    /* 50% — animated detail, image in its own framed stage with 17% inner margins (Build 71 +10%) */
     .index-detail { --gun: #4f72f2; --gun-light: #a9c0ff; min-height: 0; display: flex; flex-direction: column; padding: 12px 14px; }
     .index-stage-wrap { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; container-type: size; }
     .index-stage {
-      width: min(60cqw, 60cqh); aspect-ratio: 1; display: grid; place-items: center; position: relative; padding: 7%; border: 2px solid transparent;
+      width: min(66cqw, 66cqh); aspect-ratio: 1; display: grid; place-items: center; position: relative; padding: 7%; border: 2px solid transparent;
       background: radial-gradient(ellipse at 50% 40%, rgba(16, 28, 64, .85), rgba(3, 6, 18, .95)) padding-box, linear-gradient(135deg, var(--gun-light), var(--gun) 55%, #2a3f8f) border-box;
       box-shadow: inset 0 0 26px rgba(0, 0, 0, .7), inset 0 2px 0 rgba(180, 220, 255, .25), 0 6px 0 rgba(2, 4, 12, .6), 0 0 22px color-mix(in srgb, var(--gun) 22%, transparent);
       clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
@@ -974,9 +974,9 @@
       .index-rail { padding: 10px 6px; gap: 10px; }
       .index-bookmark { padding: 9px 3px 14px; }
     }
-    /* Narrow / portrait: 20vw would crush the columns, so relax only the side margin; top/bottom stay 20%. */
+    /* Narrow / portrait: 17vw would crush the columns, so relax only the side margin; top/bottom stay 17%. */
     @media (max-width: 760px) {
-      #indexPanel { padding: calc(20vh + env(safe-area-inset-top)) calc(5vw + env(safe-area-inset-right)) calc(20vh + env(safe-area-inset-bottom)) calc(5vw + env(safe-area-inset-left)); }
+      #indexPanel { padding: calc(17vh + env(safe-area-inset-top)) calc(5vw + env(safe-area-inset-right)) calc(17vh + env(safe-area-inset-bottom)) calc(5vw + env(safe-area-inset-left)); }
       .index-bookmark .bm-label { display: none; }
       .index-name-btn .nb-threat { display: none; }
       .index-rail { padding: 12px 5px; }

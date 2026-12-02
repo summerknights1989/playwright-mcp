@@ -403,7 +403,10 @@
         (game.platforms || []).forEach(shift);
         game.surfaces = (game.ground || []).concat(game.platforms || []);
         const p = game.player; if (p) { p.y += dy; p.safeY += dy; }
-        (game.enemies || []).forEach(e => { if (typeof e.y === 'number') e.y += dy; if (typeof e.sy === 'number') e.sy += dy; });
+        // Build 71: hanging slimes are pinned to the ceiling (CEIL_Y), which never moves when the field
+        // expands downward. Shifting them with the floor detached them mid-wall on stretched strands
+        // (user report). Leave ceiling-hangers anchored; everything else drops with the floor.
+        (game.enemies || []).forEach(e => { if (e.hanging) return; if (typeof e.y === 'number') e.y += dy; if (typeof e.sy === 'number') e.sy += dy; });
         (game.bullets || []).forEach(shift);
         (game.particles || []).forEach(shift);
         const f = game.floor;
