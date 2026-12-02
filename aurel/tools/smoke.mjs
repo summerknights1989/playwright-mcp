@@ -131,14 +131,15 @@ ok(!!A, 'harness hook exposed');
 if (!A) process.exit(1);
 section('load');
 ok(A.BUILD >= 51, 'BUILD >= 51 (got ' + A.BUILD + ')');
-ok(Object.keys(A.SPECIES).length === 16, '16 species (got ' + Object.keys(A.SPECIES).length + ')');
+ok(Object.keys(A.SPECIES).length === 20, '20 species (got ' + Object.keys(A.SPECIES).length + ')');
 ok(A.mobsClassic === CLASSIC, 'mobsClassic flag matches query (' + A.mobsClassic + ')');
 
 // ---------- table invariants vs Build 50 baseline ----------
 // Build 57 STEEL LEGION geometry: uninfected robot family one-per-tier, T1 RIVET as tall as the MC (26),
 // scaling up to the T5 MARSHAL boss. Slime family unchanged (Build 53/54). CHOIR OF ONE retired in eld.
 const BASE = {
-  robot: ['walker', 1, 120, 20, 26], enforcer: ['walker', 2, 180, 26, 32], slime: ['slime', 1, 120, 26, 18], sentry: ['sentry', 1, 120, 34, 21],
+  robot: ['walker', 1, 120, 20, 26], enforcer: ['walker', 2, 180, 26, 32], slime: ['slime', 1, 120, 26, 18], sentry: ['sentry', 1, 120, 30, 26],
+  sentry2: ['sentry', 2, 180, 34, 30], sentry3: ['sentry', 3, 240, 38, 34], sentry4: ['sentry', 4, 300, 42, 38], sentryBoss: ['boss', 5, 820, 62, 56],
   ceiling: ['ceiling', 2, 180, 24, 16], infected: ['walker', 2, 180, 34, 39], infectedSentry: ['sentry', 2, 180, 34, 21],
   hunter: ['slime', 2, 180, 32, 24], bigslime: ['slime', 3, 240, 40, 30], warden: ['walker', 3, 240, 32, 40],
   wardenPrime: ['walker', 4, 360, 36, 46], alphaHunter: ['slime', 4, 300, 50, 36],
@@ -316,6 +317,37 @@ if (!CLASSIC) {
   ok(hovered && lifted, 'T4 REGENT thruster-hover lifts it off the deck');
 } else {
   console.log('  (classic path: STEEL LEGION overhaul is eldritch-only)');
+}
+
+// ---------- Build 57 sentry family (T1–T5): uninfected air watchers, T5 dev-only secret boss ----------
+section('sentry family (air watchers)');
+if (!CLASSIC) {
+  const ladder = ['sentry', 'sentry2', 'sentry3', 'sentry4', 'sentryBoss'];
+  ok(ladder.every(k => A.SPECIES[k].family === 'sentry' && A.SPECIES[k].mech === true), 'all 5 sentries flagged as the sentry family');
+  ok(ladder.slice(0, 4).every(k => A.SPECIES[k].air === true), 'T1–T4 sentries are air units');
+  let asc = true; for (let i = 1; i < ladder.length; i++) if (A.SPECIES[ladder[i]].h <= A.SPECIES[ladder[i - 1]].h) asc = false;
+  ok(asc, 'sentry size ladder strictly increases T1 -> T5');
+  ok(A.SPECIES.sentryBoss.testOnly === true, 'T5 PANOPTICON is dev-only (testOnly)');
+  let bossLeak = false;
+  for (let deck = 0; deck < 3; deck++) for (let floor = 0; floor < 3; floor++) {
+    const lvl = A.generateFloor(7000 + deck * 10 + floor, deck, floor);
+    if (lvl.enemies.some(e => e.species === 'sentryBoss')) bossLeak = true;
+  }
+  ok(!bossLeak, 'PANOPTICON never leaks into normal floor generation (secret / dev-only)');
+  seedRng(5702);
+  const g1 = freshGame(); g1.player.x = 300; g1.player.invuln = 1e9;
+  const se = A.spawnSpecies('sentry2', 380, 100, 0, .7); se.awareness = 2; se.calmT = 99;
+  let seIntent = false;
+  for (let i = 0; i < 240; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); if (se.intent) seIntent = true; }
+  ok(seIntent, 'T2 VECTOR joins the fight and attacks');
+  seedRng(5703);
+  const g2 = freshGame(); g2.player.x = 300; g2.player.invuln = 1e9;
+  const pb = A.spawnSpecies('sentryBoss', 380, 138, 0, .9); pb.awareness = 2; pb.introduced = true;
+  let floated = false;
+  for (let i = 0; i < 180; i++) { A.visualTime += 1 / 60; A.update(1 / 60, PAD); if (pb.y < 120) floated = true; }
+  ok(floated, 'T5 PANOPTICON holds altitude (flies, does not fall to the deck)');
+} else {
+  console.log('  (classic path: sentry overhaul is eldritch-only)');
 }
 
 // ---------- SFX: every eldritch voice creates audio nodes ----------

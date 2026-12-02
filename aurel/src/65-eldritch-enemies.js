@@ -504,7 +504,14 @@
         if (active && Math.abs(distance) < A.reach + 40 && canAttack(e, A)) {
           let intent;
           if (sp.infected) intent = Math.random() < .5 ? 'halo' : 'crossbells';
-          else intent = Math.random() < .72 ? 'volley' : 'mine';
+          else {
+            // Build 57 sentry ladder: T1 basic volley/mine; higher tiers add halo rings + cross-bells.
+            const r = Math.random();
+            if (e.species === 'sentry4') intent = r < .35 ? 'halo' : r < .65 ? 'crossbells' : 'volley';
+            else if (e.species === 'sentry3') intent = r < .35 ? 'halo' : r < .6 ? 'crossbells' : 'volley';
+            else if (e.species === 'sentry2') intent = r < .5 ? 'volley' : r < .8 ? 'mine' : 'halo';
+            else intent = r < .72 ? 'volley' : 'mine';
+          }
           beginAttack(e, A, intent, A.windShot + .1, null);
           Sound.sfx('eldWindup', ELD_VOICE(e));
         }
@@ -566,6 +573,8 @@
         eldAmbient(e, dt);
         if (!e.introduced && active) { e.introduced = true; f.bossBanner = 3; f.bossName = sp.name; f.bossTitle = sp.title; Sound.sfx('eldAggro', { ...ELD_VOICE(e), vol: 1.4 }); }
         if (e.grounded && !e.surface) { e.surface = surfaceBelow(e.x, e.y + H); settleRobotPatrol(e); }
+        // Build 57 PANOPTICON: a flying watcher boss — hold a fixed altitude, never fall.
+        if (e.species === 'sentryBoss') { e.y += (72 - e.y) * Math.min(1, dt * 3); e.grounded = true; e.vy = 0; e.surface = null; }
         // Build 57 MARSHAL thruster hover (T5): periodically lift on thrusters, rain a radial barrage
         // from altitude, then settle back to the deck. First lift comes a few seconds into the fight.
         if (sp.hover && e.species === 'foreman') {
@@ -682,6 +691,7 @@
         if (e.attackTimer > 0) return;
         let intent; const r = Math.random(), ph = e.phase || 0;
         if (e.species === 'nullCantor') { intent = ['ring', 'spiral', 'ring', 'schism'][Math.floor(e.phaseT / 3) % 4]; }
+        else if (e.species === 'sentryBoss') { intent = ['ring', 'spiral', 'cross', 'ring'][Math.floor(e.phaseT / 2.5) % 4]; }
         else if (robotPhase) {
           const shotMove = e.species === 'amalgam' ? 'cross' : 'fan';
           const moves = ph === 0 ? [shotMove, 'gnash'] : ph === 1 ? [shotMove, 'gnash', 'slam', 'verdict'] : [shotMove, 'gnash', 'slam', 'verdict', e.species === 'amalgam' ? 'schism' : 'slam'];

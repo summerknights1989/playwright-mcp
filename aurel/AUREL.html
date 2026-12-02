@@ -2470,7 +2470,10 @@
         robot: { kind: 'walker', tier: 1, hp: TIER1_HP, w: 20, h: 26, name: 'RIVET HOUND', design: 'rivet', glow: '#7ff0e0', scale: 1, family: 'robot', mech: true },
         enforcer: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 26, h: 32, name: 'PISTON MK.II', design: 'rivet', glow: '#7ff0e0', scale: 1, family: 'robot', mech: true },
         slime: { kind: 'slime', tier: 1, hp: TIER1_HP, w: 26, h: 18, name: 'MORROW SLUG', design: 'morrow', glow: '#a86aff', organic: true },
-        sentry: { kind: 'sentry', tier: 1, hp: TIER1_HP, w: 34, h: 21, name: 'KESTREL EYE', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1.3 },
+        sentry: { kind: 'sentry', tier: 1, hp: TIER1_HP, w: 30, h: 26, name: 'KESTREL EYE', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
+        sentry2: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 30, name: 'VECTOR MK.II', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
+        sentry3: { kind: 'sentry', tier: 3, hp: TIER3_HP, w: 38, h: 34, name: 'PRISM MK.III', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
+        sentry4: { kind: 'sentry', tier: 4, hp: TIER4_HUNTER_HP, w: 42, h: 38, name: 'HALO MK.IV', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
         ceiling: { kind: 'ceiling', tier: 2, hp: TIER2_HP, w: 24, h: 16, name: 'CHOIR DRIP', design: 'choir', glow: '#b698de', organic: true, ceiling: true },
         infected: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 34, h: 39, name: 'GRIEF HUSK', design: 'grief', glow: '#b698de', organic: true, infected: true, scale: 1.3 },
         infectedSentry: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 21, name: 'SUTURE KITE', design: 'suture', glow: '#b698de', organic: true, air: true, infected: true, scale: 1.3 },
@@ -2482,13 +2485,15 @@
         foreman: { kind: 'boss', tier: 5, hp: 900, w: 56, h: 64, name: 'SPINDLE MARSHAL', design: 'marshal', glow: '#ffb45a', boss: 'foreman', scale: 1, family: 'robot', mech: true, hover: true, title: 'THE LANCE KNOWS YOUR NAME.' },
         tarmother: { kind: 'boss', tier: 5, hp: 1000, w: 144, h: 92, name: 'MOTHER OF SILT', design: 'mother', glow: '#c27bff', organic: true, boss: 'tarmother', big: true, title: 'EVERY SHADOW IS HERS.' },
         amalgam: { kind: 'boss', tier: 5, hp: 1200, w: 60, h: 62, name: 'CHIASM ENGINE', design: 'chiasm', glow: '#7ff0e0', boss: 'amalgam', scale: 2, title: 'THE AXES DO NOT AGREE.' },
-        nullCantor: { kind: 'boss', tier: 5, hp: 780, w: 48, h: 58, name: 'NULL CANTOR*', design: 'cantor', glow: '#c4a0ff', boss: 'nullCantor', testOnly: true, provisional: true, title: 'PROVISIONAL TEST PATTERN.' }
+        nullCantor: { kind: 'boss', tier: 5, hp: 780, w: 48, h: 58, name: 'NULL CANTOR*', design: 'cantor', glow: '#c4a0ff', boss: 'nullCantor', testOnly: true, provisional: true, title: 'PROVISIONAL TEST PATTERN.' },
+        sentryBoss: { kind: 'boss', tier: 5, hp: 820, w: 62, h: 56, name: 'PANOPTICON MK.V', design: 'kestrel', glow: '#7ff0e0', boss: 'sentryBoss', scale: 1, family: 'sentry', mech: true, testOnly: true, provisional: true, title: 'EVERY ANGLE IS WATCHED.' }
       };
       const BOSS_BY_DECK = ['foreman', 'tarmother', 'amalgam'];
       const SPECIES_KEYS = Object.keys(SPECIES);
       // The room's 20-100% maps linearly into its difficulty class. Basics and Moderates cap at two
       // simultaneous attackers; Hard, Specials, and Bosses may field three.
-      const TIER_CLASS = { robot: 0, enforcer: 1, slime: 0, sentry: 0, ceiling: 1, infected: 1, infectedSentry: 1, hunter: 1,
+      const TIER_CLASS = { robot: 0, enforcer: 1, slime: 0, sentry: 0, sentry2: 1, sentry3: 2, sentry4: 3, sentryBoss: 4,
+        ceiling: 1, infected: 1, infectedSentry: 1, hunter: 1,
         bigslime: 2, warden: 2, wardenPrime: 3, alphaHunter: 3, foreman: 4, tarmother: 4, amalgam: 4 };
       const TIER_BANDS = [[.2, .45], [.4, .65], [.6, .8], [.85, 1]];
       const BOSS_LEVEL = { foreman: .85, tarmother: .95, amalgam: 1 };
@@ -2515,8 +2520,8 @@
       function speciesPool(deck, floor) {
         let pool;
         if (deck === 0) pool = floor === 0 ? ['robot', 'robot', 'slime', 'slime', 'sentry'] : ['robot', 'slime', 'slime', 'sentry', 'ceiling'];
-        else if (deck === 1) pool = ['robot', 'enforcer', 'slime', 'sentry', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden'] : []);
-        else pool = ['robot', 'enforcer', 'slime', 'sentry', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
+        else if (deck === 1) pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden', 'sentry3'] : []);
+        else pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'sentry3', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
         // Build 53: CHOIR OF ONE is retired from the eldritch roster — the goo family takes the ceiling
         // niche (T2–T4 slimes hang and drop). Classic keeps the original ceiling slime.
         if (!MOBS_CLASSIC) pool = pool.map(k => k === 'ceiling' ? (deck === 2 ? 'bigslime' : 'hunter') : k);
@@ -2569,9 +2574,9 @@
         const candidates = ground.length ? ground : enemies.filter(e => e.room > 0);
         if (!candidates.length) return;
         const pick = candidates[Math.floor(rand() * candidates.length)];
-        const species = pick.kind === 'slime' || (pick.kind !== 'walker' && rand() < .5) ? 'alphaHunter' : 'wardenPrime';
+        const species = pick.kind === 'sentry' ? 'sentry4' : pick.kind === 'slime' || (pick.kind !== 'walker' && rand() < .5) ? 'alphaHunter' : 'wardenPrime';
         const sp = SPECIES[species];
-        Object.assign(pick, { species, kind: sp.kind, tier: sp.tier, hp: sp.hp, maxHp: sp.hp, sy: pick.kind === 'walker' || pick.kind === 'slime' ? pick.sy : FLOOR });
+        Object.assign(pick, { species, kind: sp.kind, tier: sp.tier, hp: sp.hp, maxHp: sp.hp, sy: sp.air ? pick.sy : (pick.kind === 'walker' || pick.kind === 'slime' ? pick.sy : FLOOR) });
       }
       function generateFloor(seed, deck = 0, floor = 0) {
         const layoutRand = seededRandom(hashSeed(seed, deck, floor, 'layout'));
@@ -2842,7 +2847,11 @@
         robot:          { name: 'RIVET MK.I',       glow: '#ff6a4d', ichor: '#ffb0a0', body: ['#141c28', '#2e3c4e', '#5a6e82', '#8fa4b8'], eye: '#ff3b44', voice: { f: 240, type: 'square', form: 1600, wet: .12 } },
         enforcer:       { name: 'PISTON MK.II',     glow: '#ff5a3c', ichor: '#ffab98', body: ['#101822', '#283648', '#50647a', '#8298ac'], eye: '#ff3b44', voice: { f: 190, type: 'sawtooth', form: 1300, wet: .12 } },
         slime:          { name: 'GRAVE MILK',       glow: '#c27bff', ichor: '#a86aff', body: ['#2a1245', '#4a2078', '#6e36a8', '#9a5ed0'], eye: '#e8d4ff', voice: { f: 140, type: 'sine', form: 520, wet: .8 } },
-        sentry:         { name: 'WICK SENTINEL',    glow: '#ffc25b', ichor: '#ffd98a', body: ['#241a10', '#4e3a1e', '#a8823e', '#e8c878'], eye: '#fff0c0', voice: { f: 320, type: 'triangle', form: 1800, wet: .3 } },
+        sentry:         { name: 'OCULUS MK.I',      glow: '#7ff0e0', ichor: '#bfe9ff', body: ['#101820', '#263442', '#4a5e70', '#7a92a8'], eye: '#ff3b44', voice: { f: 340, type: 'triangle', form: 2000, wet: .15 } },
+        sentry2:        { name: 'VECTOR MK.II',     glow: '#8ad8ff', ichor: '#c8e8ff', body: ['#0e1620', '#223040', '#425668', '#7088a0'], eye: '#ff3b44', voice: { f: 380, type: 'sawtooth', form: 2400, wet: .15 } },
+        sentry3:        { name: 'PRISM MK.III',     glow: '#ffc25b', ichor: '#ffd98a', body: ['#141a24', '#2c3a4a', '#54687c', '#88a0b4'], eye: '#ff3b44', voice: { f: 300, type: 'square', form: 1800, wet: .12 } },
+        sentry4:        { name: 'HALO MK.IV',       glow: '#ffd98a', ichor: '#ffe8b8', body: ['#161e2a', '#303e50', '#5c7084', '#92a8bc'], eye: '#ff3b44', voice: { f: 420, type: 'sawtooth', form: 2800, wet: .12 } },
+        sentryBoss:     { name: 'PANOPTICON MK.V',  glow: '#7ff0e0', ichor: '#bfe9ff', body: ['#101820', '#263442', '#4a5e70', '#7a92a8'], eye: '#ff3b44', title: 'EVERY ANGLE IS WATCHED.', voice: { f: 200, type: 'square', form: 1400, wet: .1 } },
         ceiling:        { name: 'CHOIR OF ONE',     glow: '#d68ad6', ichor: '#e9b6e9', body: ['#2a1424', '#5a2e50', '#a86a9a', '#e0a6d0'], eye: '#ffe0f4', voice: { f: 180, type: 'sine', form: 900, wet: .7 } },
         infected:       { name: 'HUSK CANTOR',      glow: '#b698de', ichor: '#cdb2f0', body: ['#1c1626', '#3a2e4e', '#7a6a96', '#b6a6cc'], eye: '#e6d8ff', voice: { f: 110, type: 'square', form: 620, wet: .6 } },
         infectedSentry: { name: 'SUTURE SERAPH',    glow: '#c4a0ff', ichor: '#d8c2ff', body: ['#20142e', '#42285e', '#8a5ec0', '#c4a0ee'], eye: '#f0e4ff', voice: { f: 400, type: 'sawtooth', form: 2600, wet: .4 } },
@@ -2859,6 +2868,7 @@
       // Build 50 display data, restored verbatim when ?mobs=classic so the baseline reads exactly as before.
       const ELD_LEGACY = {
         robot: ['RIVET HOUND', '#7ff0e0'], enforcer: ['RIVET MK.II', '#7ff0e0'], slime: ['MORROW SLUG', '#a86aff'], sentry: ['KESTREL EYE', '#7ff0e0'],
+        sentry2: ['KESTREL MK.II', '#7ff0e0'], sentry3: ['KESTREL MK.III', '#7ff0e0'], sentry4: ['KESTREL MK.IV', '#7ff0e0'], sentryBoss: ['PANOPTICON*', '#7ff0e0', 'EVERY ANGLE IS WATCHED.'],
         ceiling: ['CHOIR DRIP', '#b698de'], infected: ['GRIEF HUSK', '#b698de'], infectedSentry: ['SUTURE KITE', '#b698de'],
         bigslime: ['BROODWELL', '#c27bff'], warden: ['LOCKJAW BULWARK', '#f4b66f'], hunter: ['FEVER POUNCER', '#ff8ad6'],
         wardenPrime: ['CINDER REGENT', '#ffc25b'], alphaHunter: ['SPINE SOVEREIGN', '#ff8ad6'],
@@ -9283,7 +9293,14 @@
         if (active && Math.abs(distance) < A.reach + 40 && canAttack(e, A)) {
           let intent;
           if (sp.infected) intent = Math.random() < .5 ? 'halo' : 'crossbells';
-          else intent = Math.random() < .72 ? 'volley' : 'mine';
+          else {
+            // Build 57 sentry ladder: T1 basic volley/mine; higher tiers add halo rings + cross-bells.
+            const r = Math.random();
+            if (e.species === 'sentry4') intent = r < .35 ? 'halo' : r < .65 ? 'crossbells' : 'volley';
+            else if (e.species === 'sentry3') intent = r < .35 ? 'halo' : r < .6 ? 'crossbells' : 'volley';
+            else if (e.species === 'sentry2') intent = r < .5 ? 'volley' : r < .8 ? 'mine' : 'halo';
+            else intent = r < .72 ? 'volley' : 'mine';
+          }
           beginAttack(e, A, intent, A.windShot + .1, null);
           Sound.sfx('eldWindup', ELD_VOICE(e));
         }
@@ -9345,6 +9362,8 @@
         eldAmbient(e, dt);
         if (!e.introduced && active) { e.introduced = true; f.bossBanner = 3; f.bossName = sp.name; f.bossTitle = sp.title; Sound.sfx('eldAggro', { ...ELD_VOICE(e), vol: 1.4 }); }
         if (e.grounded && !e.surface) { e.surface = surfaceBelow(e.x, e.y + H); settleRobotPatrol(e); }
+        // Build 57 PANOPTICON: a flying watcher boss — hold a fixed altitude, never fall.
+        if (e.species === 'sentryBoss') { e.y += (72 - e.y) * Math.min(1, dt * 3); e.grounded = true; e.vy = 0; e.surface = null; }
         // Build 57 MARSHAL thruster hover (T5): periodically lift on thrusters, rain a radial barrage
         // from altitude, then settle back to the deck. First lift comes a few seconds into the fight.
         if (sp.hover && e.species === 'foreman') {
@@ -9461,6 +9480,7 @@
         if (e.attackTimer > 0) return;
         let intent; const r = Math.random(), ph = e.phase || 0;
         if (e.species === 'nullCantor') { intent = ['ring', 'spiral', 'ring', 'schism'][Math.floor(e.phaseT / 3) % 4]; }
+        else if (e.species === 'sentryBoss') { intent = ['ring', 'spiral', 'cross', 'ring'][Math.floor(e.phaseT / 2.5) % 4]; }
         else if (robotPhase) {
           const shotMove = e.species === 'amalgam' ? 'cross' : 'fan';
           const moves = ph === 0 ? [shotMove, 'gnash'] : ph === 1 ? [shotMove, 'gnash', 'slam', 'verdict'] : [shotMove, 'gnash', 'slam', 'verdict', e.species === 'amalgam' ? 'schism' : 'slam'];
@@ -15507,8 +15527,99 @@
         });
       }
 
+      // ---------- Build 57 SENTRY family (T1–T5): uninfected air watchers. Same mech material language,
+      // drone silhouettes (no animal forms), cyan/amber optics that blaze RED when aggressive, anti-grav
+      // hover plumes. T5 PANOPTICON is a dev-only secret boss.
+      // T1 — OCULUS MK.I: small recon drone, single central optic, stub wings.
+      function drawOculus(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 4 + seed) * 1.5;
+        artFrame(p, feet, () => {
+          fillPoly([[-13, cy - 2], [-6, cy - 4], [-6, cy + 2], [-12, cy + 3]], b[0]);
+          fillPoly([[13, cy - 2], [6, cy - 4], [6, cy + 2], [12, cy + 3]], b[0]);
+          rect(-12, cy - 1, 6, 1, b[2]); rect(6, cy - 1, 6, 1, b[2]);
+          pixelEllipse(0, cy, 8, 7, b[0], 1); pixelEllipse(0, cy, 6, 5, b[1], 1);
+          rect(-5, cy - 4, 6, 1, b[2]); mechGlint(-4, cy - 3, 4);
+          mechLight(0, cy, 3, k);
+          pixelLine(0, cy - 7, 0, cy - 11, b[2], 1); rect(0, cy - 12, 1, 2, k > .5 ? MECH_RED : MECH_CYAN);
+          mechLight(-7, cy + 2, 1, k); mechLight(7, cy + 2, 1, k);
+          mechThrust(-4, cy + 7, 5, .3, t); mechThrust(4, cy + 7, 5, .3, t);
+        });
+      }
+      // T2 — VECTOR MK.II: twin-optic interceptor, swept wings, forward cannons.
+      function drawVector(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 4.5 + seed) * 1.5;
+        const recoil = e.volley > 0 ? 1 : 0;
+        artFrame(p, feet, () => {
+          fillPoly([[-16, cy + 2], [-7, cy - 3], [-5, cy + 1], [-13, cy + 5]], b[0]);
+          fillPoly([[16, cy + 2], [7, cy - 3], [5, cy + 1], [13, cy + 5]], b[0]);
+          rect(-14, cy + 1, 7, 1, b[2]); rect(7, cy + 1, 7, 1, b[2]);
+          fillPoly([[-7, cy - 6], [7, cy - 6], [9, cy + 4], [-9, cy + 4]], b[0]);
+          fillPoly([[-6, cy - 5], [6, cy - 5], [7, cy + 3], [-7, cy + 3]], b[1]);
+          rect(-6, cy - 5, 12, 1, b[2]); mechGlint(-5, cy - 4, 6);
+          mechLight(-3, cy - 2, 2, k); mechLight(3, cy - 2, 2, k);
+          mechBox(8 - recoil, cy - 1, 6, 2, b); mechBox(8 - recoil, cy + 2, 6, 2, b);
+          mechLight(13 - recoil, cy, 1, k);
+          pixelLine(0, cy - 6, 0, cy - 10, b[2], 1); rect(0, cy - 11, 1, 2, k > .5 ? MECH_RED : MECH_CYAN);
+          mechThrust(-5, cy + 5, 6, .35, t); mechThrust(5, cy + 5, 6, .35, t);
+        });
+      }
+      // T3 — PRISM MK.III: armored hexagonal hull, central optic, side sensor pods.
+      function drawPrism(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 3.5 + seed) * 1.5;
+        artFrame(p, feet, () => {
+          fillPoly([[-12, cy - 6], [0, cy - 11], [12, cy - 6], [12, cy + 6], [0, cy + 11], [-12, cy + 6]], b[0]);
+          fillPoly([[-10, cy - 5], [0, cy - 9], [10, cy - 5], [10, cy + 5], [0, cy + 9], [-10, cy + 5]], b[1]);
+          fillPoly([[-10, cy - 5], [0, cy - 9], [10, cy - 5], [8, cy - 4], [0, cy - 7], [-8, cy - 4]], b[2]);
+          mechGlint(-6, cy - 6, 6);
+          for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; pixelLine(Math.cos(a) * 6, cy + Math.sin(a) * 6, Math.cos(a) * 11, cy + Math.sin(a) * 9, b[0], 1); }
+          mechRivet(-8, cy - 2, b); mechRivet(8, cy - 2, b);
+          mechLight(0, cy, 4, k);
+          mechBox(-16, cy - 2, 4, 4, b); mechBox(12, cy - 2, 4, 4, b);
+          mechLight(-14, cy, 1, k); mechLight(14, cy, 1, k);
+          mechThrust(-6, cy + 11, 6, .35, t); mechThrust(6, cy + 11, 6, .35, t);
+        });
+      }
+      // T4 — HALO MK.IV: multi-optic halo ring, central core, orbiting sensor pods.
+      function drawHalo(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 3 + seed) * 2;
+        artFrame(p, feet, () => {
+          pixelEllipse(0, cy, 17, 13, b[0], 1); pixelEllipse(0, cy, 15, 11, '#05030a', 1);
+          pixelEllipse(0, cy, 14, 10, b[1], 1); pixelEllipse(0, cy, 11, 8, '#05030a', 1);
+          for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + t * .5; rect(Math.cos(a) * 14 - 1, cy + Math.sin(a) * 10 - 1, 2, 2, i % 3 ? b[2] : (k > .5 ? MECH_RED : MECH_CYAN)); }
+          pixelEllipse(0, cy, 7, 6, b[0], 1); pixelEllipse(0, cy, 5, 4, b[1], 1);
+          mechLight(0, cy, 3, k);
+          for (const a of [0, Math.PI * 2 / 3, Math.PI * 4 / 3]) {
+            const ox = Math.cos(a + t * .8) * 14, oy = cy + Math.sin(a + t * .8) * 10;
+            mechBox(ox - 2, oy - 2, 4, 4, b); mechLight(ox, oy, 1, k);
+          }
+          mechGlint(-5, cy - 5, 5);
+          mechThrust(-7, cy + 13, 7, .4, t); mechThrust(7, cy + 13, 7, .4, t);
+        });
+      }
+      // T5 — PANOPTICON MK.V (dev-only secret boss): a giant ring of watching optics around a core eye.
+      function drawPanopticon(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 2 + seed) * 2;
+        artFrame(p, feet, () => {
+          pixelEllipse(0, cy, 28, 22, b[0], 1); pixelEllipse(0, cy, 25, 19, '#05030a', 1);
+          pixelEllipse(0, cy, 23, 17, b[1], 1); pixelEllipse(0, cy, 17, 13, '#05030a', 1);
+          for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + t * .3; mechLight(Math.cos(a) * 21, cy + Math.sin(a) * 15, 2, k); }
+          pixelEllipse(0, cy, 12, 10, b[0], 1); pixelEllipse(0, cy, 10, 8, b[1], 1);
+          rect(-8, cy - 7, 10, 1, b[2]); mechGlint(-6, cy - 6, 6);
+          mechLight(0, cy, 5, k);
+          for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + t * .5; pixelLine(Math.cos(a) * 12, cy + Math.sin(a) * 9, Math.cos(a) * 22, cy + Math.sin(a) * 16, b[0], 1); }
+          for (const cx of [-10, 0, 10]) { pixelLine(cx, cy - 22, cx, cy - 27, b[2], 1); rect(cx, cy - 28, 1, 2, k > .5 ? MECH_RED : MECH_CYAN); }
+          mechThrust(-12, cy + 22, 9, .5, t); mechThrust(0, cy + 24, 9, .5, t); mechThrust(12, cy + 22, 9, .5, t);
+        });
+      }
+
       const ELD_DRAW = {
-        robot: drawRivet, enforcer: drawPiston, slime: drawGraveMilk, sentry: drawWickSentinel, ceiling: drawChoirOfOne,
+        robot: drawRivet, enforcer: drawPiston, slime: drawGraveMilk, sentry: drawOculus, ceiling: drawChoirOfOne,
+        sentry2: drawVector, sentry3: drawPrism, sentry4: drawHalo, sentryBoss: drawPanopticon,
         infected: drawHuskCantor, infectedSentry: drawSutureSeraph, bigslime: drawBroodChancel, warden: drawBulwark,
         hunter: drawFeverApostle, wardenPrime: drawRegent, alphaHunter: drawSpineThrone,
         foreman: drawMarshal, tarmother: drawMotherBelow, amalgam: drawTheChiasm, nullCantor: drawTheUnchoir

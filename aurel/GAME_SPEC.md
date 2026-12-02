@@ -3,27 +3,27 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 57 — "STEEL LEGION" (uninfected robot family T1–T5 overhauled into sci-fi terminator
-  chassis; on top of Build 56 "TRUE ARC")
+- **Current build:** 57 — "STEEL LEGION" (uninfected robot + sentry families T1–T5 overhauled into sci-fi
+  terminator chassis / watcher drones; on top of Build 56 "TRUE ARC")
 - **Working base:** `base-build50.html` (the uploaded `Aurel CRITICAL 2.html`, Build 50). Kept byte-exact
   in `src/` history; the Build 50 enemy look + movesets remain reachable at `?mobs=classic`.
 - **House style:** HEII V20 (`HEII_V20.txt`) — polished procedural neo-retro pixel art, no AI PNG assets.
 
 ## Roster target — the 20-enemy grid (4 categories × 5 tiers)
 
-One mob of each category per tier. Categories: **Slime** (done, Builds 53–55), **Sentry** (uninfected air),
-**Uninfected robot** (ground; T4/T5 thruster-hover), **Infected robot** (later pass). Sentries are NOT
-infected; `infectedSentry` belongs to the infected-robot category.
+One mob of each category per tier. Categories: **Slime** (done, Builds 53–55), **Sentry** (uninfected air,
+done Build 57), **Uninfected robot** (ground; T4/T5 thruster-hover, done Build 57), **Infected robot** (later
+pass). Sentries are NOT infected; `infectedSentry` belongs to the infected-robot category.
 
-| Tier | Slime (done) | Sentry | Uninfected robot | Infected robot |
-|------|--------------|--------|------------------|----------------|
-| T1 | GRAVE MILK | (next) | **RIVET MK.I** | (later) |
-| T2 | FEVER APOSTLE | (next) | **PISTON MK.II** (new) | HUSK CANTOR |
-| T3 | BROOD CHANCEL | (next) | **BULWARK MK.III** | (later) |
-| T4 | SPINE THRONE | (next) | **REGENT MK.IV** (hover) | (later) |
-| T5 | MOTHER BELOW | (next, dev-only secret boss) | **MARSHAL MK.V** (hover) | (later) |
+| Tier | Slime (done) | Sentry (done) | Uninfected robot (done) | Infected robot |
+|------|--------------|---------------|-------------------------|----------------|
+| T1 | GRAVE MILK | **OCULUS MK.I** | **RIVET MK.I** | (later) |
+| T2 | FEVER APOSTLE | **VECTOR MK.II** (new) | **PISTON MK.II** (new) | HUSK CANTOR |
+| T3 | BROOD CHANCEL | **PRISM MK.III** (new) | **BULWARK MK.III** | (later) |
+| T4 | SPINE THRONE | **HALO MK.IV** (new) | **REGENT MK.IV** (hover) | (later) |
+| T5 | MOTHER BELOW | **PANOPTICON MK.V** (new, dev-only) | **MARSHAL MK.V** (hover) | (later) |
 
-## Build 57 — STEEL LEGION: uninfected robot family (this pass)
+## Build 57 — STEEL LEGION: uninfected robot + sentry families (this pass)
 
 Direction (user): *"Overhaul the 5 uninfected robot mobs. One for each tier. All ground units except T4/T5
 which can have a hover skill using thrusters. All 5 scale in size, T1 as tall as the MC. Different looks
@@ -56,16 +56,30 @@ level scenery art style."*
 - Hitbox sizes now follow the visible ladder (T1 = MC height). HP, tiers, spawn pools and attacker caps
   preserved; `enforcer` added to Orange/Purple pools. `?mobs=classic` still reachable.
 
+### The five sentries (uninfected air watchers, size ladder, all hover)
+- **T1 OCULUS MK.I** (`sentry`, 30×26) — small recon drone, single central optic, stub wings.
+- **T2 VECTOR MK.II** (`sentry2`, 34×30, **new**) — twin-optic interceptor, swept wings, forward cannons.
+- **T3 PRISM MK.III** (`sentry3`, 38×34, **new**) — armored hexagonal hull, central optic, side sensor pods.
+- **T4 HALO MK.IV** (`sentry4`, 42×38, **new**) — multi-optic halo ring, central core, orbiting sensor pods.
+- **T5 PANOPTICON MK.V** (`sentryBoss`, 62×56, **new, dev-only secret boss**) — a giant ring of watching
+  optics around a core eye; holds altitude and rains ring / spiral / cross barrages. `testOnly: true`, so it
+  never appears in normal floor generation — only via the dev spawn panel ("PROVISIONAL · DEV ONLY").
+
+Sentries share the mech material language but read as drones (no animal forms): cyan/amber optics that blaze
+**red** when aggressive, anti-grav hover plumes at every tier. Attack ladder: T1 volley/mine → T2 adds halo →
+T3/T4 add cross-bells. `sentry2/3` join Orange/Purple pools; `sentry4` arrives via the Purple special upgrade.
+
 ### Verification (agent self-verification)
-- Real headless-Chromium frames read back: all five chassis in-scene with red aggression lights and T4/T5
-  hovering on thrusters (`aurel/shots/robot-family.png`); size ladder in the catalog
-  (`aurel/shots/robot-ladder.png`).
-- Smoke **120/120 eld + 84/84 classic ALL GREEN**. New "steel legion" section asserts the family flags,
-  T1 = MC height, a strictly increasing T1→T5 size ladder, T4/T5 hover (T1–T3 ground), `enforcer` attacks,
-  and that the REGENT's hover actually lifts it off the deck. `mechThrust` added to the SFX voice sweep.
+- Real headless-Chromium frames read back: all five robot chassis in-scene with red aggression lights and
+  T4/T5 hovering on thrusters (`aurel/shots/robot-family.png`); all five sentries hovering with red optics
+  (`aurel/shots/sentry-family.png`); size ladders in the catalog (`robot-ladder.png`, `sentry-ladder.png`).
+- Smoke **143/143 eld + 100/100 classic ALL GREEN**. "steel legion" + "sentry family" sections assert the
+  family flags, T1 = MC height (robots), strictly increasing T1→T5 size ladders, T4/T5 robot hover vs T1–T3
+  ground, sentries are air, `enforcer`/`sentry2` attack, REGENT hover lift, PANOPTICON holds altitude,
+  PANOPTICON is `testOnly` and never leaks into normal floor generation. `mechThrust` in the SFX voice sweep.
 
 ### Next pass
-Sentry family (T1–T5, uninfected air, T5 = dev-only secret boss), then the infected-robot column.
+Infected-robot column (T1–T5) to complete the 20-enemy grid.
 
 ## Build 56 — projectile telegraph match
 
@@ -328,11 +342,12 @@ and every attack telegraphs.
 - `?harness=1` — exposes `window.__AUREL__` for the headless smoke harness only.
 
 ### Verification
-- `node tools/smoke.mjs` — runs the full IIFE in a recording DOM/Audio stub; asserts load, 16 species,
+- `node tools/smoke.mjs` — runs the full IIFE in a recording DOM/Audio stub; asserts load, 20 species,
   geometry/HP tables, per-species spawn→attack→render→death, telegraph floors, and that every eldritch
-  SFX voice synthesizes audio nodes. `--classic` runs the baseline path. Build 57: **120/120 eld + 84/84
-  classic ALL GREEN** (adds the "steel legion" robot-family checks: family flags, T1 = MC height, increasing
-  T1→T5 size ladder, T4/T5 hover vs T1–T3 ground, enforcer attacks, REGENT hover lift, mechThrust voice).
+  SFX voice synthesizes audio nodes. `--classic` runs the baseline path. Build 57: **143/143 eld + 100/100
+  classic ALL GREEN** (adds "steel legion" robot-family + "sentry family" checks: family flags, size ladders,
+  T1 = MC height, T4/T5 robot hover vs T1–T3 ground, sentries are air, enforcer/sentry2 attack, REGENT hover
+  lift, PANOPTICON holds altitude + is dev-only and never leaks into floor generation, mechThrust voice).
 - Live preview: `node tools/serve.mjs` (port 8080).
 - Visual verification: `node tools/shot.mjs` / `shot-game.mjs` render real headless-Chromium frames
   (isolated install in `/.scratch`; see `tools/SCREENSHOTS.md`). Visual/animation changes are
@@ -342,10 +357,12 @@ and every attack telegraphs.
 
 ### Feature truth
 - Build 57 mobs: **playable** (update + render + lighting + dark state + hit/death + sound + HUD + smoke).
-  Active eld roster = 15 (CHOIR OF ONE retired, +enforcer). Goo family T1–T5 volumetric with floor-respecting
-  trail, per-tier temper, and true-arc spit. **Uninfected robot family T1–T5** (RIVET / PISTON / BULWARK /
-  REGENT / MARSHAL): sci-fi terminator chassis, size ladder (T1 = MC height), red aggression lamps, T4/T5
-  thruster-hover. Sentry + infected-robot columns are the next passes.
+  Active eld roster = 19 (CHOIR OF ONE retired; +enforcer, sentry2/3/4, sentryBoss). Goo family T1–T5
+  volumetric with floor-respecting trail, per-tier temper, true-arc spit. **Uninfected robot family T1–T5**
+  (RIVET / PISTON / BULWARK / REGENT / MARSHAL): sci-fi terminator chassis, size ladder (T1 = MC height), red
+  aggression lamps, T4/T5 thruster-hover. **Sentry family T1–T5** (OCULUS / VECTOR / PRISM / HALO /
+  PANOPTICON): uninfected watcher drones, size ladder, red optics, hover at all tiers; PANOPTICON is a
+  dev-only secret boss. Infected-robot column is the next pass.
 - Baseline Build 50 mobs: **reachable** via `?mobs=classic` (15 species incl. the ceiling slime); classic
   slimes keep the original aggression (the Build 55 temper is eldritch-only).
 - Build 53 goo look: **reachable** at its pinned commit `3a28c30` download (baseline preserved per HEII).

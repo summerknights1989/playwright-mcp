@@ -834,8 +834,99 @@
         });
       }
 
+      // ---------- Build 57 SENTRY family (T1–T5): uninfected air watchers. Same mech material language,
+      // drone silhouettes (no animal forms), cyan/amber optics that blaze RED when aggressive, anti-grav
+      // hover plumes. T5 PANOPTICON is a dev-only secret boss.
+      // T1 — OCULUS MK.I: small recon drone, single central optic, stub wings.
+      function drawOculus(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 4 + seed) * 1.5;
+        artFrame(p, feet, () => {
+          fillPoly([[-13, cy - 2], [-6, cy - 4], [-6, cy + 2], [-12, cy + 3]], b[0]);
+          fillPoly([[13, cy - 2], [6, cy - 4], [6, cy + 2], [12, cy + 3]], b[0]);
+          rect(-12, cy - 1, 6, 1, b[2]); rect(6, cy - 1, 6, 1, b[2]);
+          pixelEllipse(0, cy, 8, 7, b[0], 1); pixelEllipse(0, cy, 6, 5, b[1], 1);
+          rect(-5, cy - 4, 6, 1, b[2]); mechGlint(-4, cy - 3, 4);
+          mechLight(0, cy, 3, k);
+          pixelLine(0, cy - 7, 0, cy - 11, b[2], 1); rect(0, cy - 12, 1, 2, k > .5 ? MECH_RED : MECH_CYAN);
+          mechLight(-7, cy + 2, 1, k); mechLight(7, cy + 2, 1, k);
+          mechThrust(-4, cy + 7, 5, .3, t); mechThrust(4, cy + 7, 5, .3, t);
+        });
+      }
+      // T2 — VECTOR MK.II: twin-optic interceptor, swept wings, forward cannons.
+      function drawVector(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 4.5 + seed) * 1.5;
+        const recoil = e.volley > 0 ? 1 : 0;
+        artFrame(p, feet, () => {
+          fillPoly([[-16, cy + 2], [-7, cy - 3], [-5, cy + 1], [-13, cy + 5]], b[0]);
+          fillPoly([[16, cy + 2], [7, cy - 3], [5, cy + 1], [13, cy + 5]], b[0]);
+          rect(-14, cy + 1, 7, 1, b[2]); rect(7, cy + 1, 7, 1, b[2]);
+          fillPoly([[-7, cy - 6], [7, cy - 6], [9, cy + 4], [-9, cy + 4]], b[0]);
+          fillPoly([[-6, cy - 5], [6, cy - 5], [7, cy + 3], [-7, cy + 3]], b[1]);
+          rect(-6, cy - 5, 12, 1, b[2]); mechGlint(-5, cy - 4, 6);
+          mechLight(-3, cy - 2, 2, k); mechLight(3, cy - 2, 2, k);
+          mechBox(8 - recoil, cy - 1, 6, 2, b); mechBox(8 - recoil, cy + 2, 6, 2, b);
+          mechLight(13 - recoil, cy, 1, k);
+          pixelLine(0, cy - 6, 0, cy - 10, b[2], 1); rect(0, cy - 11, 1, 2, k > .5 ? MECH_RED : MECH_CYAN);
+          mechThrust(-5, cy + 5, 6, .35, t); mechThrust(5, cy + 5, 6, .35, t);
+        });
+      }
+      // T3 — PRISM MK.III: armored hexagonal hull, central optic, side sensor pods.
+      function drawPrism(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 3.5 + seed) * 1.5;
+        artFrame(p, feet, () => {
+          fillPoly([[-12, cy - 6], [0, cy - 11], [12, cy - 6], [12, cy + 6], [0, cy + 11], [-12, cy + 6]], b[0]);
+          fillPoly([[-10, cy - 5], [0, cy - 9], [10, cy - 5], [10, cy + 5], [0, cy + 9], [-10, cy + 5]], b[1]);
+          fillPoly([[-10, cy - 5], [0, cy - 9], [10, cy - 5], [8, cy - 4], [0, cy - 7], [-8, cy - 4]], b[2]);
+          mechGlint(-6, cy - 6, 6);
+          for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; pixelLine(Math.cos(a) * 6, cy + Math.sin(a) * 6, Math.cos(a) * 11, cy + Math.sin(a) * 9, b[0], 1); }
+          mechRivet(-8, cy - 2, b); mechRivet(8, cy - 2, b);
+          mechLight(0, cy, 4, k);
+          mechBox(-16, cy - 2, 4, 4, b); mechBox(12, cy - 2, 4, 4, b);
+          mechLight(-14, cy, 1, k); mechLight(14, cy, 1, k);
+          mechThrust(-6, cy + 11, 6, .35, t); mechThrust(6, cy + 11, 6, .35, t);
+        });
+      }
+      // T4 — HALO MK.IV: multi-optic halo ring, central core, orbiting sensor pods.
+      function drawHalo(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 3 + seed) * 2;
+        artFrame(p, feet, () => {
+          pixelEllipse(0, cy, 17, 13, b[0], 1); pixelEllipse(0, cy, 15, 11, '#05030a', 1);
+          pixelEllipse(0, cy, 14, 10, b[1], 1); pixelEllipse(0, cy, 11, 8, '#05030a', 1);
+          for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + t * .5; rect(Math.cos(a) * 14 - 1, cy + Math.sin(a) * 10 - 1, 2, 2, i % 3 ? b[2] : (k > .5 ? MECH_RED : MECH_CYAN)); }
+          pixelEllipse(0, cy, 7, 6, b[0], 1); pixelEllipse(0, cy, 5, 4, b[1], 1);
+          mechLight(0, cy, 3, k);
+          for (const a of [0, Math.PI * 2 / 3, Math.PI * 4 / 3]) {
+            const ox = Math.cos(a + t * .8) * 14, oy = cy + Math.sin(a + t * .8) * 10;
+            mechBox(ox - 2, oy - 2, 4, 4, b); mechLight(ox, oy, 1, k);
+          }
+          mechGlint(-5, cy - 5, 5);
+          mechThrust(-7, cy + 13, 7, .4, t); mechThrust(7, cy + 13, 7, .4, t);
+        });
+      }
+      // T5 — PANOPTICON MK.V (dev-only secret boss): a giant ring of watching optics around a core eye.
+      function drawPanopticon(e, cam, p) {
+        const { feet, t, seed } = p, d = p.d, b = d.body, k = mechAggro(e), sp = p.sp;
+        const cy = -sp.h / 2 + Math.sin(t * 2 + seed) * 2;
+        artFrame(p, feet, () => {
+          pixelEllipse(0, cy, 28, 22, b[0], 1); pixelEllipse(0, cy, 25, 19, '#05030a', 1);
+          pixelEllipse(0, cy, 23, 17, b[1], 1); pixelEllipse(0, cy, 17, 13, '#05030a', 1);
+          for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + t * .3; mechLight(Math.cos(a) * 21, cy + Math.sin(a) * 15, 2, k); }
+          pixelEllipse(0, cy, 12, 10, b[0], 1); pixelEllipse(0, cy, 10, 8, b[1], 1);
+          rect(-8, cy - 7, 10, 1, b[2]); mechGlint(-6, cy - 6, 6);
+          mechLight(0, cy, 5, k);
+          for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + t * .5; pixelLine(Math.cos(a) * 12, cy + Math.sin(a) * 9, Math.cos(a) * 22, cy + Math.sin(a) * 16, b[0], 1); }
+          for (const cx of [-10, 0, 10]) { pixelLine(cx, cy - 22, cx, cy - 27, b[2], 1); rect(cx, cy - 28, 1, 2, k > .5 ? MECH_RED : MECH_CYAN); }
+          mechThrust(-12, cy + 22, 9, .5, t); mechThrust(0, cy + 24, 9, .5, t); mechThrust(12, cy + 22, 9, .5, t);
+        });
+      }
+
       const ELD_DRAW = {
-        robot: drawRivet, enforcer: drawPiston, slime: drawGraveMilk, sentry: drawWickSentinel, ceiling: drawChoirOfOne,
+        robot: drawRivet, enforcer: drawPiston, slime: drawGraveMilk, sentry: drawOculus, ceiling: drawChoirOfOne,
+        sentry2: drawVector, sentry3: drawPrism, sentry4: drawHalo, sentryBoss: drawPanopticon,
         infected: drawHuskCantor, infectedSentry: drawSutureSeraph, bigslime: drawBroodChancel, warden: drawBulwark,
         hunter: drawFeverApostle, wardenPrime: drawRegent, alphaHunter: drawSpineThrone,
         foreman: drawMarshal, tarmother: drawMotherBelow, amalgam: drawTheChiasm, nullCantor: drawTheUnchoir

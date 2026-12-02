@@ -10,7 +10,10 @@
         robot: { kind: 'walker', tier: 1, hp: TIER1_HP, w: 20, h: 26, name: 'RIVET HOUND', design: 'rivet', glow: '#7ff0e0', scale: 1, family: 'robot', mech: true },
         enforcer: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 26, h: 32, name: 'PISTON MK.II', design: 'rivet', glow: '#7ff0e0', scale: 1, family: 'robot', mech: true },
         slime: { kind: 'slime', tier: 1, hp: TIER1_HP, w: 26, h: 18, name: 'MORROW SLUG', design: 'morrow', glow: '#a86aff', organic: true },
-        sentry: { kind: 'sentry', tier: 1, hp: TIER1_HP, w: 34, h: 21, name: 'KESTREL EYE', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1.3 },
+        sentry: { kind: 'sentry', tier: 1, hp: TIER1_HP, w: 30, h: 26, name: 'KESTREL EYE', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
+        sentry2: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 30, name: 'VECTOR MK.II', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
+        sentry3: { kind: 'sentry', tier: 3, hp: TIER3_HP, w: 38, h: 34, name: 'PRISM MK.III', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
+        sentry4: { kind: 'sentry', tier: 4, hp: TIER4_HUNTER_HP, w: 42, h: 38, name: 'HALO MK.IV', design: 'kestrel', glow: '#7ff0e0', air: true, scale: 1, family: 'sentry', mech: true },
         ceiling: { kind: 'ceiling', tier: 2, hp: TIER2_HP, w: 24, h: 16, name: 'CHOIR DRIP', design: 'choir', glow: '#b698de', organic: true, ceiling: true },
         infected: { kind: 'walker', tier: 2, hp: TIER2_HP, w: 34, h: 39, name: 'GRIEF HUSK', design: 'grief', glow: '#b698de', organic: true, infected: true, scale: 1.3 },
         infectedSentry: { kind: 'sentry', tier: 2, hp: TIER2_HP, w: 34, h: 21, name: 'SUTURE KITE', design: 'suture', glow: '#b698de', organic: true, air: true, infected: true, scale: 1.3 },
@@ -22,13 +25,15 @@
         foreman: { kind: 'boss', tier: 5, hp: 900, w: 56, h: 64, name: 'SPINDLE MARSHAL', design: 'marshal', glow: '#ffb45a', boss: 'foreman', scale: 1, family: 'robot', mech: true, hover: true, title: 'THE LANCE KNOWS YOUR NAME.' },
         tarmother: { kind: 'boss', tier: 5, hp: 1000, w: 144, h: 92, name: 'MOTHER OF SILT', design: 'mother', glow: '#c27bff', organic: true, boss: 'tarmother', big: true, title: 'EVERY SHADOW IS HERS.' },
         amalgam: { kind: 'boss', tier: 5, hp: 1200, w: 60, h: 62, name: 'CHIASM ENGINE', design: 'chiasm', glow: '#7ff0e0', boss: 'amalgam', scale: 2, title: 'THE AXES DO NOT AGREE.' },
-        nullCantor: { kind: 'boss', tier: 5, hp: 780, w: 48, h: 58, name: 'NULL CANTOR*', design: 'cantor', glow: '#c4a0ff', boss: 'nullCantor', testOnly: true, provisional: true, title: 'PROVISIONAL TEST PATTERN.' }
+        nullCantor: { kind: 'boss', tier: 5, hp: 780, w: 48, h: 58, name: 'NULL CANTOR*', design: 'cantor', glow: '#c4a0ff', boss: 'nullCantor', testOnly: true, provisional: true, title: 'PROVISIONAL TEST PATTERN.' },
+        sentryBoss: { kind: 'boss', tier: 5, hp: 820, w: 62, h: 56, name: 'PANOPTICON MK.V', design: 'kestrel', glow: '#7ff0e0', boss: 'sentryBoss', scale: 1, family: 'sentry', mech: true, testOnly: true, provisional: true, title: 'EVERY ANGLE IS WATCHED.' }
       };
       const BOSS_BY_DECK = ['foreman', 'tarmother', 'amalgam'];
       const SPECIES_KEYS = Object.keys(SPECIES);
       // The room's 20-100% maps linearly into its difficulty class. Basics and Moderates cap at two
       // simultaneous attackers; Hard, Specials, and Bosses may field three.
-      const TIER_CLASS = { robot: 0, enforcer: 1, slime: 0, sentry: 0, ceiling: 1, infected: 1, infectedSentry: 1, hunter: 1,
+      const TIER_CLASS = { robot: 0, enforcer: 1, slime: 0, sentry: 0, sentry2: 1, sentry3: 2, sentry4: 3, sentryBoss: 4,
+        ceiling: 1, infected: 1, infectedSentry: 1, hunter: 1,
         bigslime: 2, warden: 2, wardenPrime: 3, alphaHunter: 3, foreman: 4, tarmother: 4, amalgam: 4 };
       const TIER_BANDS = [[.2, .45], [.4, .65], [.6, .8], [.85, 1]];
       const BOSS_LEVEL = { foreman: .85, tarmother: .95, amalgam: 1 };
@@ -55,8 +60,8 @@
       function speciesPool(deck, floor) {
         let pool;
         if (deck === 0) pool = floor === 0 ? ['robot', 'robot', 'slime', 'slime', 'sentry'] : ['robot', 'slime', 'slime', 'sentry', 'ceiling'];
-        else if (deck === 1) pool = ['robot', 'enforcer', 'slime', 'sentry', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden'] : []);
-        else pool = ['robot', 'enforcer', 'slime', 'sentry', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
+        else if (deck === 1) pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'ceiling', 'infected', 'infectedSentry', 'hunter', 'bigslime'].concat(floor >= 1 ? ['warden', 'sentry3'] : []);
+        else pool = ['robot', 'enforcer', 'slime', 'sentry', 'sentry2', 'sentry3', 'ceiling', 'infected', 'infected', 'infectedSentry', 'infectedSentry', 'bigslime', 'bigslime', 'warden', 'hunter'];
         // Build 53: CHOIR OF ONE is retired from the eldritch roster — the goo family takes the ceiling
         // niche (T2–T4 slimes hang and drop). Classic keeps the original ceiling slime.
         if (!MOBS_CLASSIC) pool = pool.map(k => k === 'ceiling' ? (deck === 2 ? 'bigslime' : 'hunter') : k);
@@ -109,9 +114,9 @@
         const candidates = ground.length ? ground : enemies.filter(e => e.room > 0);
         if (!candidates.length) return;
         const pick = candidates[Math.floor(rand() * candidates.length)];
-        const species = pick.kind === 'slime' || (pick.kind !== 'walker' && rand() < .5) ? 'alphaHunter' : 'wardenPrime';
+        const species = pick.kind === 'sentry' ? 'sentry4' : pick.kind === 'slime' || (pick.kind !== 'walker' && rand() < .5) ? 'alphaHunter' : 'wardenPrime';
         const sp = SPECIES[species];
-        Object.assign(pick, { species, kind: sp.kind, tier: sp.tier, hp: sp.hp, maxHp: sp.hp, sy: pick.kind === 'walker' || pick.kind === 'slime' ? pick.sy : FLOOR });
+        Object.assign(pick, { species, kind: sp.kind, tier: sp.tier, hp: sp.hp, maxHp: sp.hp, sy: sp.air ? pick.sy : (pick.kind === 'walker' || pick.kind === 'slime' ? pick.sy : FLOOR) });
       }
       function generateFloor(seed, deck = 0, floor = 0) {
         const layoutRand = seededRandom(hashSeed(seed, deck, floor, 'layout'));

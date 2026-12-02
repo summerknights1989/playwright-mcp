@@ -20,7 +20,11 @@
         robot:          { name: 'RIVET MK.I',       glow: '#ff6a4d', ichor: '#ffb0a0', body: ['#141c28', '#2e3c4e', '#5a6e82', '#8fa4b8'], eye: '#ff3b44', voice: { f: 240, type: 'square', form: 1600, wet: .12 } },
         enforcer:       { name: 'PISTON MK.II',     glow: '#ff5a3c', ichor: '#ffab98', body: ['#101822', '#283648', '#50647a', '#8298ac'], eye: '#ff3b44', voice: { f: 190, type: 'sawtooth', form: 1300, wet: .12 } },
         slime:          { name: 'GRAVE MILK',       glow: '#c27bff', ichor: '#a86aff', body: ['#2a1245', '#4a2078', '#6e36a8', '#9a5ed0'], eye: '#e8d4ff', voice: { f: 140, type: 'sine', form: 520, wet: .8 } },
-        sentry:         { name: 'WICK SENTINEL',    glow: '#ffc25b', ichor: '#ffd98a', body: ['#241a10', '#4e3a1e', '#a8823e', '#e8c878'], eye: '#fff0c0', voice: { f: 320, type: 'triangle', form: 1800, wet: .3 } },
+        sentry:         { name: 'OCULUS MK.I',      glow: '#7ff0e0', ichor: '#bfe9ff', body: ['#101820', '#263442', '#4a5e70', '#7a92a8'], eye: '#ff3b44', voice: { f: 340, type: 'triangle', form: 2000, wet: .15 } },
+        sentry2:        { name: 'VECTOR MK.II',     glow: '#8ad8ff', ichor: '#c8e8ff', body: ['#0e1620', '#223040', '#425668', '#7088a0'], eye: '#ff3b44', voice: { f: 380, type: 'sawtooth', form: 2400, wet: .15 } },
+        sentry3:        { name: 'PRISM MK.III',     glow: '#ffc25b', ichor: '#ffd98a', body: ['#141a24', '#2c3a4a', '#54687c', '#88a0b4'], eye: '#ff3b44', voice: { f: 300, type: 'square', form: 1800, wet: .12 } },
+        sentry4:        { name: 'HALO MK.IV',       glow: '#ffd98a', ichor: '#ffe8b8', body: ['#161e2a', '#303e50', '#5c7084', '#92a8bc'], eye: '#ff3b44', voice: { f: 420, type: 'sawtooth', form: 2800, wet: .12 } },
+        sentryBoss:     { name: 'PANOPTICON MK.V',  glow: '#7ff0e0', ichor: '#bfe9ff', body: ['#101820', '#263442', '#4a5e70', '#7a92a8'], eye: '#ff3b44', title: 'EVERY ANGLE IS WATCHED.', voice: { f: 200, type: 'square', form: 1400, wet: .1 } },
         ceiling:        { name: 'CHOIR OF ONE',     glow: '#d68ad6', ichor: '#e9b6e9', body: ['#2a1424', '#5a2e50', '#a86a9a', '#e0a6d0'], eye: '#ffe0f4', voice: { f: 180, type: 'sine', form: 900, wet: .7 } },
         infected:       { name: 'HUSK CANTOR',      glow: '#b698de', ichor: '#cdb2f0', body: ['#1c1626', '#3a2e4e', '#7a6a96', '#b6a6cc'], eye: '#e6d8ff', voice: { f: 110, type: 'square', form: 620, wet: .6 } },
         infectedSentry: { name: 'SUTURE SERAPH',    glow: '#c4a0ff', ichor: '#d8c2ff', body: ['#20142e', '#42285e', '#8a5ec0', '#c4a0ee'], eye: '#f0e4ff', voice: { f: 400, type: 'sawtooth', form: 2600, wet: .4 } },
@@ -37,6 +41,7 @@
       // Build 50 display data, restored verbatim when ?mobs=classic so the baseline reads exactly as before.
       const ELD_LEGACY = {
         robot: ['RIVET HOUND', '#7ff0e0'], enforcer: ['RIVET MK.II', '#7ff0e0'], slime: ['MORROW SLUG', '#a86aff'], sentry: ['KESTREL EYE', '#7ff0e0'],
+        sentry2: ['KESTREL MK.II', '#7ff0e0'], sentry3: ['KESTREL MK.III', '#7ff0e0'], sentry4: ['KESTREL MK.IV', '#7ff0e0'], sentryBoss: ['PANOPTICON*', '#7ff0e0', 'EVERY ANGLE IS WATCHED.'],
         ceiling: ['CHOIR DRIP', '#b698de'], infected: ['GRIEF HUSK', '#b698de'], infectedSentry: ['SUTURE KITE', '#b698de'],
         bigslime: ['BROODWELL', '#c27bff'], warden: ['LOCKJAW BULWARK', '#f4b66f'], hunter: ['FEVER POUNCER', '#ff8ad6'],
         wardenPrime: ['CINDER REGENT', '#ffc25b'], alphaHunter: ['SPINE SOVEREIGN', '#ff8ad6'],
