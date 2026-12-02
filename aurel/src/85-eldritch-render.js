@@ -1174,10 +1174,26 @@
       const indexWeaponKeys = () => Object.keys(WEAPONS).filter(k => WEAPONS[k].ready);
       const enemySecret = sp => !!(sp.testOnly || sp.provisional);
       const weaponSecret = w => !!w.secret;
+      // Build 70: a real THREAT rating that varies WITHIN a tier (HP is tier-shared, so danger flags drive it).
+      // Used both for the 1–5 pip display and as the secondary sort key under tier.
+      function enemyThreatScore(sp) {
+        let s = sp.tier;
+        if (sp.kind === 'boss') s += 2;
+        if (sp.armored) s += 0.6;
+        if (sp.hover) s += 0.4;
+        if (sp.hunter) s += 0.5;
+        if (sp.big) s += 0.5;
+        if (sp.doubleLeap) s += 0.3;
+        if (sp.infected) s += 0.25;
+        if (sp.air) s += 0.15;
+        if (sp.ceilDrop) s += 0.15;
+        return s + sp.hp / 1000; // HP breaks ties (e.g. the T5 bosses)
+      }
       function enemyStats(key) {
         const sp = SPECIES[key];
         const type = sp.kind === 'boss' ? 'BOSS' : sp.air ? 'AIR' : sp.kind === 'slime' ? 'GOO' : sp.kind === 'ceiling' ? 'CEILING' : 'GROUND';
-        return { name: sp.name, tier: sp.tier, hp: sp.hp, w: sp.w, h: sp.h, type, infected: !!sp.infected, glow: sp.glow, secret: enemySecret(sp) };
+        const score = enemyThreatScore(sp);
+        return { name: sp.name, tier: sp.tier, hp: sp.hp, w: sp.w, h: sp.h, type, infected: !!sp.infected, glow: sp.glow, secret: enemySecret(sp), threat: clamp(Math.round(score), 1, 5), threatScore: score };
       }
       // Grounded in the gun tables: dmg/range are the explicit multipliers vs Red; rate is a 1-5 pip
       // rating from fireCd; heat is per-shot cost (beams flow continuously). Secrets gated like enemies.

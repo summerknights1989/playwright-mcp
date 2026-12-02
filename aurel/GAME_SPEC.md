@@ -3,13 +3,20 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 69 — "INDEX MASTER/DETAIL REDESIGN" (the Index is rebuilt from a bare card grid into a
-  framed **master/detail browser over the main-menu scene**, inset with margins on all sides. Three columns
-  **15% / 35% / 50%**: a bookmark-style tab rail (ENEMIES / WEAPONS with pixel icons), a scrollable name list,
-  and a detail stage showing the **live animated enemy sprite** (drawn each frame from the in-game art, so it
-  breathes/glows) or a floating weapon icon. Enemy detail shows **only THREAT and HP — no dimensions**; weapons
-  show their type tag + DMG/RNG/RATE/HEAT. BACK sits upper-right. Secrets stay locked `???` in normal play and
-  reveal in Dev Mode. Reachable from main + pause; both render the clean menu backdrop with no logo clash. On
+- **Current build:** 70 — "INDEX FRAMING, THREAT ORDER & DEPTH" (the Index frame sits at **20% margins on every
+  side** over the menu scene; the enemy list is arranged **by tier, then by threat level within each tier**
+  (ascending), with glowing TIER group headers and per-row threat pips. THREAT is now a real 1–5 danger rating
+  derived from tier + behaviour flags + HP, not the tier number. The animated image lives in **its own framed
+  inner stage with 20% inner margins** (square, gun-colour border, recessed well) so the sprite is no longer
+  huge. Buttons, bookmarks, rows and the frame get **depth** — bevel highlights, hard drop shadows, press
+  travel — and the **fonts pop** with dark outlines + colour glows. Portrait phones relax only the side margin
+  to 5vw (20vw would crush the columns); top/bottom stay 20%. Short landscape screens compact the chrome so
+  nothing clips). On top of Build 69 "INDEX MASTER/DETAIL REDESIGN" — the framed **master/detail browser over
+  the main-menu scene** with columns **15% / 35% / 50%**: bookmark tab rail (ENEMIES / WEAPONS with pixel icons),
+  scrollable name list, and a detail stage showing the **live animated enemy sprite** or a floating weapon icon.
+  Enemy detail shows **only THREAT and HP — no dimensions**; weapons show their type tag + DMG/RNG/RATE/HEAT.
+  BACK sits upper-right. Secrets stay locked `???` in normal play and reveal in Dev Mode. Reachable from
+  main + pause; both render the clean menu backdrop with no logo clash. On
   top of Build 68 "MENU SPACING & EDGE-TO-EDGE BOOT" — the main-menu button
   column now centres in the band **below the AUREL wordmark** with an **equal gap** from the logo to the first
   button and from the last button to the screen edge, so the five-button RESUME state lifts off the bottom;
@@ -56,7 +63,41 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 69 — INDEX MASTER/DETAIL REDESIGN (this pass)
+## Build 70 — INDEX FRAMING, THREAT ORDER & DEPTH (this pass)
+
+User requests, verbatim intent: (1) "The margin on the UI make it 20% on each side." (2) "Arrange the index by
+tiers of enemies, within the tiers its threat level." (3) "The UI where the animated image is need its own UI
+too with 20% margins on each side because the image is too huge." (4) "Stylize the buttons and ui give more
+depth and to the font make it pop."
+
+- **Outer margins:** `#indexPanel` padding is `20vh` top/bottom + `20vw` left/right (plus safe-area insets) —
+  the frame occupies the central 60% × 60% on desktop and landscape (verified exactly 20/20 at 1280×720 and
+  844×390). **Portrait exception (≤760px wide):** sides relax to `5vw` because 20vw of a 390px phone leaves a
+  234px frame whose 35% name column (~82px) is unreadable; top/bottom remain 20vh. Columns stay 15/35/50 inside.
+- **Threat rating:** `enemyThreatScore(sp)` in `85-eldritch-render.js` = `sp.tier` + boss +2, armored +0.6,
+  hunter +0.5, big +0.5, hover +0.4, doubleLeap +0.3, infected +0.25, air/ceilDrop +0.15 each, + `sp.hp/1000`
+  (HP breaks ties between T5 bosses). `enemyStats` returns `threat` = clamp(round(score), 1, 5) and the raw
+  `threatScore`. Detail THREAT pips now show `st.threat` (was tier).
+- **Ordering:** enemy `buildIndex` sorts by `tier` asc, then `threatScore` asc (gentlest first within a tier —
+  the ladder reads as a difficulty ramp). Glowing `TIER n` separator headers group the list; each row carries
+  mini threat pips on the right (hidden ≤760px to save width). Weapons keep their unlock order.
+- **Inner image stage:** the canvas/icon sits in `.index-stage`, a square framed well inside
+  `.index-stage-wrap` (a CSS size container). Stage size = `min(60cqw, 60cqh)` ⇒ **≥20% inner margin on every
+  side, exactly 20% on the constraining axis**, always square (no sprite stretch). Gun-colour gradient border,
+  radial recessed background, inner shadow + hard drop shadow, 7% inner padding. Weapon icons float inside it.
+- **Depth + font pop:** frame gets a layered drop shadow + top bevel; BACK, bookmarks and name rows get hard
+  bottom shadows (`0 3–5px 0`), inset top highlights, hover brighten/lift and press-travel (`translateY` with
+  shadow collapse); tier headers and all display text get dark outlines + colour glows; stat pips get lit
+  tops. Selected rows glow in the entry's gun colour.
+- **Layout guard:** `.index-body` rows pinned to `minmax(0, 1fr)` — the implicit auto row previously overflowed
+  the shortened landscape frame and clipped the THREAT/HP line; a `max-height: 480px` compact-chrome pass keeps
+  short landscape roomy. Proof probe asserts `infoFits` (info bottom inside frame) at all four viewports.
+- **Verified:** smokes 242/242 + 181/181; shots at 1280×720, 390×844, 844×390, dev 1280×720 — margins 20/20
+  (portrait 5/20), cols 15/35/50, tier headers [1..5], tier→threat order true, 26 rows scrollable, BACK
+  upper-right, canvas painted (14994–23968 px), inner stage square with ≥20% margins, infoFits true, no
+  offscreen, 0 page errors; pause-origin opens clean; Dev reveals RAINBOW STARS / VOID GUN.
+
+## Build 69 — INDEX MASTER/DETAIL REDESIGN (previous pass)
 
 User: the Index is bare; rebuild it over the main-menu background with margins, beautified and appropriately
 sized. Divide the UI **15% / 35% / 50%**: 15% = ENEMIES + WEAPONS bookmark tabs with icons; 35% = scrollable name

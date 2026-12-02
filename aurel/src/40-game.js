@@ -514,8 +514,8 @@
           d.style.setProperty('--gun', st.glow); d.style.setProperty('--gun-light', st.glow);
           ui.indexDetailName.textContent = st.name;
           ui.indexDetailSub.textContent = `T${st.tier} · ${st.type}${st.infected ? ' · INFECTED' : ''}`;
-          // Only THREAT + HP — no dimensions (user).
-          ui.indexDetailStats.innerHTML = `<span class="ds">THREAT ${pips(st.tier)}</span><span class="ds">HP <b>${st.hp}</b></span>`;
+          // Only THREAT + HP — no dimensions (user). THREAT is the within-tier danger rating.
+          ui.indexDetailStats.innerHTML = `<span class="ds">THREAT ${pips(st.threat)}</span><span class="ds">HP <b>${st.hp}</b></span>`;
         } else {
           const st = weaponStats(key);
           d.style.setProperty('--gun', st.color); d.style.setProperty('--gun-light', st.light);
@@ -534,20 +534,30 @@
         if (focus) { const el = ui.indexList.querySelector(`[data-key="${key}"]`); el?.focus(); el?.scrollIntoView({ block: 'nearest' }); }
       }
       function buildIndex() {
-        const keys = indexKeys(), reveal = dev.on;
+        let keys = indexKeys(); const reveal = dev.on;
+        // Enemies: arrange by tier, then by threat level within each tier (ascending).
+        if (indexTab === 'enemies') keys = keys.slice().sort((a, b) => { const A = enemyStats(a), B = enemyStats(b); return A.tier - B.tier || A.threatScore - B.threatScore; });
         ui.indexTabEnemies.setAttribute('aria-selected', String(indexTab === 'enemies'));
         ui.indexTabWeapons.setAttribute('aria-selected', String(indexTab === 'weapons'));
         ui.indexList.innerHTML = '';
+        let lastTier = null;
         keys.forEach(key => {
           const st = indexTab === 'enemies' ? enemyStats(key) : weaponStats(key);
           const locked = st.secret && !reveal;
+          if (indexTab === 'enemies' && st.tier !== lastTier) {
+            lastTier = st.tier;
+            const head = document.createElement('div');
+            head.className = 'index-tier-head';
+            head.innerHTML = `<span>TIER ${st.tier}</span>`;
+            ui.indexList.appendChild(head);
+          }
           const btn = document.createElement('button');
           btn.type = 'button'; btn.className = 'index-name-btn' + (locked ? ' locked' : ''); btn.dataset.key = key;
           btn.setAttribute('role', 'option');
           btn.style.setProperty('--gun', indexTab === 'enemies' ? st.glow : st.color);
           btn.style.setProperty('--gun-light', indexTab === 'enemies' ? st.glow : st.light);
-          const tier = indexTab === 'enemies' && !locked ? `<span class="nb-tier">T${st.tier}</span>` : '';
-          btn.innerHTML = `<span class="nb-name">${locked ? '???' : st.name}</span>${tier}`;
+          const right = indexTab === 'enemies' && !locked ? `<span class="nb-threat">${pips(st.threat)}</span>` : '';
+          btn.innerHTML = `<span class="nb-name">${locked ? '???' : st.name}</span>${right}`;
           btn.addEventListener('click', () => { selectIndex(key); Sound.sfx('uiSelect'); });
           ui.indexList.appendChild(btn);
         });
