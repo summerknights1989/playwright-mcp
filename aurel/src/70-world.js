@@ -967,8 +967,11 @@
       const pauseLogoMask = (() => {
         const word = 'PAUSED';
         const mask = new Set();
+        // Build 76: centre the wordmark in the 72px canvas. The glyphs span 64px; with the outline (+/-1)
+        // and drop shadow (+2 right) the visual mass is 66px wide, so a 4px origin lands its centre on
+        // x=36 (canvas midline). The old 2px origin sat ~2px left, which scaled to a visible offset.
         word.split('').forEach((ch, i) => {
-          LOGO_GLYPHS[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') mask.add(`${2 + i * 11 + x},${4 + y}`); }));
+          LOGO_GLYPHS[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') mask.add(`${4 + i * 11 + x},${4 + y}`); }));
         });
         return mask;
       })();
@@ -2555,12 +2558,15 @@
         if ((mode !== 'splash' && mode !== 'paused') || indexOpen) drawTitleShip(nose, Math.round(140 + bob), s, t, thrust);
         const leftBound = rest - 36 * s;
         const room = W - 8 - leftBound;
-        const logoScale = mode === 'splash' ? clamp(Math.floor((W - 24) / 66), 2, 4) : clamp(Math.floor(room / 66), 2, 4);
-        const cx = mode === 'splash' ? Math.round(W / 2) : Math.round(leftBound + room / 2);
+        // Build 76: on a portrait phone the right-of-logo column jammed the right edge. Centre the whole
+        // menu (wordmark + button column) on the screen midline instead, with a wider 72vw column.
+        const portraitPhone = cssH > cssW && cssW <= 640;
+        const logoScale = mode === 'splash' || portraitPhone ? clamp(Math.floor((W - 24) / 66), 2, 4) : clamp(Math.floor(room / 66), 2, 4);
+        const cx = mode === 'splash' || portraitPhone ? Math.round(W / 2) : Math.round(leftBound + room / 2);
         const cy = mode === 'splash' ? 96 : 62;
-        // Menu column: a little right of the logo's centre, kept clear of the right edge.
-        const menuHalf = Math.min(cssW * .44, 300) / 2;
-        const colPx = Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
+        // Menu column: a little right of the logo's centre on wide screens; dead-centre on portrait phones.
+        const menuHalf = Math.min(cssW * (portraitPhone ? .72 : .44), 300) / 2;
+        const colPx = portraitPhone ? cssW / 2 : Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
         const column = `${(colPx / Math.max(1, cssW) * 100).toFixed(2)}%`;
         if (ui.titleMenu.style.getPropertyValue?.('--col') !== column) ui.titleMenu.style.setProperty('--col', column);
         // Build 68: expose the wordmark's bottom edge (CSS px) so the button column can centre in the band

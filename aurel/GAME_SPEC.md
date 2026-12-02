@@ -3,7 +3,15 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 75 — "HUD REBUILD, GUIDE TILES & INFECTED SPORES" (four UI/VFX passes: the **bottom HUD is
+- **Current build:** 76 — "UNIFIED PHONE/TABLET SCALING" (a dynamic-scaling pass: the **bottom HUD now anchors to
+  the rendered floor** — its bottom edge sits flush to the screen edge and its top stays **5% of screen height
+  below the floor line**, with the height derived from the real floor position (integer zoom ÷ dpr) so the same
+  rule unifies phones, tablets and desktop, clamped to a usable minimum so it never crosses the floor; **How to
+  Play fits inside 10% margins** on phones and tablets (an 80%×80% panel, 4×2 landscape / 2×4 portrait, all 8
+  tiles scaled to fit with no scrolling); the **main-menu rail runs down the button midline** and the whole menu
+  centres on portrait phones; **phone form factors keep the pre-B75 icon/text position** (the B75 right-shift is
+  desktop/tablet only); the **pause column width scales with viewport height**; and the **PAUSED wordmark is
+  centred** on its canvas midline). On top of Build 75 "HUD REBUILD, GUIDE TILES & INFECTED SPORES" (four UI/VFX passes: the **bottom HUD is
   rebuilt as four columns — 20% / 30% / 30% / 20%** — HP is a **numeric readout** under a heart sigil (no bar
   segments; green heart normally, **red heart + pulsing red plate at 1 HP**), PWR and HEAT each get their own
   bar column, and coins + threats stack centered in the last column; the HUD is **taller but shorter in
@@ -103,7 +111,54 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 75 — HUD REBUILD, GUIDE TILES & INFECTED SPORES (this pass)
+## Build 76 — UNIFIED PHONE/TABLET SCALING (this pass)
+
+User proposal, verbatim intent: (1) "the bottom hud must touch the edge of the screen. On both android phones
+and tablets the HUD must leave 5% space on the upper part before it goes past the floor." (2) "rescale and
+alignment fix of the how to play UI, main menu buttons and pause menu buttons especially on mobile." (3) "In the
+phone all 8 tiles in how to play should fit in a margin. 10% away from all sides." (4) "Main menu buttons should
+be midline that vertical line." (5) "Icons and text is not affected by the move to the right adjustment in phone
+factors." (6) "Paused text is not midline." (7) "better dynamic scaling for phone factors and tablets."
+
+- **Floor-anchored HUD** (`50-combat.js layoutHud` + `00-head.html` v44 block):
+  - The v44 HUD bottom edge is flush to the screen (`bottom: 0`, set inline per resize). Height is computed from
+    the RENDERED floor: `z = max(1, floor(canvas.height / 240))`, `floorCss = FLOOR * z / dpr`,
+    `h = clamp(round(cssH - floorCss - cssH*0.05), 40, 132)`. So the top sits 5% of screen height below the floor
+    line and the plate never covers the walkable floor. Deriving from the real floor (not device guesses) is what
+    unifies phones / tablets / desktop. The 40px minimum keeps it usable on thin low-dpr ground bands (the 5% gap
+    shrinks gracefully there); the 132px cap stops it ballooning on tall tablets (gap grows past 5%).
+  - `?ui=classic` clears the inline height/bottom and keeps its own bottom-5vh segmented strip.
+  - Portrait touch keeps the full-width band but is now bottom-flush too (portrait play is rotate-gated, so the
+    plate sits behind the "rotate to landscape" notice).
+  - Verified: desk 1280×720 HUD 1024×102 top 618 / floor 582 / gap 5.0%; phone-land 800×400@2x HUD 468×49 gap
+    4.9%; tablet-land 1280×800@2x HUD gap 5.0%; phone-port 420×800@2x gap 5.0%; tablet-port 800×1280@2x gap 7.7%
+    (132px cap). All flush + noCross + exact 20/30/30/20 ratios; landscape no 2D overlap with Fire/Dash/D-pad.
+- **How to Play inside 10% margins** (`00-head.html` B76 block, scoped `body.touch-device.pause-v2`):
+  - Help panel `width: 80vw; max-height: 80dvh` on touch (phones + tablets); tiles scale with the viewport
+    (icon `clamp(26px,6.2vh,44px)`, title/copy clamps) so all 8 fit without scrolling. Portrait phones get a
+    compact override (icon 30, title 11, copy 9) so the 2×4 stack fits the narrow 80% band. Desktop keeps the
+    wider 640px card. Verified margins exactly 10% L/R and ≥10% T/B, `noScroll`, all tiles inside the panel, on
+    phone-land (4×2), phone-port (2×4) and tablet-land (4×2).
+- **Main-menu midline rail + portrait centring** (`00-head.html` + `70-world.js drawTitleScene`):
+  - The rail (`#titleMenu::before`) and pulsing diamond (`::after`) moved from the column's left edge to its
+    horizontal centre (`left: calc(50% - 1px)` / `- 3px`), so the buttons read as centred on the line.
+  - The title scene sets `--col` inline each frame; on a portrait phone (`cssH > cssW && cssW <= 640`) it now
+    centres the wordmark (`cx = W/2`) and the column (`colPx = cssW/2`, 72vw wide) instead of jamming the right
+    edge. Non-touch narrow portrait (tablets/windows) gets the same centring; touch portrait phones are
+    rotate-gated and use the landscape menu.
+- **Phone icon/text position** (`00-head.html`): the B75 `.holo` left-padding bump (32px) is reverted to 20px on
+  phone form factors (`(max-width:640px) and (orientation:portrait)`, `(max-height:520px) and
+  (orientation:landscape)`); desktop/tablet keep 32px. Verified padLeft 16-18 phone vs 28-30 desktop.
+- **Pause column width** scales with height: `min(72vw, clamp(280px, 46vh, 360px))` (was a flat 300px cap that
+  looked small on tablets).
+- **PAUSED midline** (`70-world.js`): the wordmark mask origin moved 2→4px so its visual mass (glyphs + outline +
+  drop shadow) centres on x=36 of the 72px canvas. Verified pixel bounding-box centre offset 0.0px.
+- **Verified:** smokes 242/242 + 181/181; `b76-ui.mjs` ALL B76 CHECKS PASS (0 page errors); `b75-ui` (assertions
+  updated for the bottom-flush portrait HUD + compact touch help), `b74-fixes`, `b71-fixes`, `b72-ring`
+  regressions ALL PASS. Proofs: `aurel/shots/b76-*.png` (12: hud desk/phone-land/phone-port/tablet-land/
+  tablet-port, help phone-land/phone-port/tablet-land, menu phone-port/phone-land/desk, paused).
+
+## Build 75 — HUD REBUILD, GUIDE TILES & INFECTED SPORES (previous pass)
 
 User requests, verbatim intent: (1) bottom HUD: extend vertically for breathing room but compact its overall
 length so Fire/Dash sit slightly inward from the edges; four columns at 20/30/30/20 — numeric HP (no segments)

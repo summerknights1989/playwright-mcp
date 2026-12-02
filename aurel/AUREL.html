@@ -356,16 +356,16 @@
       min-width: 0;
       max-width: calc(100vw - var(--edge-x) - var(--pad-size) - max(var(--edge-right), env(safe-area-inset-right) - 20px) - var(--stick-size) - 2 * var(--hud-gutter) - env(safe-area-inset-left));
     }
-    /* Build 75: on a portrait phone the band between D-pad and FIRE is too narrow for four columns, so the
-       HUD spans the full width ABOVE the thumb controls instead. The controls stay in the bottom corners;
-       the HUD clears the taller D-pad, giving the 20/30/30/20 grid room to scale with zero overlap. */
+    /* Build 76: portrait keeps the full-width band (the D-pad/FIRE gutter is too narrow for four columns).
+       The bottom edge is now flush to the screen like landscape — layoutHud() anchors the height to the
+       floor. Portrait play is rotate-gated, so the plate sits behind the "rotate to landscape" notice. */
     @media (orientation: portrait) {
       body.touch-device #hud {
         left: calc(8px + env(safe-area-inset-left));
         right: calc(8px + env(safe-area-inset-right));
         width: auto;
         max-width: none;
-        bottom: calc(var(--edge-y) + var(--pad-size) + 12px + env(safe-area-inset-bottom));
+        bottom: 0;
       }
     }
     #hud.enter { animation: hudIn .45s cubic-bezier(.16, 1, .3, 1) both; }
@@ -1127,10 +1127,12 @@
       filter: drop-shadow(2px 3px 0 rgba(3, 6, 18, .85));
     }
     #titleMenu[hidden] { display: none; }
+    /* Build 76: the rail runs down the MIDLINE of the button column (behind the plates), not off its
+       left edge, so the buttons read as centred on the line. The diamond pulses down the same centre. */
     #titleMenu::before {
       content: '';
       position: absolute;
-      left: -14px;
+      left: calc(50% - 1px);
       top: -12px;
       bottom: -12px;
       width: 2px;
@@ -1141,7 +1143,7 @@
     #titleMenu::after {
       content: '';
       position: absolute;
-      left: -16px;
+      left: calc(50% - 3px);
       top: 0;
       width: 6px;
       height: 6px;
@@ -1456,7 +1458,9 @@
     /* Build 43: pause rework. Space backdrop only (no ship, no logo, no in-game HUD), PAUSED in the AUREL
        title lettering, and the main-menu holo buttons. ?ui=classic restores the Build 40 pause. */
     body.pause-v2 #overlay { background: radial-gradient(ellipse at 50% 55%, rgba(5, 9, 20, 0) 0, rgba(5, 9, 20, .35) 100%); }
-    body.pause-v2 #pausePanel { width: min(72vw, 300px); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(2px 3px 0 rgba(3, 6, 18, .85)); }
+    /* Build 76: pause column width scales with viewport height so tablets get a roomier plate while
+       phones stay compact (was a flat 300px cap that looked small on tablets). */
+    body.pause-v2 #pausePanel { width: min(72vw, clamp(280px, 46vh, 360px)); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(2px 3px 0 rgba(3, 6, 18, .85)); }
     body.pause-v2 #pausePanel::before, body.pause-v2 #pausePanel::after { display: none; }
     body.pause-v2 #pausePanel .pause-tabs { display: none; }
     #pauseLogo { display: none; }
@@ -1723,6 +1727,9 @@
       align-items: stretch;
       gap: clamp(6px, 1vw, 12px);
       width: auto;
+      /* Build 76: bottom edge flush to the screen; height is set per-frame by layoutHud() from the
+         rendered floor (5% gap below the floor line). The clamp here is only the pre-JS fallback. */
+      bottom: 0;
       height: clamp(62px, 13.5vh, 116px);
       padding: clamp(5px, .9vh, 9px) clamp(8px, 1.2vw, 14px);
     }
@@ -2046,6 +2053,47 @@
       body.ui-v44 .fire-stick::after { transition: none; }
       body.ui-v44 #touchControls #weaponButton { transition: none; }
     }
+
+    /* ===== Build 76: unified phone/tablet dynamic scaling ===== */
+    /* Main menu: on a portrait phone the 77.5% column jammed the right edge; centre it under the wordmark
+       and let its width breathe. The midline rail (above) then sits under the logo axis. */
+    @media (orientation: portrait) and (max-width: 640px) {
+      #titleMenu { --col: 50%; width: min(72vw, 300px); }
+    }
+    /* Tablet/main-menu width scales with height too, so a tall tablet gets a roomier column. */
+    @media (min-width: 641px) {
+      #titleMenu { width: min(44vw, clamp(260px, 42vh, 340px)); }
+    }
+
+    /* How to Play: on phones AND tablets the panel sits inside 10% margins (80% x 80%) and the tiles scale
+       with the viewport so all 8 fit without scrolling. Desktop keeps the wider 640px card. */
+    body.touch-device.pause-v2 #pausePanel:has(#pauseViewHelp:not([hidden])) {
+      width: 80vw; max-width: 80vw; max-height: 80dvh;
+    }
+    body.touch-device.pause-v2 #pausePanel:has(#pauseViewHelp:not([hidden])) .pause-list {
+      width: min(100%, 300px); margin: 0 auto clamp(6px, 1.4vh, 12px);
+    }
+    body.touch-device.pause-v2 #pausePanel .pause-guide { gap: clamp(6px, 1.4vh, 12px); margin-top: clamp(6px, 1.4vh, 12px); }
+    body.touch-device.pause-v2 #pausePanel .pause-guide > div {
+      min-height: 0; gap: clamp(3px, .8vh, 7px);
+      padding: clamp(7px, 1.6vh, 14px) clamp(6px, 1.2vw, 12px) clamp(6px, 1.4vh, 12px);
+    }
+    body.touch-device.pause-v2 #pausePanel .pause-guide .guide-ico { width: clamp(26px, 6.2vh, 44px); height: clamp(26px, 6.2vh, 44px); }
+    body.touch-device.pause-v2 #pausePanel .pause-guide b { font-size: clamp(10px, 2.5vh, 13px); }
+    body.touch-device.pause-v2 #pausePanel .pause-guide span { font-size: clamp(8.5px, 2.1vh, 11px); line-height: 1.3; }
+    /* Portrait phones are tall but narrow: 4 stacked rows need compact internals so the grid still fits
+       inside the 80% band (the vh clamps above would otherwise oversize the icons/text). */
+    @media (orientation: portrait) and (max-width: 640px) {
+      body.touch-device.pause-v2 #pausePanel .pause-guide > div { padding: 9px 8px 8px; gap: 4px; }
+      body.touch-device.pause-v2 #pausePanel .pause-guide .guide-ico { width: 30px; height: 30px; }
+      body.touch-device.pause-v2 #pausePanel .pause-guide b { font-size: 11px; }
+      body.touch-device.pause-v2 #pausePanel .pause-guide span { font-size: 9px; line-height: 1.28; }
+    }
+
+    /* Phone form factors keep the pre-B75 icon/text position (the B75 right-shift is desktop/tablet only). */
+    @media (max-width: 640px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) {
+      .holo { padding-left: 20px; }
+    }
   </style>
 </head>
 <body>
@@ -2367,7 +2415,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 75;
+      const BUILD = 76;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -7122,6 +7170,23 @@
         // Taller meters on big screens; a slimmer 7px row on short/landscape phones so the two
         // stacked PWR/HEAT rows still fit the compact plate without clipping.
         hudMeters.meterH = cssH >= 620 ? 11 : cssH <= 480 ? 7 : 9;
+        // Build 76: anchor the v44 HUD to the RENDERED floor instead of a fixed vh clamp. The bottom
+        // edge touches the screen edge; the top sits 5% of screen height below the floor line so the
+        // plate never covers the walkable floor. The floor's CSS position is FLOOR (scene rows) times
+        // the integer zoom, divided by dpr — so the same rule unifies phones, tablets and desktop.
+        // On very short/low-dpr windows the ground band is thin; clamp to a usable minimum so the 5%
+        // gap shrinks gracefully rather than the HUD ever crossing the floor. ?ui=classic keeps its
+        // own bottom-5vh strip (inline styles cleared).
+        if (document.body.classList.contains('ui-v44')) {
+          const z = Math.max(1, Math.floor(canvas.height / BASE_H));
+          const floorCss = FLOOR * z / dpr;
+          const h = clamp(Math.round(cssH - floorCss - cssH * 0.05), 40, 132);
+          ui.hud.style.height = h + 'px';
+          ui.hud.style.bottom = '0px';
+        } else {
+          ui.hud.style.height = '';
+          ui.hud.style.bottom = '';
+        }
         hudMeters.layoutDirty = true;
       }
       function sizeMeter(canvas, w, h) {
@@ -11606,8 +11671,11 @@
       const pauseLogoMask = (() => {
         const word = 'PAUSED';
         const mask = new Set();
+        // Build 76: centre the wordmark in the 72px canvas. The glyphs span 64px; with the outline (+/-1)
+        // and drop shadow (+2 right) the visual mass is 66px wide, so a 4px origin lands its centre on
+        // x=36 (canvas midline). The old 2px origin sat ~2px left, which scaled to a visible offset.
         word.split('').forEach((ch, i) => {
-          LOGO_GLYPHS[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') mask.add(`${2 + i * 11 + x},${4 + y}`); }));
+          LOGO_GLYPHS[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') mask.add(`${4 + i * 11 + x},${4 + y}`); }));
         });
         return mask;
       })();
@@ -13194,12 +13262,15 @@
         if ((mode !== 'splash' && mode !== 'paused') || indexOpen) drawTitleShip(nose, Math.round(140 + bob), s, t, thrust);
         const leftBound = rest - 36 * s;
         const room = W - 8 - leftBound;
-        const logoScale = mode === 'splash' ? clamp(Math.floor((W - 24) / 66), 2, 4) : clamp(Math.floor(room / 66), 2, 4);
-        const cx = mode === 'splash' ? Math.round(W / 2) : Math.round(leftBound + room / 2);
+        // Build 76: on a portrait phone the right-of-logo column jammed the right edge. Centre the whole
+        // menu (wordmark + button column) on the screen midline instead, with a wider 72vw column.
+        const portraitPhone = cssH > cssW && cssW <= 640;
+        const logoScale = mode === 'splash' || portraitPhone ? clamp(Math.floor((W - 24) / 66), 2, 4) : clamp(Math.floor(room / 66), 2, 4);
+        const cx = mode === 'splash' || portraitPhone ? Math.round(W / 2) : Math.round(leftBound + room / 2);
         const cy = mode === 'splash' ? 96 : 62;
-        // Menu column: a little right of the logo's centre, kept clear of the right edge.
-        const menuHalf = Math.min(cssW * .44, 300) / 2;
-        const colPx = Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
+        // Menu column: a little right of the logo's centre on wide screens; dead-centre on portrait phones.
+        const menuHalf = Math.min(cssW * (portraitPhone ? .72 : .44), 300) / 2;
+        const colPx = portraitPhone ? cssW / 2 : Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
         const column = `${(colPx / Math.max(1, cssW) * 100).toFixed(2)}%`;
         if (ui.titleMenu.style.getPropertyValue?.('--col') !== column) ui.titleMenu.style.setProperty('--col', column);
         // Build 68: expose the wordmark's bottom edge (CSS px) so the button column can centre in the band

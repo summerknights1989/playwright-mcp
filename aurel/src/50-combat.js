@@ -736,6 +736,23 @@
         // Taller meters on big screens; a slimmer 7px row on short/landscape phones so the two
         // stacked PWR/HEAT rows still fit the compact plate without clipping.
         hudMeters.meterH = cssH >= 620 ? 11 : cssH <= 480 ? 7 : 9;
+        // Build 76: anchor the v44 HUD to the RENDERED floor instead of a fixed vh clamp. The bottom
+        // edge touches the screen edge; the top sits 5% of screen height below the floor line so the
+        // plate never covers the walkable floor. The floor's CSS position is FLOOR (scene rows) times
+        // the integer zoom, divided by dpr — so the same rule unifies phones, tablets and desktop.
+        // On very short/low-dpr windows the ground band is thin; clamp to a usable minimum so the 5%
+        // gap shrinks gracefully rather than the HUD ever crossing the floor. ?ui=classic keeps its
+        // own bottom-5vh strip (inline styles cleared).
+        if (document.body.classList.contains('ui-v44')) {
+          const z = Math.max(1, Math.floor(canvas.height / BASE_H));
+          const floorCss = FLOOR * z / dpr;
+          const h = clamp(Math.round(cssH - floorCss - cssH * 0.05), 40, 132);
+          ui.hud.style.height = h + 'px';
+          ui.hud.style.bottom = '0px';
+        } else {
+          ui.hud.style.height = '';
+          ui.hud.style.bottom = '';
+        }
         hudMeters.layoutDirty = true;
       }
       function sizeMeter(canvas, w, h) {
