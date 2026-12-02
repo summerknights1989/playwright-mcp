@@ -11,6 +11,7 @@ NOW
 - Artifact: aurel/AUREL.html, 1028841 bytes, 14 parts. Local == remote verified.
 - Smokes: 231/231 (eldritch) + 170/170 (classic) green (incl. new reward section).
 - Download: https://github.com/summerknights1989/playwright-mcp/raw/e6af6e5/aurel/AUREL.html?download=1
+- Playtest: user approved Build 65 ("It's good!"). Drone + case system accepted.
 
 JUST SHIPPED (Build 65)
 -----------------------
