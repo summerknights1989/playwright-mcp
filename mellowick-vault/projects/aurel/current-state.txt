@@ -1,42 +1,44 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-01 (Build 67)
+Updated : 2026-12-02 (Build 68)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 67 ("MAIN MENU INDEX & STYLIZED HOW TO PLAY").
-- Commit: d177836 on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1052343 bytes, 14 parts. Local == remote verified.
-- Smokes: 242/242 (eldritch) + 181/181 (classic) green (incl. Index section).
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/d177836/aurel/AUREL.html?download=1
+- Build: 68 ("MENU SPACING & EDGE-TO-EDGE BOOT").
+- Commit: 0b5d0bf on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1054386 bytes, 14 parts. Local == remote verified.
+- Smokes: 242/242 (eldritch) + 181/181 (classic) green.
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/0b5d0bf/aurel/AUREL.html?download=1
 
-JUST SHIPPED (Build 67)
+JUST SHIPPED (Build 68)
 -----------------------
-- Index screen (enemies + weapons with stats) reachable from BOTH main menu and
-  pause menu. Real sprite thumbnails (offscreen via withContext/g-swap), tier/
-  type, HP/size + threat bar for enemies; icon, type tag, trait, DMG/RNG/RATE/
-  HEAT pips for guns. Two tabs, paged 8/page, keyboard navigable.
-- Secret gating: secret guns (rainbow/void) + dev-only bosses (sentryBoss/
-  nullCantor) show as locked ??? in normal play; ALL revealed in Dev Mode (dev.on).
-  Retired species excluded.
-- How to Play reworked to stylized icon cards (procedural guideIcon glyphs, holo
-  framing, clean hierarchy). Stale SLOTS card -> REWARDS (drone/case copy); COINS
-  reads as score; OBJECTIVE notes ten HP cells.
-- Menu layout guard: pause panel = height-budgeted flex column, logo pinned, view
-  scrolls only if tight, safe centering, short-screen shrink. Numeric geometry
-  probe PASS (no logo overlap, nothing off-screen) on desktop/phone/short-landscape.
-- Proofs: aurel/shots/b67-*.png (index enemies/weapons, dev reveal, how-to-play,
-  main/pause menus, phone + short-landscape pause).
+- Main menu: button column centres in the band BELOW the AUREL wordmark with an
+  EQUAL gap (logo->first button == last button->screen edge). Title scene exposes
+  --logo-bottom (CSS px); #titleMenu is a flex band top:--logo-bottom bottom:0
+  justify-content:center. Fixes the 5-button RESUME state jamming the bottom edge.
+  Settings re-anchors to centre in the same band. Probe equal gaps at 844x390
+  (43/45), 390x844 (155/157), 1280x720 (76/78); no logo overlap, nothing off-screen.
+- Grey bar artifact REMOVED: it was a horizontal scrollbar (skewed holo buttons
+  overflow ~155px sideways; overflow-y:auto had enabled overflow-x:auto). Main menu
+  is no longer a scroll container; pause view clips overflow-x + hides scrollbars.
+  (Earlier proofs masked it with --hide-scrollbars.)
+- Pause: roomier even gaps clamp(8px,2.6vh,20px) (was 4px) — no longer cramped.
+- Boot: #bootLayer 100lvh + sizeBootCanvas from the canvas client box => scene covers
+  the full screen incl. gesture-nav strip (no bottom black bar on pre-splash screens).
+  Headless can't repro the device chrome strip; DEVICE RE-TEST PENDING (user).
+- Proofs: aurel/shots/b68fix-*.png (main-resume/settings/pause, land+port+desk),
+  b68reg-how-to-play.png (Index/How-to-Play unchanged).
 
 PRIOR (still live)
 ------------------
-- B66: a hit removes 1 HP (was 2) on the 10-cell bar => ten hits kill. Heals +2.
-- B65: drone + tier reward cases (take-one), ?reward=slot baseline. User approved.
+- B67: Index (enemies+weapons stats, secrets dev-gated) from main+pause; stylized
+  How to Play icon cards. B66: hit = 1 HP. B65: drone + tier cases (?reward=slot).
 
 NEXT / OPEN
 -----------
+- AWAIT user device re-test of the boot black-bar fix (100lvh). If a strip remains,
+  try sizing from visualViewport + safe-area-inset-bottom or 100dvh fallback.
 - Deferred: bullet-pattern polish for tall-screen headroom (see deferred.txt).
 - Optional: more contrast on hero visor/core accents at phone zoom.
-- Possible later: a coin sink (coins are score-only for now).

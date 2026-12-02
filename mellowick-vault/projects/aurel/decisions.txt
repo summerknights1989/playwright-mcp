@@ -1,8 +1,19 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-01 (Build 67)
+Updated : 2026-12-02 (Build 68)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B68 — Main-menu spacing = user vision: centre the button column in the band BELOW
+  the AUREL wordmark, EQUAL gap logo->first button and last button->screen edge
+  (NOT full-viewport centring). Implemented via --logo-bottom from the title scene
+  + flex band justify-content:center. Grey bar was a horizontal scrollbar (skewed
+  holo overflow + overflow-y:auto=>overflow-x:auto); fix = no scroll container on
+  main menu, clip overflow-x + hide scrollbars on pause. Pause gaps raised 4px->
+  clamp(8,2.6vh,20). Boot black bar = gesture-nav strip; fix = #bootLayer 100lvh +
+  canvas sized from its client box. Boot fix awaits user DEVICE re-test (headless
+  can't repro the chrome strip). Diagnostic driver b68-diag.mjs runs scrollbars ON
+  and forces the 5-button RESUME state (b67-shot masked both).
 
 B67 — Index shipped. Shape: own fixed panel, ENEMIES/WEAPONS tabs, 8 entries/page
   with prev/next pager; cards are informational (buttons inert, no tap-to-detail).
