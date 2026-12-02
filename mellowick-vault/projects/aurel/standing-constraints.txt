@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-01 (Build 65)
+Updated : 2026-12-01 (Build 67)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -53,6 +53,22 @@ BUILD 65 SPECIFICS
   weapons. Bronze + Silver from enemies (balanced probability); Silver guaranteed
   Room 3; Gold only after Room 5.
 - Jackpot bonus + coin re-spins retired; coins are score-only for now.
+
+BUILD 66 SPECIFICS
+------------------
+- A hit removes 1 HP (not 2) on the 10-cell bar; ten hits kill. Heals stay +2,
+  PWR loss -1, low-HP warning <=2. (maxHp 10 from B64 option A still stands.)
+
+BUILD 67 SPECIFICS
+------------------
+- Index reachable from BOTH main menu AND pause menu; catalogs ALL active enemies
+  (with stats) and ALL weapons (with stats).
+- Secrets locked/undiscovered in normal play, ALL revealed in Dev Mode (dev.on).
+- Adding menu buttons must NEVER overlap/touch the AUREL titlecard nor run
+  off-screen on phones (layout guard: pinned logo, height-budgeted flex column,
+  safe centering, short-screen shrink).
+- How to Play must be stylized / visually engaging — icons, visual framing, clean
+  hierarchy — not plain squares of text.
 
 BASELINES MUST STAY REACHABLE
 -----------------------------

@@ -1,8 +1,19 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-01 (Build 66)
+Updated : 2026-12-01 (Build 67)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B67 — Index shipped. Shape: own fixed panel, ENEMIES/WEAPONS tabs, 8 entries/page
+  with prev/next pager; cards are informational (buttons inert, no tap-to-detail).
+  Enemy card = sprite thumb + name + T#/type/INFECTED + HP/size + THREAT pips;
+  weapon card = icon + name + type tag + trait + DMG/RNG/RATE/HEAT. Secrets ALL
+  revealed in Dev Mode (user confirmed), locked ??? otherwise; retired species
+  excluded. Controller lives in 40-game.js (shares closure, reads dev.on) NOT
+  70-world. Thumbnails baked offscreen via let g + withContext. How to Play = 9
+  procedural-icon holo cards (SLOTS->REWARDS). Menu layout guard placed AFTER
+  base pause-v2 CSS so it wins; short screens shrink logo+buttons, all six fit.
+  Main menu still has no How to Play button (pause-only) — left as-is this pass.
 
 B66 — Hit damage = 1 HP (user: "On hit reduces 1 not 2, HP"). Reverses the damage
   half of B64 option A: maxHp stays 10, a hit chips one cell, ten hits kill. Heals

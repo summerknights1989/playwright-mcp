@@ -1,41 +1,39 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-01 (Build 66)
+Updated : 2026-12-01 (Build 67)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 66 ("HIT DAMAGE = 1 HP").
-- Commit: 8934237 on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1028841 bytes, 14 parts. Local == remote verified.
-- Smokes: 231/231 (eldritch) + 170/170 (classic) green.
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/8934237/aurel/AUREL.html?download=1
-- B66: a hit removes 1 HP (was 2) on the 10-cell bar => ten hits kill. Heals stay
-  +2, PWR loss -1, low-HP warning <=2. Reverses the damage half of B64 option A.
-- B65 playtest: user approved ("It's good!"). Drone + case system accepted.
+- Build: 67 ("MAIN MENU INDEX & STYLIZED HOW TO PLAY").
+- Commit: d177836 on branch arena/224de18d-playwright-mcp.
+- Artifact: aurel/AUREL.html, 1052343 bytes, 14 parts. Local == remote verified.
+- Smokes: 242/242 (eldritch) + 181/181 (classic) green (incl. Index section).
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/d177836/aurel/AUREL.html?download=1
 
-IN PLANNING (not built)
+JUST SHIPPED (Build 67)
 -----------------------
-- Main Menu Index (enemies + weapons with stats) AND a stylized How to Play GUI.
-  Index reachable from BOTH main menu and pause menu (user). Secrets gated
-  (locked ??? entries, revealed in Dev Mode) — never leak into normal play.
-  Layout guard required: adding buttons must not overlap the AUREL titlecard or
-  run off-screen on phones (flex column, logo pinned, capped/scrollable button
-  list, vh-clamped heights, safe-area). How to Play SLOTS cell is stale (still
-  describes the retired machine) — fix to drone/case copy during the rework.
+- Index screen (enemies + weapons with stats) reachable from BOTH main menu and
+  pause menu. Real sprite thumbnails (offscreen via withContext/g-swap), tier/
+  type, HP/size + threat bar for enemies; icon, type tag, trait, DMG/RNG/RATE/
+  HEAT pips for guns. Two tabs, paged 8/page, keyboard navigable.
+- Secret gating: secret guns (rainbow/void) + dev-only bosses (sentryBoss/
+  nullCantor) show as locked ??? in normal play; ALL revealed in Dev Mode (dev.on).
+  Retired species excluded.
+- How to Play reworked to stylized icon cards (procedural guideIcon glyphs, holo
+  framing, clean hierarchy). Stale SLOTS card -> REWARDS (drone/case copy); COINS
+  reads as score; OBJECTIVE notes ten HP cells.
+- Menu layout guard: pause panel = height-budgeted flex column, logo pinned, view
+  scrolls only if tight, safe centering, short-screen shrink. Numeric geometry
+  probe PASS (no logo overlap, nothing off-screen) on desktop/phone/short-landscape.
+- Proofs: aurel/shots/b67-*.png (index enemies/weapons, dev reveal, how-to-play,
+  main/pause menus, phone + short-landscape pause).
 
-JUST SHIPPED (Build 65)
------------------------
-- Slot machine retired by default. Aurel's courier drone (teal/gold, never enemy
-  red) flies in from a screen edge, locks over her x, drops a tier case, exits.
-- Cases: Bronze 1-3 items, Silver 2-3, Gold = FIELD KIT (PWR+HP combo) + 2 weapons.
-  Minimal take-one panel ("Take one." + SKIP); no reels/coins/roll-again.
-- Drops: enemy mini token rolls bronze/silver (?silverchance, default 0.30);
-  Room 3 guarantees silver, Room 5 guarantees gold.
-- Jackpot + coin re-spins retired; coins are score-only.
-- Rollback baseline: ?reward=slot keeps the original machine fully reachable.
-- Proofs: aurel/shots/b65-clean-*.png, b65-phone-*.png, b65-slot-baseline.png.
+PRIOR (still live)
+------------------
+- B66: a hit removes 1 HP (was 2) on the 10-cell bar => ten hits kill. Heals +2.
+- B65: drone + tier reward cases (take-one), ?reward=slot baseline. User approved.
 
 NEXT / OPEN
 -----------
