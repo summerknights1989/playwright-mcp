@@ -12,6 +12,33 @@ General engineering hygiene, NOT legal advice. Laws vary by country and change.
 For anything commercial, monetized, or aimed at minors, consult a qualified lawyer
 in the relevant jurisdiction before release. When in doubt, don't ship it yet.
 
+DISTRIBUTION CONTEXT (user's stated model — calibrates everything below)
+-----------------------------------------------------------------------
+Solo AI-assisted developer. Shares the game with friends and publishes it FREE on
+itch.io. Non-commercial (no money changes hands). This is LOW-RISK distribution:
+the commercial-scale items below (monetization/consumer/refund/tax law, formal
+trademark clearance, age rating, privacy policy, gambling regulation) DO NOT apply
+at this scope. They only kick in if the model changes: paid, ads, accounts/cloud
+saves, targeting minors, or real-money loot boxes.
+
+WHAT ACTUALLY APPLIES AT THIS SCOPE (free itch + friends):
+- itch.io AI disclosure: PROCEDURAL art/audio/level-gen are self-contained algorithms
+  and are EXEMPT from generative-AI disclosure (itch explicitly exempts procedural
+  generation + dynamic music + enemy behavior). The AI-assisted CODE is generative-AI
+  use -> answer itch's AI Disclosure form honestly and tick the "Code" sub-tag (NOT
+  Graphics/Sound, which are procedural). Do NOT mark "No AI" while code is LLM-assisted.
+  For GAME pages the form is currently optional-but-recommended; accurate tagging keeps
+  the page eligible for discovery and avoids delisting. Source: itch.io content creator
+  quality guidelines — https://itch.io/docs/creators/quality-guidelines
+- itch anti-spam: no mass-produced near-identical pages or "minimal human intervention"
+  dumps. A heavily human-directed, curated game (AUREL: 76 builds of user specs) is fine.
+- itch impersonation/misrepresentation: original name/branding; don't mimic another
+  creator's look/feel; credit reused work (Pixelify Sans OFL is credited).
+- Font license (OFL) applies even for FREE redistribution: keep the notice; tidy the
+  "Aurel Digits" provenance (the one concrete file fix at this scope).
+- Everything in the commercial checklist below is a LATER concern, not a blocker for
+  free sharing. Re-run it only if the distribution model changes.
+
 WHILE DEVELOPING (standing precautions)
 ---------------------------------------
 [ ] Original or clearly-licensed assets ONLY. No ripped sprites/music/SFX/fonts/
@@ -93,7 +120,13 @@ OPEN / WATCH:
 - ?reward=slot baseline is a simulated slot machine. Fine as a free, non-monetized
   baseline today; if ever monetized or shipped to minors, review gambling/loot-box
   regulation first (coins are score-only right now).
-- Trademark clearance on "AUREL" / "Mellowick Productions" before commercial release.
-- AI-assisted code: keep human authorship record; check target platform AI policy.
-- No age rating / ToS / privacy policy yet — none needed for the current free,
-  local-only web build; revisit at any store/monetized release.
+- Trademark clearance on "AUREL" / "Mellowick Productions" only before COMMERCIAL release
+  (not a practical concern for free hobby sharing).
+- AI-assisted code on itch: procedural assets are AI-disclosure-EXEMPT (self-contained
+  algorithms); the LLM-assisted CODE is the disclosable part -> tick itch's "Code"
+  sub-tag, do NOT claim "No AI". Keep the human authorship record (the user directs the
+  design across builds). Free game-page disclosure is optional-but-recommended.
+- No age rating / ToS / privacy policy needed for the current free, local-only web build;
+  revisit only at a paid/monetized/minors-targeted release.
+- VERDICT for the stated scope (solo AI dev, free itch + friends): GOOD. Only concrete
+  tidy-up is the "Aurel Digits" font provenance notice + honest itch "Code" AI tag.

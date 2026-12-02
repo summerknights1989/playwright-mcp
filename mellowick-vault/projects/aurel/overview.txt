@@ -47,7 +47,9 @@ CURRENT SHAPE (as of B76 — details in current-state.txt / GAME_SPEC.md)
 - Combat: dash never phases a closed door; sealed-entry walk-phase is left-side
   only; ring attacks cover full 360; telegraphs vanish when attacks execute.
 - Legal posture: procedural art/audio, OFL font attributed, local-only data (no
-  telemetry). Open items + release checklist live in playbooks/legal-and-ip.txt.
+  telemetry). Distribution = solo AI dev, FREE on itch.io + friends (non-commercial,
+  low-risk). Procedural assets are itch AI-disclosure-exempt; tag AI-assisted CODE.
+  Scope-calibrated checklist in playbooks/legal-and-ip.txt.
 
 WHERE THINGS LIVE (repo)
 ------------------------
