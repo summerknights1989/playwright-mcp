@@ -1,8 +1,18 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-01 (Build 65)
+Updated : 2026-12-01 (Build 66)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B66 — Hit damage = 1 HP (user: "On hit reduces 1 not 2, HP"). Reverses the damage
+  half of B64 option A: maxHp stays 10, a hit chips one cell, ten hits kill. Heals
+  stay +2, PWR loss -1, low-HP warning <=2. (B64 option A's maxHp 10 still stands;
+  only the per-hit damage changed.)
+
+B65+ — Index feature (enemies + weapons with stats) reachable from BOTH main menu
+  and pause menu (user). How to Play reworked to a stylized icon-card GUI. Secrets
+  gated (locked ??? entries, Dev Mode reveals) — no leak into normal play. Adding
+  menu buttons must never overlap the AUREL titlecard or run off-screen on phones.
 
 B65 — Reward system = flyby drone + tier cases, REPLACING the slot machine by
   default. Take ONE item per case (user chose take-one over take-all). Retire the

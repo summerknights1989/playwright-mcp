@@ -1,17 +1,29 @@
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-01 (Build 65)
+Updated : 2026-12-01 (Build 66)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 65 ("FLYBY DRONE & REWARD CASES").
-- Commit: e6af6e5 on branch arena/224de18d-playwright-mcp.
+- Build: 66 ("HIT DAMAGE = 1 HP").
+- Commit: 8934237 on branch arena/224de18d-playwright-mcp.
 - Artifact: aurel/AUREL.html, 1028841 bytes, 14 parts. Local == remote verified.
-- Smokes: 231/231 (eldritch) + 170/170 (classic) green (incl. new reward section).
-- Download: https://github.com/summerknights1989/playwright-mcp/raw/e6af6e5/aurel/AUREL.html?download=1
-- Playtest: user approved Build 65 ("It's good!"). Drone + case system accepted.
+- Smokes: 231/231 (eldritch) + 170/170 (classic) green.
+- Download: https://github.com/summerknights1989/playwright-mcp/raw/8934237/aurel/AUREL.html?download=1
+- B66: a hit removes 1 HP (was 2) on the 10-cell bar => ten hits kill. Heals stay
+  +2, PWR loss -1, low-HP warning <=2. Reverses the damage half of B64 option A.
+- B65 playtest: user approved ("It's good!"). Drone + case system accepted.
+
+IN PLANNING (not built)
+-----------------------
+- Main Menu Index (enemies + weapons with stats) AND a stylized How to Play GUI.
+  Index reachable from BOTH main menu and pause menu (user). Secrets gated
+  (locked ??? entries, revealed in Dev Mode) — never leak into normal play.
+  Layout guard required: adding buttons must not overlap the AUREL titlecard or
+  run off-screen on phones (flex column, logo pinned, capped/scrollable button
+  list, vh-clamped heights, safe-area). How to Play SLOTS cell is stale (still
+  describes the retired machine) — fix to drone/case copy during the rework.
 
 JUST SHIPPED (Build 65)
 -----------------------
