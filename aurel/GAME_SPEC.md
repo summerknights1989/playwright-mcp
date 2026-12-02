@@ -3,7 +3,14 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 71 — "COMBAT & FIELD FIXES + INDEX SCALE" (nine targeted fixes: the Index frame and its
+- **Current build:** 72 — "RING SIGNATURES, INDEX SCALE & PAUSE FIT" (three targeted fixes: **enemy rings keep
+  full 360° coverage but gain direction variety and per-enemy VFX signatures** — each volley rotates by a
+  per-enemy spin (seed-parity direction, ±0.42 rad) so consecutive rings spiral instead of repeating, and the
+  bullet shape now matches the foe's nature: infected fire **spores**, airborne sentries **wisps**, machines
+  **shards**, organics/bosses **orbs**, all in the foe's glow colour with a twin-mote trail and a muzzle
+  ring-flash; the **Index scales up another 10%** (outer margins 17%→13.7%, image stage 66→72.6cq); and the
+  **pause buttons are taller** so the 26px icons sit fully inside the stepped plates instead of spilling past
+  the slanted corners). On top of Build 71 "COMBAT & FIELD FIXES + INDEX SCALE" (nine targeted fixes: the Index frame and its
   inner image stage each **scale up 10%** (outer margins 20%→17%, image stage 60→66cq); **HP drop chance +10
   points** (6%→16%); **omnidirectional rings now cover 360°** — the old player-facing "dodge gap" wedge that
   made ring attacks useless is removed (`eldRing`) and `bossRing` fires its player-facing bullet again;
@@ -73,7 +80,36 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 71 — COMBAT & FIELD FIXES + INDEX SCALE (this pass)
+## Build 72 — RING SIGNATURES, INDEX SCALE & PAUSE FIT (this pass)
+
+User requests, verbatim intent: (1) "if ring had variety of directions, vfx distinctions on the enemies then it
+would be good." (2) "Index ui is still small, increase scaling by another 10%." (3) "Widen the pause menu buttons
+vertically because the icons overlap outside it."
+
+- **Ring direction variety:** `eldRing` (65-eldritch-enemies.js) keeps the Build 71 full-360° coverage but adds
+  `e.ringRot`, advanced by **±0.42 rad per volley** (direction from the enemy's `artSeed` parity, fallback
+  species-name hash; bosses can override via `o.spin`). Consecutive rings from the same foe spiral instead of
+  stamping the same angles. Organic foes also get a small per-bullet angle scatter (infected 0.14 rad, other
+  organics 0.07; machines stay precise). Proof: foreman volley 1 vs volley 2 angle sets differ.
+- **Per-enemy ring VFX signature:** ring bullets now match the foe's nature — `infected → spore`,
+  `air → wisp`, `mech → shard`, else `orb` — fired in the foe's glow colour, flagged `b.ringSig` so
+  `ELDRITCH.drawBullet` (85-eldritch-render.js) adds a **twin-mote trail** (two 2×2 px motes behind each bullet).
+  `eldRing` also emits a `type:'ring'` muzzle **ring-flash particle** (existing renderer, 90-frame.js:1084;
+  size 30 boss / 20 normal, life .26s). Proof: foreman=shard (orange needles), sentry=wisp (cyan rings),
+  dirge=spore (green stars), nullCantor=orb (violet spiral), all `ringSig`, ring-flash present, 0 errors.
+- **Index +10% again:** `#indexPanel` margins 17vh/17vw → **13.7vh/13.7vw**; inner image stage
+  `min(66cqw,66cqh)` → **`min(72.6cqw,72.6cqh)`**. Portrait sides stay 5vw, top/bottom 13.7vh. Verified margins
+  13.7/13.7 desk (99px/175px at 1280×720), 5/13.7 portrait (21px/110px at 420×800); square stage 193→**247px**
+  desk, 101→**121px** portrait; nothing offscreen.
+- **Pause buttons taller:** pause-v2 `.holo` height `clamp(34px,8.6vh,46px)` → **`clamp(44px,9.6vh,56px)`**;
+  short screens (max-height 480px) `clamp(26px,6.4vh,34px)` → **`clamp(40px,8vh,48px)`**. The 26px icons now sit
+  with ≥7px clearance above/below inside the stepped clip-path (was 0px at 26px height — icons spilled past the
+  slants). Verified at 1280×720 (56px buttons, 15px gaps), 800×400 and 640×360 (40px buttons, 7px gaps): all six
+  icons contained, panel fits the viewport, hidden-scrollbar scroll still guards tiny screens.
+- **Verified:** smokes 242/242 + 181/181; `b72-ring.mjs` ALL RING CHECKS PASS; `b72-ui.mjs` ALL UI CHECKS PASS;
+  0 page errors. Proofs: `aurel/shots/b72-ring-*.png` (4 signatures) + `b72-*-index.png` + `b72-*-pause.png`.
+
+## Build 71 — COMBAT & FIELD FIXES + INDEX SCALE (previous pass)
 
 User requests, verbatim intent: (1) "Index UI scaling increase by 10% and 10% on the image UI." (2) "HP drop
 chance increase by 10%." (3) "Omnidirectional bullet attacks … empty space directed towards aurel … making the

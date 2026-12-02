@@ -1105,6 +1105,9 @@
           rect(cx - 1, cy - 1, 2, 2, flick ? '#ffffff' : col);
           if (b.shape === 'wisp') { g.save(); g.globalAlpha = .5; for (let i = 1; i <= 3; i++) rect(cx - ux * i * 4 - 1, cy - uy * i * 4 - 1 + Math.sin(b.age * 7 - i) * 2, 2, 2, col); g.restore(); }
         }
+        // Build 72: ring-volley bullets shed a short twin-mote trail in the foe's glow, so a whole ring
+        // reads as one coherent signature distinct from single shots.
+        if (b.ringSig) { g.save(); g.globalAlpha = .45; for (let i = 1; i <= 2; i++) rect(cx - ux * i * 5 - 1, cy - uy * i * 5 - 1, 2, 2, col); g.restore(); }
       };
 
       // ---------- ?dev=mobs catalog: the active roster (retired species hidden), name + dimensions.

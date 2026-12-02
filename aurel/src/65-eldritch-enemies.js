@@ -76,18 +76,30 @@
       function eldMine(e, x, y, o = {}) {
         return eldPush({ sp: e.species, x: x - 5, y: y - 5, w: 10, h: 10, vx: 0, vy: 0, dirX: 1, dirY: 0, life: (o.fuse || 1.2) + .1, glow: o.glow, shape: 'mine', mine: o.fuse || 1.2, mineMax: o.fuse || 1.2, pop: o.pop || 4, tick: 0 });
       }
-      // A full 360° ring of orbs. Build 71: the old "dodge gap" wedge was aimed straight at the player, so
-      // every omnidirectional attack had a hole exactly where Aurel stood and never hit him (user report:
-      // "the attack is useless"). The gap is removed — rings now cover every direction, including at him.
-      // gapAngle/gapSize stay in the signature for call-site compatibility but no longer skip anything.
+      // A full 360° ring (Build 71 removed the player-facing dodge gap). Build 72 adds DIRECTION VARIETY and
+      // a PER-ENEMY VFX signature: each foe's ring spins a step every volley (alternating CW/CCW by seed, so
+      // successive rings spiral), organic foes scatter their angles while mech rings stay precise, and the
+      // bullet shape is keyed to the foe — infected=spore, air=wisp, mech=shard, organic/boss=orb — in its own
+      // glow colour with a matching muzzle ring-flash. gapAngle/gapSize kept for call-site compatibility.
       function eldRing(e, cx, cy, count, speed, gapAngle, gapSize, o = {}) {
-        const shape = o.shape || 'orb';
+        const sp = SPECIES[e.species] || {}, d = eldOf(e);
+        const shape = o.shape || (sp.infected ? 'spore' : sp.air ? 'wisp' : sp.mech ? 'shard' : 'orb');
+        const seed = e.artSeed != null ? e.artSeed : (e.species ? e.species.length * 13 : 0);
+        const spinDir = (seed & 1) ? 1 : -1;
+        e.ringRot = (e.ringRot || 0) + spinDir * (o.spin ?? .42);
+        const rot = (o.rot || 0) + e.ringRot;
+        const scatter = sp.infected ? .14 : sp.organic ? .07 : 0;
         for (let i = 0; i < count; i++) {
-          const a = i * Math.PI * 2 / count + (o.rot || 0);
+          const a = i * Math.PI * 2 / count + rot + (scatter ? (Math.random() - .5) * scatter : 0);
           const ux = Math.cos(a), uy = Math.sin(a);
-          if (shape === 'shard') eldShard(e, cx, cy, ux, uy, speed, o); else eldOrb(e, cx, cy, ux, uy, speed, o);
+          const b = shape === 'shard' ? eldShard(e, cx, cy, ux, uy, speed, o)
+            : shape === 'spore' ? eldSpore(e, cx, cy, ux, uy, speed, o)
+            : shape === 'wisp' ? eldWisp(e, cx, cy, ux, uy, speed, o)
+            : eldOrb(e, cx, cy, ux, uy, speed, o);
+          if (b) b.ringSig = true;
         }
-        burst(cx, cy, eldOf(e).glow, 8, 40);
+        burst(cx, cy, d.glow, 8, 40);
+        game.particles.push({ type: 'ring', x: cx, y: cy, vx: 0, vy: 0, life: .26, maxLife: .26, color: d.glow, size: sp.boss ? 30 : 20 });
       }
       function eldFan(e, mx, my, base, count, spread, speed, shape, o = {}) {
         for (let i = 0; i < count; i++) {
