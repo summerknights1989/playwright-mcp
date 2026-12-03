@@ -153,7 +153,18 @@ export function makeEnv() {
   const window = {
     devicePixelRatio: 2, innerWidth: 1280, innerHeight: 720,
     addEventListener(t, f) { (listeners[t] = listeners[t] || []).push(f); },
-    AudioContext: function () { return null; },
+    AudioContext: function FakeAudioContext() {
+      // smallest thing that satisfies the Web Audio calls the game makes
+      const param = () => ({ value: 0, setValueAtTime() { }, linearRampToValueAtTime() { }, exponentialRampToValueAtTime() { } });
+      const node = () => ({ connect() { }, disconnect() { }, gain: param(), frequency: param(), Q: param(), pan: param(), type: '', buffer: null, start() { }, stop() { }, loop: false });
+      return {
+        sampleRate: 48000, currentTime: 0, state: 'running', destination: node(),
+        createGain: node, createBiquadFilter: node, createOscillator: node, createBufferSource: node,
+        createStereoPanner: node, createDynamicsCompressor: node,
+        createBuffer: (ch, len) => ({ getChannelData: () => new Float32Array(len) }),
+        resume() { }
+      };
+    },
     localStorage: { getItem: () => null, setItem: () => { } },
     requestAnimationFrame(f) { timers.push(f); return timers.length; },
     performance: { now: () => Date.now() },

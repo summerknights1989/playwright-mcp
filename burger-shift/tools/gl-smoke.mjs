@@ -13,7 +13,7 @@ const ctx = vm.createContext({
   document: env.document, window: env.window, navigator: env.window.navigator, performance: env.window.performance,
   requestAnimationFrame: env.window.requestAnimationFrame, addEventListener: env.window.addEventListener,
   localStorage: env.window.localStorage, setTimeout, clearTimeout, devicePixelRatio: 2, innerWidth: 1280, innerHeight: 720,
-  AudioContext: undefined, webkitAudioContext: undefined
+  AudioContext: env.window.AudioContext, webkitAudioContext: undefined
 });
 ctx.globalThis = ctx;
 let err = null;
@@ -50,6 +50,47 @@ try {
     for (let i=0;i<40;i++){ Boot.update(1/60); Boot.draw(Boot.time); }
     Game.action({type:'serve'});
     for (let i=0;i<40;i++){ Boot.update(1/60); Boot.draw(Boot.time); }
+  `, ctx);
+  // every public method must still be a function after init (catches name collisions
+  // like the sequencer counter that used to overwrite Snd.step)
+  vm.runInContext(`
+    const expect = {
+      Snd: ['init','resume','update','tone','noise','step','click','bell','ding','buzz','thud','splash','fizz','crinkle','cash','chime','angry','coin','burn','dayEnd','setMusic','setSfx'],
+      UI: ['init','applySettings','saveSettings','openMenu','closeMenu','update','drawTickets','setPrompt','title','pause','settings','help','result','act'],
+      Boot: ['init','update','draw','primary','flipAll','topping','binIt','pause','toTitle','collide','camera','findTarget','promptFor','beginShift','bestCustomer','goFull'],
+      Game: ['start','startDay','load','save','mul','action','serve','update','endShift','toast','hint','makeCustomer']
+    };
+    for (const objName in expect) {
+      const o = eval(objName);
+      for (const f of expect[objName]) if (typeof o[f] !== 'function') throw new Error(objName + '.' + f + ' is not a function');
+    }
+  `, ctx);
+  // walking: audio init must not clobber Snd.step(), and movement must not throw
+  vm.runInContext(`
+    Snd.init(); Snd.resume();
+    if (typeof Snd.step !== 'function') throw new Error('Snd.step was overwritten by the sequencer counter');
+    Boot.mode = 'play';
+    Boot.pos = [0, 1.62, 1.35];
+    Boot.keys = { w: 1 };
+  `, ctx);
+  const z0 = vm.runInContext('Boot.pos[2]', ctx);
+  for (let i = 0; i < 90; i++) stepFrame();
+  const z1 = vm.runInContext('Boot.pos[2]', ctx);
+  if (Math.abs(z1 - z0) < 0.05) throw new Error('player did not move: z ' + z0 + ' -> ' + z1);
+  vm.runInContext(`Boot.keys = { w:0, a:1, d:1, s:1 }; Snd.update(0.05, {paused:false, menu:false, tension:false});`, ctx);
+  for (let i = 0; i < 30; i++) stepFrame();
+  vm.runInContext('Boot.keys = {};', ctx);
+  console.log('walk ok: z', z0.toFixed(2), '->', z1.toFixed(2));
+  // settings toggles reach the renderer
+  vm.runInContext(`
+    UI.screen = 'pause';
+    const b0 = Boot.R.bumpMul;
+    UI.act('bump');
+    if (Boot.R.bumpMul === b0) throw new Error('surface-relief toggle did not reach the renderer');
+    UI.act('bump');
+    if (Boot.R.bumpMul !== b0) throw new Error('surface-relief toggle did not restore');
+    UI.act('quality');
+    UI.act('quality');
   `, ctx);
   // menus
   vm.runInContext(`

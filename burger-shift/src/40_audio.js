@@ -14,7 +14,7 @@ const Snd = {
     this.noiseBuf = b;
     this.ready = true;
     this.startAmbience();
-    this.musicTimer = 0; this.step = 0;
+    this.musicTimer = 0; this.seq = 0;
   },
   resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
   setMusic(v) { this.music = v; if (this.mg) this.mg.gain.value = v * .5; },
@@ -86,7 +86,7 @@ const Snd = {
     if (this.musicTimer <= 0) {
       const bpm = st.tension ? 104 : 92;
       this.musicTimer = 60 / bpm / 2;
-      this.musicStep(this.step++, st.menu ? .5 : 1);
+      this.musicStep(this.seq++, st.menu ? .5 : 1);
     }
   },
   musicStep(s, vol) {

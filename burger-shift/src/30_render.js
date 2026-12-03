@@ -63,7 +63,7 @@ vec3 pattern(int id, vec3 p, vec2 q, inout float h){
     vec2 g=abs(fract(q*vec2(3.2,6.4))-0.5);
     float grout=smoothstep(0.44,0.5,max(g.x,g.y));
     float idv=cell(floor(q*vec2(3.2,6.4)));
-    h=grout*1.2+idv*0.04;
+    h=grout*0.32+idv*0.04;
     vec3 c=mix(vec3(.94,.94,.9),vec3(.78,.79,.77),grout);
     return c*(0.97+0.05*idv)*(0.96+0.08*fbm(p*8.0));
   }
@@ -71,7 +71,7 @@ vec3 pattern(int id, vec3 p, vec2 q, inout float h){
     vec2 g=abs(fract(q*1.15)-0.5); float grout=smoothstep(0.44,0.5,max(g.x,g.y));
     float idv=cell(floor(q*1.15));
     float n=fbm(p*5.0);
-    h=grout*0.8;
+    h=grout*0.24;
     vec3 c=mix(vec3(.42,.24,.14),vec3(.2,.14,.11),idv);
     c=mix(c,vec3(.28,.26,.24),grout);
     return c*(0.85+0.3*n);
@@ -166,9 +166,11 @@ float shadowAt(vec3 P, vec3 N){
   vec3 pc=lp.xyz/lp.w*0.5+0.5;
   if(pc.x<0.002||pc.x>0.998||pc.y<0.002||pc.y>0.998||pc.z>1.0) return 1.0;
   float s=0.0, tex=1.0/2048.0;
+  float nl=max(dot(N,uLightDir),0.0);
+  float bias=0.0009+0.0042*(1.0-nl);
   for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
     float d=texture(uShadow, pc.xy+vec2(float(x),float(y))*tex*1.35).r;
-    s += (pc.z-0.0016 <= d) ? 1.0 : 0.0;
+    s += (pc.z-bias <= d) ? 1.0 : 0.0;
   }
   return s/9.0;
 }
@@ -177,7 +179,7 @@ void main(){
   vec3 N=normalize(vNn);
   vec3 V=normalize(uCam-vW);
   int id=int(uMP.z+0.5);
-  float scale=uMP.w, rough=uMP.x, metal=uMP.y, bump=uMP2.x;
+  float scale=uMP.w, rough=uMP.x, metal=uMP.y, bump=uMP2.x*max(uMP2.w,0.0);
   vec2 q = abs(N.y)>0.55 ? vW.xz : (abs(N.x)>0.55 ? vW.zy : vW.xy);
   if(id==18){ oCol=vec4(skyTex(vW),1.0); return; }
   float h=0.0;
@@ -194,11 +196,17 @@ void main(){
   }
   if(id==16){ alb *= mix(vec3(.75,.62,.45), vec3(1.0), clamp(p0,0.0,1.0)); alb=mix(alb,vec3(.16,.12,.08),clamp(p0-1.0,0.0,1.0)); }
   // calm down the height output for bump
+  // Bump from screen-space derivatives. The height gradient must be divided by the
+  // pixel footprint in metres and scaled to a real world height, otherwise every
+  // pattern edge (grout, seams, sesame) turns the normal on its side and draws a line.
   vec3 dpdx=dFdx(vW), dpdy=dFdy(vW);
   vec3 r1=cross(dpdy,N), r2=cross(N,dpdx);
   float det=dot(dpdx,r1);
-  vec3 sg=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);
-  N=normalize(abs(det)*N - sg*bump*0.55);
+  vec3 grad=(dFdx(h)*r1+dFdy(h)*r2)*(det<0.0?-1.0:1.0)/max(abs(det),1e-7);
+  grad*=bump*0.0055;
+  float glen=length(grad);
+  if(glen>0.40) grad*=0.40/glen;
+  N=normalize(N-grad);
   float sh=shadowAt(vW,N);
   vec3 col=brdf(N,V,uLightDir,uLightCol,alb,rough,metal,sh);
   col+=pointLight(uL0,uLC0,vW,N,V,alb,rough,metal);
@@ -540,7 +548,7 @@ Renderer.prototype.drawPass = function (prog, vp, isShadow) {
     gl.uniform3fv(u.uEmi, mt.em);
     gl.uniform3fv(u.uTint, tint);
     gl.uniform4f(u.uMP, mt.ro, mt.me, mt.tx, mt.sc);
-    gl.uniform4f(u.uMP2, mt.bs, p0, p1, 0);
+    gl.uniform4f(u.uMP2, mt.bs, p0, p1, this.bumpMul == null ? 1 : this.bumpMul);
   };
   for (const m of (this.batchList || [])) {
     gl.bindVertexArray(m.vao);

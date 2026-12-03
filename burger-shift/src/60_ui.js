@@ -1,5 +1,5 @@
 /* ===== UI: shared menu system (title / pause / settings / help / result), HUD ===== */
-const BUILD = 2;
+const BUILD = 3;
 const UPGRADES = [
   { id: 'grill', name: 'Pro grill', desc: 'Patties cook 25% faster', price: 25 },
   { id: 'fryer', name: 'Turbo fryer', desc: 'Fries cook 25% faster', price: 20 },
@@ -8,7 +8,7 @@ const UPGRADES = [
 ];
 const UI = {
   touch: false, menuOpen: true, screen: 'title', tickSig: '', tab: 'main',
-  set: { music: .45, sfx: .8, quality: 1, sens: 1, invert: 0, expo: 1 },
+  set: { music: .45, sfx: .8, quality: 1, sens: 1, invert: 0, expo: 1, bump: 1 },
   init() {
     const $ = id => document.getElementById(id);
     this.el = {
@@ -22,6 +22,7 @@ const UI = {
     let savedSet = null;
     try { savedSet = localStorage.getItem('burgershift_set'); Object.assign(this.set, JSON.parse(savedSet || '{}')); } catch (e) { }
     // phones start on the cheap render path; desktop keeps full quality
+    if (this.set.bump == null) this.set.bump = 1;   // older saves predate the relief toggle
     if (this.touch && !savedSet) this.set.quality = 0;
     this.applySettings();
     this.el.menu.addEventListener('click', e => {
@@ -63,6 +64,7 @@ const UI = {
       Boot.R.quality = this.set.quality >= 1 ? 1 : .7;
       Boot.R.capDpr = this.touch ? (this.set.quality >= 1 ? 1.4 : 1.0) : 1.75;
       Boot.R.expo = this.set.expo;
+      Boot.R.bumpMul = this.set.bump ? 1 : 0;
       Boot.R.resize();
     }
   },
@@ -177,8 +179,9 @@ const UI = {
       <div class="row"><span>Invert look</span><button class="toggle ${s.invert ? 'on' : ''}" data-act="invert">${s.invert ? 'ON' : 'OFF'}</button></div>
       <div class="row"><span>Brightness</span><input type="range" min="0.7" max="1.6" step="0.05" value="${s.expo}" data-set="expo"></div>
       <div class="row"><span>Quality</span><button class="toggle ${s.quality >= 1 ? 'on' : ''}" data-act="quality">${s.quality >= 1 ? 'HIGH' : 'FAST'}</button></div>
+      <div class="row"><span>Surface relief</span><button class="toggle ${s.bump ? 'on' : ''}" data-act="bump">${s.bump ? 'ON' : 'OFF'}</button></div>
       <div class="col" style="margin-top:16px"><button class="mb" data-act="back">Back</button></div>
-      <div class="status">Quality changes resolution and bloom; FAST helps older phones hold 60 fps.</div>
+      <div class="status">Quality changes resolution and bloom; FAST helps older phones hold 60 fps.<br>Turn <b>Surface relief</b> off if you see shimmering or banding on textured surfaces on this GPU.</div>
     `);
     (this.panel ? this.panel.querySelectorAll('input[data-set]') : []).forEach(inp => {
       inp.addEventListener('input', () => {
@@ -259,6 +262,7 @@ const UI = {
     }
     else if (act === 'invert') { this.set.invert = this.set.invert ? 0 : 1; this.saveSettings(); this.settings(); }
     else if (act === 'quality') { this.set.quality = this.set.quality >= 1 ? 0 : 1; this.applySettings(); this.saveSettings(); this.settings(); }
+    else if (act === 'bump') { this.set.bump = this.set.bump ? 0 : 1; this.applySettings(); this.saveSettings(); this.settings(); }
     else if (act === 'restart') { Game.startDay(Game.S.dayIdx, Game.saveData.money, Game.saveData.rep, Game.saveData.upgrades); B.beginShift(); }
     else if (act === 'quit') { B.toTitle(); }
     else if (act === 'next') {
