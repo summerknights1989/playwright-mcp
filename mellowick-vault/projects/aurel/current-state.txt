@@ -7,7 +7,8 @@ See     : overview.txt, deferred.txt, build-log.txt
 NOW
 ---
 - Build: 81 ("BOTTOM HUD ADJUSTMENT").
-- Commit: c8e4bb6 on branch arena/a0301104-playwright-mcp (local, not pushed).
+- Commit: c8e4bb6 (the build) on branch arena/a0301104-playwright-mcp. The branch is
+  pushed to origin (public fork) with a few preview-tool commits after the build.
 - Artifact: aurel/AUREL.html, 1096394 bytes, 14 parts.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
 - CSS check: brace depth 0, 664 rules, 2589 declarations, no problems.
