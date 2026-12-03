@@ -1,7 +1,7 @@
 REFERENCE — DEV KNOBS (AUREL URL params)
 ========================================
 Purpose : The ?query knobs for dev/verification/baselines. Append to AUREL.html.
-Updated : 2026-12-01 (Build 65)
+Updated : 2026-12-03 (Build 81)
 See     : ../projects/aurel/baselines.txt, ../playbooks/verification-path.txt
 
 BASELINES / LOOK
@@ -24,6 +24,7 @@ DEV / TEST
 ?power=n ........ starting power.
 ?boot=0 ......... skip the boot/studio intro.
 ?harness=1 ...... expose the __AUREL__ test harness.
+?hudtext=X ...... HUD text scale, 0.25 < X < 3 (Build 81).
 
 NOTE
 ----

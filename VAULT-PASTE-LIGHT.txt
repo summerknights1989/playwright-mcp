@@ -4,11 +4,11 @@ MELLOWICK VAULT — SESSION BOOTSTRAP PASTE
 You are resuming an IN-PROGRESS project. Read everything below, then:
 1. Acknowledge the HEII version and briefly say what you read.
 2. Ground in these notes. Continue from the designated working base
-   (AUREL Build 77, game commit b5d634f). Do NOT restart Stage 0 or redesign.
+   (AUREL Build 81, game commit c8e4bb6). Do NOT restart Stage 0 or redesign.
 3. Ask once only about consequential uncertainty; otherwise default-and-declare.
 4. Follow the APEX loop: build -> verify -> record -> deliver.
 Authoritative game spec: aurel/GAME_SPEC.md in repo
-github.com/summerknights1989/playwright-mcp (branch arena/224de18d-playwright-mcp).
+github.com/summerknights1989/playwright-mcp (branch arena/a0301104-playwright-mcp).
 ================================================================
 
 NOTE: The full HEII-V21 constitution (42KB) is omitted here for size.
@@ -72,7 +72,7 @@ AUREL — OVERVIEW
 ================
 Purpose : Stable identity + links for project one. For live status see
           current-state.txt; for full detail see the repo's GAME_SPEC.md.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : current-state.txt, standing-constraints.txt, build-log.txt,
           baselines.txt, ../../reference/species-table.txt,
           ../../playbooks/legal-and-ip.txt (legal posture + release checklist)
@@ -141,7 +141,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -251,6 +251,20 @@ BUILD 76 SPECIFICS (unified phone/tablet dynamic scaling)
 - Pause/main menu + help scale dynamically with the viewport for phones AND tablets
   (no flat pixel caps that look small on tablets).
 
+BUILD 81 SPECIFICS (bottom HUD adjustment — user request, verbatim)
+-------------------------------------------------------------------
+"1. Remove the numerical below PWR. 2. Center the HEAT text. 3. Larger HEAT
+and PWR text on the HUD. 4. Expand the smaller UI to utilize space, because
+the coins and threats UI is too small on mobile."
+- The number below PWR stays REMOVED (kept in the DOM, display:none; the meter
+  still carries aria-valuenow/valuetext).
+- The HEAT text is centred (the PWR head matches it, so both bars line up).
+- HEAT and PWR captions are LARGER than Build 80 at every size.
+- Coins and threats are EXPANDED to use the space, and must never spill out of
+  the plate: captions are capped by the box width and its measured height.
+- Scope was the bottom HUD's contents: the plate size, floor anchoring and the
+  640x100 design box were not changed.
+
 BUILD 77 SPECIFICS (one HUD one scale, menu rail direction)
 -----------------------------------------------------------
 - The bottom HUD must NEVER look squished on phones or stretched/too-wide on
@@ -262,6 +276,9 @@ BUILD 77 SPECIFICS (one HUD one scale, menu rail direction)
   BUTTONS centre on it ("I wanted the buttons to line up the middle of the
   line. Revert, and fix."). B76's line-behind-buttons placement is reversed in
   direction; buttons stay clear of the ship; portrait phones stay centred.
+  (B78, in the user's attached Build 80, moves the rail to the LEFT of the
+  button column, beside the plates and never behind them. The user has not yet
+  confirmed that in words — if they do, this bullet is superseded.)
 - HUD stays bottom-flush; 5% floor gap on tall screens, trimmed to <=8px on
   short landscape phones (<=480px tall) so the module remains readable.
 
@@ -272,6 +289,12 @@ BUILD 75 SPECIFICS (HUD rebuild, guide tiles, menu padding, infected spores)
   (2) PWR bar; (3) Overheat/Heat bar; (4) Coins + Threats Remaining stacked in two
   rows, centered. (B76 supersedes the height/length rule: now floor-anchored, bottom
   flush + 5% gap below floor; the 4-column layout + numeric HP + critical GFX stand.)
+  (B81 CHANGE — made by the agent to satisfy the user's "too small on mobile" point,
+  NOT yet confirmed by the user: the split is 20/28/28/24, i.e. the side column is
+  24% and the two bars 28% each. At 20% the enlarged captions wrapped and the long
+  objective captions measured smaller than Build 80 on tablets. Revert with
+  `grid-template-columns: 2fr 3fr 3fr 2fr` in aurel/src/00-head.html. The
+  four-column layout itself, numeric HP and the critical GFX all stand.)
 - Fire and Dash buttons sit slightly INWARD from the screen edges (thumb reach).
   Clean mobile scaling: zero overlap, zero edge clipping (landscape; portrait is
   rotate-gated).
@@ -360,69 +383,85 @@ DEFERRED (not cancelled)
 AUREL — CURRENT STATE
 =====================
 Purpose : The volatile "where we are right now" note. Update every handoff.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : overview.txt, deferred.txt, build-log.txt
 
 NOW
 ---
-- Build: 77 ("ONE HUD, ONE SCALE").
-- Commit: b5d634f on branch arena/224de18d-playwright-mcp.
-- Artifact: aurel/AUREL.html, 1088115 bytes, 14 parts.
+- Build: 81 ("BOTTOM HUD ADJUSTMENT").
+- Commit: c8e4bb6 (the build) on branch arena/a0301104-playwright-mcp. The branch is
+  pushed to origin (public fork) with a few preview-tool commits after the build.
+- Artifact: aurel/AUREL.html, 1096394 bytes, 14 parts.
 - Smokes: 242/242 (eldritch) + 181/181 (classic) green.
-- Harnesses: b77-ui, b76-ui (1 assert updated), b75-ui, b74-fixes, b71-fixes,
-  b72-ring ALL PASS, 0 page errors.
+- CSS check: brace depth 0, 664 rules, 2589 declarations, no problems.
+- Harness: aurel/.scratch/b81-ui.mjs ALL PASS (five viewports + short-window
+  family), 0 page errors; 15 proof frames in aurel/shots/b81-*.png.
 
-JUST SHIPPED (Build 77) — the definitive HUD scaling fix + menu rail revert
---------------------------------------------------------------------------
-User evidence: phone screenshot = HUD internals SQUISHED; tablet = TOO WIDE.
-"This has been a developing hurdle. The next prompt should kill this problem."
-Plus: "The line in main menu you made it midline behind the buttons. I wanted
-the buttons to line up the middle of the line. Revert, and fix."
+JUST SHIPPED (Build 81) — the four bottom-HUD changes
+----------------------------------------------------
+User request (sent twice, identical): 1. Remove the numerical below PWR.
+2. Center the HEAT text. 3. Larger HEAT and PWR text on the HUD. 4. Expand
+the smaller UI to utilize space, because the coins and threats UI is too
+small on mobile. Scope = bottom HUD only.
 
-1. ROOT CAUSE (killed): HUD box width came from the band (vw-driven) while
-   every internal used vh clamps => short-wide phone = wide-flat plate with
-   tiny internals; tall tablet = over-long bars with big internals. Two
-   different shapes, not one HUD scaled. Per-band clamp patches could never
-   converge — the model itself was wrong.
-2. FIX — uniform-scale module (50-combat.js layoutHud + 00-head.html):
-   - Design box 640x100 (aspect 6.4). scale=min(bandW/640, availH/100, 1.3).
-     Plate = design*scale, centred in band, bottom:0 (flush).
-   - availH=clamp(cssH-floorCss-gap,36,132); gap = cssH<=480 ? min(5%,8px) : 5%
-     (short landscape phones trim the gap so the module stays readable;
-     never crosses the floor). floorCss=FLOOR*z/dpr as in B76.
-   - #hud container-type:inline-size; ALL internals cqw of the plate:
-     HP num 4.8cqw, heart 3.6cqw, PWR value 3cqw, credits 2.6cqw,
-     labels max(7px,1.5cqw), objective max(6px,1.4cqw), gaps/pads ~1-1.4cqw.
-   - Meters: px = hudH>=80?3:2; meterH=clamp(round(hudH*.12),4,13); PWR/HEAT
-     bar length fills the scaled column content box (old 36..220 clamp gone).
-   - DELETED the short-screen HUD override block (fixed heights/vh fonts/
-     horizontal grids) — only its D-pad rune rule remains.
-   - ?ui=classic clears inline width/height/bottom; segmented strip intact.
-3. MENU — buttons move to the line (70-world.js drawTitleScene + rail CSS):
-   - railX = baseCol - menuHalf - 14 (the line's ORIGINAL spot); column
-     centre = max(railX, cssW*.55+menuHalf+12) so buttons sit ON the rail,
-     clear of the ship nose. Portrait phones stay 50%.
-   - Rail ::before/::after extend +-30px past the stack: line visibly runs
-     THROUGH the buttons. Desk col centre 67.7% (was 76.6), phone-land 75.3.
-4. PROOF (b77-ui.mjs, shots b77-*.png): aspect ~6.4 all five viewports;
-   ratios 20/30/30/20; hpFont/width ~0.045 + heart/width ~0.034 CONSTANT
-   desk<->phone<->tablet (uniform scaling proven numerically); flush, noCross,
-   no Fire/Dash overlap. desk 653x102 gap5% | phoneLand 387x61 gap1.9% |
-   tabletLand 621x97 gap5% | phonePort 404x63 | tabletPort 784x123.
-   b76-ui phone-land gap assert updated >=1.5% (B77 trims by design).
+1. Number under PWR removed: #powerValue is display:none in the v44 HUD.
+   The meter keeps role="meter" + aria-valuenow/valuetext (40-game.js).
+2. HEAT centred: PWR and HEAT heads are centred rows, min-height 28u.
+3. PWR/HEAT captions: max(10px, 20u), was 14u. desk 20.4px, tabletLand
+   19.8, phoneLand 12.2, tabletPort 19.2, phonePort 10
+   (B80: 14.3 / 13.9 / 8.5 / 13.4 / 8).
+4. Coins + threats expanded: coins 30u; objective 20u, long captions 16u,
+   each capped by the threats-box width (cqw) AND its measured height
+   (--obj-h) so nothing spills out of the plate.
+   desk 30.6 / 20.4 / 16.3 (B80 26.5 / 13.3);
+   tabletLand 29.7 / 19.8 / 14.0 (B80 25.8 / 12.9);
+   phoneLand 18.3 / 12.2 / 9.3 (B80 15.9 / 8).
+5. Side column 20% -> 24% (2fr 2.8fr 2.8fr 2.4fr) so the bigger captions
+   fit. OVERRIDES the standing B75 20/30/30/20 split: at 20% the long
+   captions came out SMALLER than B80 on tablets (11.4 vs 12.9px). Revert
+   value 2fr 3fr 3fr 2fr is named in the CSS comment. Awaiting the user's
+   word (see OPEN).
+6. Knobs: ?hudtext=X (0.25 < X < 3) scales HUD text. In a short non-touch
+   window (obj-h < 13.2) long captions fall back to ONE ellipsised line
+   (obj-tight) instead of two tiny ones.
+
+B78-B80 (arrived as one attachment, adopted as commit b9404ea)
+-------------------------------------------------------------
+- The repo was at B77; the user attached AUREL_build80.html and it became the
+  working base. Only the source comments describe them: B78 = the main-menu
+  rail runs down the LEFT of the button column (beside the plates, never
+  behind them; rail centre 13px left of the column edge, diamond pulses down
+  it); B80 = bigger HUD type + bars, green heart beside HP, a --u design unit,
+  plate widened up to 1.3x on height-limited screens. No B79 note exists.
+- Both differ from the B77 notes below (B77: line runs THROUGH the buttons;
+  scale cap 1.3 keeps plates compact). Treated as approved because the user
+  attached the file, but NOT yet confirmed in words — see OPEN.
 
 CARRIED FORWARD (still standing)
 --------------------------------
+- B77: ONE HUD, ONE SCALE — design box 640x100, contain-fitted, all internals
+  in units of the plate; no per-band clamps (dead end).
 - B76: How to Play inside 10% margins on touch (8 tiles, no scroll); phone
   exempt from menu right-shift; pause width scales w/ height; PAUSED centred.
-- B75: HUD columns 20/30/30/20; numeric HP + 1-HP red heart GFX; stacked
-  coins/threats; inward Fire/Dash; MOVE+JUMP merged tile.
+- B75: numeric HP + 1-HP red heart GFX; stacked coins/threats; inward
+  Fire/Dash; MOVE+JUMP merged tile. (Column split superseded by B81, above.)
 - B74 door/dash/telegraph rules; B73 artSeed variety; B71 full 360 rings.
 - Baselines: ?mobs=classic ?hero=classic ?ui=classic ?reward=slot.
 - Legal posture: GOOD for free-itch/friends scope (see playbooks/legal-and-ip).
 
 OPEN / WATCH
 ------------
+- USER TO CONFIRM the B81 column split (20/28/28/24 vs the standing B75
+  20/30/30/20). One CSS value to revert.
+- USER TO CONFIRM B78 (rail beside the buttons, not through them) and B80
+  (plate widening to 1.3x) against the B77 notes.
+- B81 known limits: long captions are 6.6px in a 390px-wide window (a real
+  phone plays landscape, where they are 9.3px); short non-touch windows
+  (240-479px tall) get a 38px plate — comfortable text there needs a taller
+  plate, which is the floor/availH rule, not the HUD internals.
+- The HUD's late-resize transient (plate up to ~4px low, bars ~1-3px apart
+  for the first ~1.5s on emulated tablets) predates B81 — B80 shows it too;
+  B81's steady state is flush. Measure after settle, not at a fixed delay.
 - User to confirm B77 HUD feel on real phone + tablet (the two screenshots).
 - B68 boot black-bar Android re-test still pending.
 - HP drop +10-points (.06->.16) confirm still pending.
@@ -431,9 +470,12 @@ OPEN / WATCH
 
 NEXT
 ----
-- Await device feedback on B77. If the phone plate still feels small, the
-  dial is the design-box aspect (640x100) or the 1.3 scale cap — NOT new
-  per-band clamps (dead end, see lessons/dead-ends.txt).
+- Await the user's read of B81 on a phone/tablet. If the side column must go
+  back to 20%, set grid-template-columns to 2fr 3fr 3fr 2fr and expect the
+  long captions to shrink below B80 on tablets — then the fix is a shorter
+  caption vocabulary, not a smaller font.
+- If the phone plate still feels small, the dial is the design-box aspect
+  (640x100) or the height cap — NOT new per-band clamps (dead end).
 
 
 ######## FILE: projects/aurel/decisions.txt ########
@@ -441,8 +483,39 @@ NEXT
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B81 — Bottom HUD adjustment (user's four points). Choices:
+  - Column split moved to 20/28/28/24 (2fr 2.8fr 2.8fr 2.4fr), overriding the standing
+    B75 20/30/30/20. Reason: the side box is WIDTH-limited, so at 20% the larger
+    caption fonts wrapped and the long objective captions measured smaller than B80
+    on tablets (11.4 vs 12.9px) and in a narrow window (7.7/5.3 vs 8px). The user's
+    point 4 ("too small on mobile") outranks the old ratio; the revert value is in the
+    CSS comment. Agent decision — the user has not yet confirmed it.
+  - Caption size is bounded by THREE things at once — the design unit, the box width
+    (cqw) and the box's MEASURED height (--obj-h) — instead of pixel floors. Pixel
+    floors were what made B80's captions spill out of the plate (1px on tablets, up
+    to 10px in a short window). Never restore a px floor on the caption.
+  - Long captions wrap to at most TWO lines; the width cap is 11cqw. 13cqw looked
+    better on paper but wraps "INSPECT SEALED RELAY  >" to three lines on tablets.
+  - Short non-touch windows: one ellipsised 7px line (obj-tight) beats two 4px lines.
+    Legibility over completeness there; the real fix is a taller plate (floor rule).
+  - Kept the PWR number in the DOM (display:none) and kept aria-valuenow/valuetext on
+    the meter: the request was visual ("remove the numerical below PWR"), not to drop
+    the accessible value.
+  - ?hudtext=X added as the single text-scale dial (0.25 < X < 3) so HUD text can be
+    tuned without another build.
+  - Did NOT touch the plate size, floor anchoring or the 640x100 design box: out of
+    scope ("bottom HUD" = the HUD's contents), and B77 proved the box model works.
+
+B78-B80 — Arrived as one user attachment (AUREL_build80.html), adopted as b9404ea.
+  Choices: took the file as the working base without re-deriving it, because the user
+  attached it as the current build. Recorded from the source comments only: B78 rail
+  left of the button column; B80 bigger HUD type/bars, green heart beside HP, --u unit,
+  plate widening to 1.3x on height-limited screens. No B79 note. Conflicts with the
+  B77 notes (rail THROUGH the buttons; 1.3 scale cap) are flagged for the user, not
+  silently reconciled.
 
 B77 — One HUD, one scale + rail direction (user screenshots + revert). Choices:
   - Killed the mixed-units HUD model (band-width box + vh internals) outright instead
@@ -646,7 +719,7 @@ WORKING BASE — base-build50.html (Build 50) is the designated base; the B50 en
 AUREL — BUILD LOG
 =================
 Purpose : One line per build with its commit pin. Full detail in GAME_SPEC.md.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : overview.txt, ../../playbooks/build-and-delivery.txt
 
 50  ........  working base (base-build50.html) — the designated starting artifact.
@@ -682,6 +755,11 @@ See     : overview.txt, ../../playbooks/build-and-delivery.txt
 75  0038206  Four-column HUD 20/30/30/20 (numeric HP + 1-HP red-heart GFX, PWR/HEAT columns, stacked coins/threats), taller-but-shorter plate + inward Fire/Dash, How to Play tile grid w/ combined MOVE & JUMP, menu left padding, infected glyph-ring replaced by spore-cloud/glitch aura.
 76  0e7ddbc  Floor-anchored HUD (bottom flush + 5% gap below floor, unified phone/tablet/desktop via real floor pos), How to Play inside 10% margins (80%x80% panel, scaled tiles), main-menu midline rail + portrait centring, phone icon/text padding revert, pause width scales w/ height, PAUSED centred on canvas.
 77  b5d634f  ONE HUD, ONE SCALE: fixed-proportion HUD module (640x100, contain-fitted, centred, cqw internals) kills phone-squish/tablet-stretch; short-phone gap trims to <=8px; short-screen HUD overrides deleted; menu buttons moved ONTO the rail's original line (B76 direction reverted), rail extends past the stack.
+--  b9404ea  adopt the user's attached Build 80 as the working base (re-split onto the 14 src parts; byte-identical rebuild).
+78  b9404ea  Main-menu rail runs down the LEFT of the button column, beside the plates, never behind them; diamond pulses down the same line. Arrived inside the attached Build 80; not yet confirmed by the user in words.
+79  ........  no note in the Build 80 source; not separately identifiable.
+80  b9404ea  Bigger HUD type + bars, green heart beside HP, --u design unit, plate widened up to 1.3x on height-limited screens. Arrived inside the attached Build 80.
+81  c8e4bb6  BOTTOM HUD ADJUSTMENT: number under PWR removed, HEAT centred, PWR/HEAT captions 14u -> 20u, coins/threats expanded (desktop coins 26.5 -> 30.6px, objective 13.3 -> 20.4px); side column 20% -> 24% (overrides B75 split, awaiting user confirmation); captions capped by the measured box height; ?hudtext=X knob.
 
 NOTE
 ----
@@ -742,7 +820,7 @@ LESSONS — DEAD ENDS (don't retry)
 =================================
 Purpose : Approaches that failed and why, so a new conversation doesn't burn a
           build rediscovering them. Append new lessons as you learn them.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : ../playbooks/verification-path.txt, ../templates/lesson.txt
 
 RENDERING / VISUAL
@@ -773,6 +851,21 @@ VERIFICATION / HARNESS
   with `;`.
 - A crop-math glitch-check failed repeatedly; numeric eye-offset INFO is the
   authoritative check, not a cropped image.
+- Measuring the HUD at a FIXED delay (700ms) on emulated tablets is FLAKY (B81).
+  A late resize leaves the plate up to ~4px low and the PWR/HEAT bars 1-3px apart
+  for the first ~1.5s — in Build 80 as well, so it is not a regression. Wait for
+  layout to settle (two consecutive identical snapshots) before asserting flush.
+- aurel/tools/shot.mjs and shot-game.mjs import ../../.scratch/shot.mjs, which
+  does not exist (the path resolves to the REPO ROOT, not aurel/.scratch). The
+  working headless path is aurel/.scratch/extract-libs.mjs + browser.mjs
+  (exports BASE, launch(), VIEWPORTS, openGame()). Run extract-libs first in a
+  fresh sandbox: @sparticuz/chromium only auto-extracts its libs on Lambda.
+- page.setViewport RELOADS the page when the touch/mobile emulation changes (mode
+  goes back to splash). For resize tests change width/height only, and swallow
+  the blur the emulation change fires. page.click('#resumeButton') fails with
+  "Node is covered by <canvas#bootCanvas>" — click it via page.evaluate.
+- Summing Range.getClientRects() heights overstates a wrapped caption's height.
+  Compare the caption element's rect with its box's rect instead.
 
 CODE / DATA
 -----------
@@ -829,6 +922,28 @@ GAME-STATE / HARNESS TRAPS (B71-B75, cost real debugging time)
 - The main-menu column position is set INLINE by drawTitleScene every frame (--col),
   so a CSS media-query override of --col LOSES to the inline style. Change the JS
   (portraitPhone branch) instead; CSS can still set width.
+
+HUD CAPTIONS / TEXT FIT (B81)
+-----------------------------
+- Pixel floors on HUD captions: DEAD END. A `max(13px, …)` floor on the coins text
+  and floors on the objective made B80's captions spill out of the plate (1px on
+  tablets, up to 10px in a short window). B81 removes the coins floor and puts the
+  caption floors INSIDE a min() of the design unit, the box width (cqw) and the
+  box's measured height (--obj-h). Do not restore a bare px floor.
+- A 13cqw width cap for long objective captions: DEAD END. It wraps the longest
+  caption ("INSPECT SEALED RELAY  >") to THREE lines on tablets. 11cqw keeps two.
+  Its first two words need ~12.4cqw on one line, so the cap is a word-wrap limit,
+  not a total-width limit.
+- Keeping the side column at 20% while enlarging the caption fonts: DEAD END for
+  the user's "too small on mobile" request. The side box is WIDTH-limited, so the
+  larger font wraps and the long captions come out SMALLER than the previous build
+  (11.4 vs 12.9px on tablets). The 24% column is what makes the request work; do
+  not revert to 20% without the user's say-so.
+- Two 4px lines for a long caption in a short window: unreadable. One ellipsised
+  7px line (obj-tight) is the fallback until the plate itself gets taller.
+- A resize regression test cannot prove a measurement-order fix: browsers fire both
+  window.resize and visualViewport.resize, so layoutHud runs twice and the second
+  pass corrects a stale first measurement either way. Don't claim it proves the fix.
 
 
 ######## FILE: playbooks/verification-path.txt ########
