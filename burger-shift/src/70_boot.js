@@ -504,6 +504,9 @@ window.addEventListener('DOMContentLoaded', () => {
     console.error(e);
     document.body.insertAdjacentHTML('beforeend',
       '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d0a;color:#f4e7d8;font:14px system-ui;text-align:center;line-height:1.6;z-index:99">' +
-      '<div><b>This game needs WebGL2.</b><br>Your browser blocked the 3D context.<br><span style="opacity:.6;font-size:12px">' + (e.message || e) + '</span></div></div>');
+      '<div><b>This game needs WebGL2.</b><br>Your browser did not hand over a 3D context.<br>' +
+      '<span style="opacity:.65;font-size:12.5px;display:block;margin-top:8px">Chrome: Settings &rarr; System &rarr; &ldquo;Use graphics acceleration when available&rdquo;, then relaunch. ' +
+      'Check chrome://gpu for &ldquo;WebGL2: Hardware accelerated&rdquo;.</span>' +
+      '<span style="opacity:.45;font-size:11px;display:block;margin-top:8px">' + (e.message || e) + '</span></div></div>');
   }
 });
