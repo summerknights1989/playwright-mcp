@@ -1,8 +1,39 @@
 AUREL — DECISIONS
 =================
 Purpose : Consequential choices, once made, not re-litigated. Newest at top.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : standing-constraints.txt, ../../templates/decision.txt
+
+B81 — Bottom HUD adjustment (user's four points). Choices:
+  - Column split moved to 20/28/28/24 (2fr 2.8fr 2.8fr 2.4fr), overriding the standing
+    B75 20/30/30/20. Reason: the side box is WIDTH-limited, so at 20% the larger
+    caption fonts wrapped and the long objective captions measured smaller than B80
+    on tablets (11.4 vs 12.9px) and in a narrow window (7.7/5.3 vs 8px). The user's
+    point 4 ("too small on mobile") outranks the old ratio; the revert value is in the
+    CSS comment. Agent decision — the user has not yet confirmed it.
+  - Caption size is bounded by THREE things at once — the design unit, the box width
+    (cqw) and the box's MEASURED height (--obj-h) — instead of pixel floors. Pixel
+    floors were what made B80's captions spill out of the plate (1px on tablets, up
+    to 10px in a short window). Never restore a px floor on the caption.
+  - Long captions wrap to at most TWO lines; the width cap is 11cqw. 13cqw looked
+    better on paper but wraps "INSPECT SEALED RELAY  >" to three lines on tablets.
+  - Short non-touch windows: one ellipsised 7px line (obj-tight) beats two 4px lines.
+    Legibility over completeness there; the real fix is a taller plate (floor rule).
+  - Kept the PWR number in the DOM (display:none) and kept aria-valuenow/valuetext on
+    the meter: the request was visual ("remove the numerical below PWR"), not to drop
+    the accessible value.
+  - ?hudtext=X added as the single text-scale dial (0.25 < X < 3) so HUD text can be
+    tuned without another build.
+  - Did NOT touch the plate size, floor anchoring or the 640x100 design box: out of
+    scope ("bottom HUD" = the HUD's contents), and B77 proved the box model works.
+
+B78-B80 — Arrived as one user attachment (AUREL_build80.html), adopted as b9404ea.
+  Choices: took the file as the working base without re-deriving it, because the user
+  attached it as the current build. Recorded from the source comments only: B78 rail
+  left of the button column; B80 bigger HUD type/bars, green heart beside HP, --u unit,
+  plate widening to 1.3x on height-limited screens. No B79 note. Conflicts with the
+  B77 notes (rail THROUGH the buttons; 1.3 scale cap) are flagged for the user, not
+  silently reconciled.
 
 B77 — One HUD, one scale + rail direction (user screenshots + revert). Choices:
   - Killed the mixed-units HUD model (band-width box + vh internals) outright instead

@@ -2,7 +2,7 @@ AUREL — STANDING CONSTRAINTS
 ============================
 Purpose : The user's explicit, standing instructions. A new conversation must
           honour these without re-asking. Only the user can reverse them.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : ../../studio/heii-v21.txt, decisions.txt, baselines.txt
 
 ART / ROSTER
@@ -112,6 +112,20 @@ BUILD 76 SPECIFICS (unified phone/tablet dynamic scaling)
 - Pause/main menu + help scale dynamically with the viewport for phones AND tablets
   (no flat pixel caps that look small on tablets).
 
+BUILD 81 SPECIFICS (bottom HUD adjustment — user request, verbatim)
+-------------------------------------------------------------------
+"1. Remove the numerical below PWR. 2. Center the HEAT text. 3. Larger HEAT
+and PWR text on the HUD. 4. Expand the smaller UI to utilize space, because
+the coins and threats UI is too small on mobile."
+- The number below PWR stays REMOVED (kept in the DOM, display:none; the meter
+  still carries aria-valuenow/valuetext).
+- The HEAT text is centred (the PWR head matches it, so both bars line up).
+- HEAT and PWR captions are LARGER than Build 80 at every size.
+- Coins and threats are EXPANDED to use the space, and must never spill out of
+  the plate: captions are capped by the box width and its measured height.
+- Scope was the bottom HUD's contents: the plate size, floor anchoring and the
+  640x100 design box were not changed.
+
 BUILD 77 SPECIFICS (one HUD one scale, menu rail direction)
 -----------------------------------------------------------
 - The bottom HUD must NEVER look squished on phones or stretched/too-wide on
@@ -123,6 +137,9 @@ BUILD 77 SPECIFICS (one HUD one scale, menu rail direction)
   BUTTONS centre on it ("I wanted the buttons to line up the middle of the
   line. Revert, and fix."). B76's line-behind-buttons placement is reversed in
   direction; buttons stay clear of the ship; portrait phones stay centred.
+  (B78, in the user's attached Build 80, moves the rail to the LEFT of the
+  button column, beside the plates and never behind them. The user has not yet
+  confirmed that in words — if they do, this bullet is superseded.)
 - HUD stays bottom-flush; 5% floor gap on tall screens, trimmed to <=8px on
   short landscape phones (<=480px tall) so the module remains readable.
 
@@ -133,6 +150,12 @@ BUILD 75 SPECIFICS (HUD rebuild, guide tiles, menu padding, infected spores)
   (2) PWR bar; (3) Overheat/Heat bar; (4) Coins + Threats Remaining stacked in two
   rows, centered. (B76 supersedes the height/length rule: now floor-anchored, bottom
   flush + 5% gap below floor; the 4-column layout + numeric HP + critical GFX stand.)
+  (B81 CHANGE — made by the agent to satisfy the user's "too small on mobile" point,
+  NOT yet confirmed by the user: the split is 20/28/28/24, i.e. the side column is
+  24% and the two bars 28% each. At 20% the enlarged captions wrapped and the long
+  objective captions measured smaller than Build 80 on tablets. Revert with
+  `grid-template-columns: 2fr 3fr 3fr 2fr` in aurel/src/00-head.html. The
+  four-column layout itself, numeric HP and the critical GFX all stand.)
 - Fire and Dash buttons sit slightly INWARD from the screen edges (thumb reach).
   Clean mobile scaling: zero overlap, zero edge clipping (landscape; portrait is
   rotate-gated).

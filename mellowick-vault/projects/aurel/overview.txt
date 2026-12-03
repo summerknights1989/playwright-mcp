@@ -2,7 +2,7 @@ AUREL — OVERVIEW
 ================
 Purpose : Stable identity + links for project one. For live status see
           current-state.txt; for full detail see the repo's GAME_SPEC.md.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : current-state.txt, standing-constraints.txt, build-log.txt,
           baselines.txt, ../../reference/species-table.txt,
           ../../playbooks/legal-and-ip.txt (legal posture + release checklist)

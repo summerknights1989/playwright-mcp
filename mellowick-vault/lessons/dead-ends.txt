@@ -2,7 +2,7 @@ LESSONS — DEAD ENDS (don't retry)
 =================================
 Purpose : Approaches that failed and why, so a new conversation doesn't burn a
           build rediscovering them. Append new lessons as you learn them.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : ../playbooks/verification-path.txt, ../templates/lesson.txt
 
 RENDERING / VISUAL
@@ -33,6 +33,21 @@ VERIFICATION / HARNESS
   with `;`.
 - A crop-math glitch-check failed repeatedly; numeric eye-offset INFO is the
   authoritative check, not a cropped image.
+- Measuring the HUD at a FIXED delay (700ms) on emulated tablets is FLAKY (B81).
+  A late resize leaves the plate up to ~4px low and the PWR/HEAT bars 1-3px apart
+  for the first ~1.5s — in Build 80 as well, so it is not a regression. Wait for
+  layout to settle (two consecutive identical snapshots) before asserting flush.
+- aurel/tools/shot.mjs and shot-game.mjs import ../../.scratch/shot.mjs, which
+  does not exist (the path resolves to the REPO ROOT, not aurel/.scratch). The
+  working headless path is aurel/.scratch/extract-libs.mjs + browser.mjs
+  (exports BASE, launch(), VIEWPORTS, openGame()). Run extract-libs first in a
+  fresh sandbox: @sparticuz/chromium only auto-extracts its libs on Lambda.
+- page.setViewport RELOADS the page when the touch/mobile emulation changes (mode
+  goes back to splash). For resize tests change width/height only, and swallow
+  the blur the emulation change fires. page.click('#resumeButton') fails with
+  "Node is covered by <canvas#bootCanvas>" — click it via page.evaluate.
+- Summing Range.getClientRects() heights overstates a wrapped caption's height.
+  Compare the caption element's rect with its box's rect instead.
 
 CODE / DATA
 -----------
@@ -89,3 +104,25 @@ GAME-STATE / HARNESS TRAPS (B71-B75, cost real debugging time)
 - The main-menu column position is set INLINE by drawTitleScene every frame (--col),
   so a CSS media-query override of --col LOSES to the inline style. Change the JS
   (portraitPhone branch) instead; CSS can still set width.
+
+HUD CAPTIONS / TEXT FIT (B81)
+-----------------------------
+- Pixel floors on HUD captions: DEAD END. A `max(13px, …)` floor on the coins text
+  and floors on the objective made B80's captions spill out of the plate (1px on
+  tablets, up to 10px in a short window). B81 removes the coins floor and puts the
+  caption floors INSIDE a min() of the design unit, the box width (cqw) and the
+  box's measured height (--obj-h). Do not restore a bare px floor.
+- A 13cqw width cap for long objective captions: DEAD END. It wraps the longest
+  caption ("INSPECT SEALED RELAY  >") to THREE lines on tablets. 11cqw keeps two.
+  Its first two words need ~12.4cqw on one line, so the cap is a word-wrap limit,
+  not a total-width limit.
+- Keeping the side column at 20% while enlarging the caption fonts: DEAD END for
+  the user's "too small on mobile" request. The side box is WIDTH-limited, so the
+  larger font wraps and the long captions come out SMALLER than the previous build
+  (11.4 vs 12.9px on tablets). The 24% column is what makes the request work; do
+  not revert to 20% without the user's say-so.
+- Two 4px lines for a long caption in a short window: unreadable. One ellipsised
+  7px line (obj-tight) is the fallback until the plate itself gets taller.
+- A resize regression test cannot prove a measurement-order fix: browsers fire both
+  window.resize and visualViewport.resize, so layoutHud runs twice and the second
+  pass corrects a stale first measurement either way. Don't claim it proves the fix.

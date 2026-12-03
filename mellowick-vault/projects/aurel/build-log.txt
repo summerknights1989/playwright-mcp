@@ -1,7 +1,7 @@
 AUREL — BUILD LOG
 =================
 Purpose : One line per build with its commit pin. Full detail in GAME_SPEC.md.
-Updated : 2026-12-02 (Build 77)
+Updated : 2026-12-03 (Build 81)
 See     : overview.txt, ../../playbooks/build-and-delivery.txt
 
 50  ........  working base (base-build50.html) — the designated starting artifact.
@@ -37,6 +37,11 @@ See     : overview.txt, ../../playbooks/build-and-delivery.txt
 75  0038206  Four-column HUD 20/30/30/20 (numeric HP + 1-HP red-heart GFX, PWR/HEAT columns, stacked coins/threats), taller-but-shorter plate + inward Fire/Dash, How to Play tile grid w/ combined MOVE & JUMP, menu left padding, infected glyph-ring replaced by spore-cloud/glitch aura.
 76  0e7ddbc  Floor-anchored HUD (bottom flush + 5% gap below floor, unified phone/tablet/desktop via real floor pos), How to Play inside 10% margins (80%x80% panel, scaled tiles), main-menu midline rail + portrait centring, phone icon/text padding revert, pause width scales w/ height, PAUSED centred on canvas.
 77  b5d634f  ONE HUD, ONE SCALE: fixed-proportion HUD module (640x100, contain-fitted, centred, cqw internals) kills phone-squish/tablet-stretch; short-phone gap trims to <=8px; short-screen HUD overrides deleted; menu buttons moved ONTO the rail's original line (B76 direction reverted), rail extends past the stack.
+--  b9404ea  adopt the user's attached Build 80 as the working base (re-split onto the 14 src parts; byte-identical rebuild).
+78  b9404ea  Main-menu rail runs down the LEFT of the button column, beside the plates, never behind them; diamond pulses down the same line. Arrived inside the attached Build 80; not yet confirmed by the user in words.
+79  ........  no note in the Build 80 source; not separately identifiable.
+80  b9404ea  Bigger HUD type + bars, green heart beside HP, --u design unit, plate widened up to 1.3x on height-limited screens. Arrived inside the attached Build 80.
+81  c8e4bb6  BOTTOM HUD ADJUSTMENT: number under PWR removed, HEAT centred, PWR/HEAT captions 14u -> 20u, coins/threats expanded (desktop coins 26.5 -> 30.6px, objective 13.3 -> 20.4px); side column 20% -> 24% (overrides B75 split, awaiting user confirmation); captions capped by the measured box height; ?hudtext=X knob.
 
 NOTE
 ----
