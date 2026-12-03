@@ -999,6 +999,19 @@ VERIFICATION / HARNESS
   "Node is covered by <canvas#bootCanvas>" — click it via page.evaluate.
 - Summing Range.getClientRects() heights overstates a wrapped caption's height.
   Compare the caption element's rect with its box's rect instead.
+- A failing assertion is a QUESTION, not a verdict (B81): before changing the build,
+  check that the assertion matches the spec. Two B81 "failures" were the harness's own
+  numbers (a long-caption size threshold; a 5.5px floor the design never had).
+- Derive every harness threshold from the design's own rule (the game's caps, the
+  spec's numbers). An invented round number bends the build to the test.
+- Two failed runs on the SAME symptom: stop tuning. Measure the underlying quantity
+  (text width, box height, the constraint's limit) and decide from the number.
+- Measure text width before choosing a container cap: a cap is a WORD-WRAP limit, not
+  a total-width limit (B81: 13cqw wrapped the longest caption to three lines).
+- A standing constraint colliding with a new request (B81: the 20% side column vs
+  "too small on mobile"): reason about the constraint first — is the box width- or
+  height-limited? If the request wins, declare the override, record the revert value,
+  flag it for the user, and do not spend a build cycle re-testing it.
 
 CODE / DATA
 -----------
@@ -1077,6 +1090,14 @@ HUD CAPTIONS / TEXT FIT (B81)
 - A resize regression test cannot prove a measurement-order fix: browsers fire both
   window.resize and visualViewport.resize, so layoutHud runs twice and the second
   pass corrects a stale first measurement either way. Don't claim it proves the fix.
+
+ENVIRONMENT / DELIVERY (Arena, 2026-12)
+---------------------------------------
+- Arena preview addresses are PRIVATE: they need a traffic token, so they return 403
+  in the user's own browser. Never offer a preview URL as a shareable or download
+  link (B81: "download pending or fails" was exactly this).
+- To hand the user a file: open it in the workspace file viewer, or push the branch
+  and send the raw GitHub link. Ask before pushing when the repo is public.
 
 
 ######## FILE: playbooks/verification-path.txt ########
