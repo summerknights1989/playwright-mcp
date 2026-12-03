@@ -2570,9 +2570,8 @@
         // of the old column); clamp so the buttons stay clear of the ship's nose (~55% across).
         const menuHalf = Math.min(cssW * (portraitPhone ? .72 : .44), 300) / 2;
         const baseCol = Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
-        const railX = baseCol - menuHalf - 14;
-        const clearShip = cssW * .55 + menuHalf + 12;
-        const colPx = portraitPhone ? cssW / 2 : Math.max(railX, clearShip);
+        const clearShip = cssW * .55 + menuHalf + 30; // rail sits 14px left of the column; keep both off the nose
+        const colPx = portraitPhone ? cssW / 2 : Math.max(baseCol, clearShip);
         const column = `${(colPx / Math.max(1, cssW) * 100).toFixed(2)}%`;
         if (ui.titleMenu.style.getPropertyValue?.('--col') !== column) ui.titleMenu.style.setProperty('--col', column);
         // Build 68: expose the wordmark's bottom edge (CSS px) so the button column can centre in the band

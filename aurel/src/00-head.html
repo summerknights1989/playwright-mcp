@@ -1127,14 +1127,14 @@
       filter: drop-shadow(2px 3px 0 rgba(3, 6, 18, .85));
     }
     #titleMenu[hidden] { display: none; }
-    /* Build 76: the rail runs down the MIDLINE of the button column (behind the plates), not off its
-       left edge, so the buttons read as centred on the line. The diamond pulses down the same centre. */
+    /* Build 78: the rail runs down the LEFT of the button column (beside the plates, never behind them).
+       Rail centre = 13px left of the column edge; the diamond pulses down the same line. */
     #titleMenu::before {
       content: '';
       position: absolute;
-      left: calc(50% - 1px);
-      top: -30px;
-      bottom: -30px;
+      left: -14px;
+      top: 14px;
+      bottom: 14px;
       width: 2px;
       background: linear-gradient(180deg, transparent, #7ff0e0 30%, #4a78f0 70%, transparent);
       opacity: 0;
@@ -1143,8 +1143,8 @@
     #titleMenu::after {
       content: '';
       position: absolute;
-      left: calc(50% - 3px);
-      top: 0;
+      left: -16px;
+      top: 14px;
       width: 6px;
       height: 6px;
       background: #fff6dc;
@@ -1154,7 +1154,7 @@
     }
     #titleMenu.in::before { opacity: .85; }
     #titleMenu.in::after { opacity: 1; animation: railPulse 4s ease-in-out infinite; }
-    @keyframes railPulse { 0% { top: -10px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: calc(100% + 4px); opacity: 0; } }
+    @keyframes railPulse { 0% { top: 14px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: calc(100% - 20px); opacity: 0; } }
     .menu-page { display: grid; gap: 10px; }
     /* The settings page lifts so its last row ends 8px above the bottom; rows and gaps shrink on short screens. */
     .settings-page { position: absolute; left: 0; right: 0; top: max(-10vh, min(-14px, calc(48vh - 278px))); }
@@ -1792,6 +1792,29 @@
     body.ui-v44 #hud #objective { font-size: max(6px, 1.4cqw); letter-spacing: .045em; }
     body.ui-v44 #hud .hud-mini { padding: .4cqw 1cqw; gap: .8cqw; }
     body.ui-v44 #hud.enter > .hud-heat { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) .08s both; }
+
+    /* ===== Build 80: bigger HUD type + bars, green heart beside HP, space used end to end =====
+       --u = px per design unit (the plate is 100u tall), set by layoutHud(); every size below scales from it. */
+    body.ui-v44 #hud { --u: 1px; gap: calc(var(--u) * 5); padding: calc(var(--u) * 5); }
+    /* HP: [heart] HP on top, the big number under it. */
+    body.ui-v44 #hud > .hud-hp {
+      display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto;
+      justify-content: center; align-content: center; align-items: center;
+      column-gap: calc(var(--u) * 5); row-gap: calc(var(--u) * 3); padding: calc(var(--u) * 4);
+    }
+    body.ui-v44 #hud .hud-sigil-hp { grid-column: 1; grid-row: 1; width: calc(var(--u) * 18); height: calc(var(--u) * 18); }
+    body.ui-v44 #hud #hpLabel { grid-column: 2; grid-row: 1; align-self: center; font-size: max(8px, calc(var(--u) * 14)); letter-spacing: .14em; }
+    body.ui-v44 #hud #hpValue { grid-column: 1 / span 2; grid-row: 2; justify-self: center; font-size: max(16px, calc(var(--u) * 44)); }
+    /* PWR / HEAT: matching head rows so both bars line up, larger captions, roomier plates. */
+    body.ui-v44 #hud > .hud-power, body.ui-v44 #hud > .hud-heat { padding: calc(var(--u) * 6) calc(var(--u) * 7); gap: calc(var(--u) * 5); }
+    body.ui-v44 #hud .hud-pwr-head, body.ui-v44 #hud .hud-heat-head { min-height: calc(var(--u) * 28); align-items: center; }
+    body.ui-v44 #hud .hud-pwr-head .hud-label, body.ui-v44 #hud .hud-heat-head .hud-label { font-size: max(8px, calc(var(--u) * 14)); letter-spacing: .12em; }
+    body.ui-v44 #hud #powerValue { font-size: max(12px, calc(var(--u) * 28)); }
+    /* Coins / threats: two boxes that share the column height. */
+    body.ui-v44 #hud > .hud-side { padding: calc(var(--u) * 5); gap: calc(var(--u) * 5); align-items: stretch; }
+    body.ui-v44 #hud .hud-mini { flex: 1 1 0; width: 100%; padding: calc(var(--u) * 2) calc(var(--u) * 6); }
+    body.ui-v44 #hud #credits { font-size: max(12px, calc(var(--u) * 26)); }
+    body.ui-v44 #hud #objective { font-size: max(8px, calc(var(--u) * 13)); line-height: 1.1; white-space: normal; text-overflow: clip; letter-spacing: .06em; }
 
     /* D-pad: a single machined cross with four independent inset caps and pixel-cut directional runes. */
     body.ui-v44 .dpad-cross {

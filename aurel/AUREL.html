@@ -1127,14 +1127,14 @@
       filter: drop-shadow(2px 3px 0 rgba(3, 6, 18, .85));
     }
     #titleMenu[hidden] { display: none; }
-    /* Build 76: the rail runs down the MIDLINE of the button column (behind the plates), not off its
-       left edge, so the buttons read as centred on the line. The diamond pulses down the same centre. */
+    /* Build 78: the rail runs down the LEFT of the button column (beside the plates, never behind them).
+       Rail centre = 13px left of the column edge; the diamond pulses down the same line. */
     #titleMenu::before {
       content: '';
       position: absolute;
-      left: calc(50% - 1px);
-      top: -30px;
-      bottom: -30px;
+      left: -14px;
+      top: 14px;
+      bottom: 14px;
       width: 2px;
       background: linear-gradient(180deg, transparent, #7ff0e0 30%, #4a78f0 70%, transparent);
       opacity: 0;
@@ -1143,8 +1143,8 @@
     #titleMenu::after {
       content: '';
       position: absolute;
-      left: calc(50% - 3px);
-      top: 0;
+      left: -16px;
+      top: 14px;
       width: 6px;
       height: 6px;
       background: #fff6dc;
@@ -1154,7 +1154,7 @@
     }
     #titleMenu.in::before { opacity: .85; }
     #titleMenu.in::after { opacity: 1; animation: railPulse 4s ease-in-out infinite; }
-    @keyframes railPulse { 0% { top: -10px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: calc(100% + 4px); opacity: 0; } }
+    @keyframes railPulse { 0% { top: 14px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: calc(100% - 20px); opacity: 0; } }
     .menu-page { display: grid; gap: 10px; }
     /* The settings page lifts so its last row ends 8px above the bottom; rows and gaps shrink on short screens. */
     .settings-page { position: absolute; left: 0; right: 0; top: max(-10vh, min(-14px, calc(48vh - 278px))); }
@@ -1793,6 +1793,29 @@
     body.ui-v44 #hud .hud-mini { padding: .4cqw 1cqw; gap: .8cqw; }
     body.ui-v44 #hud.enter > .hud-heat { animation: hudModuleIn .32s cubic-bezier(.16, 1, .3, 1) .08s both; }
 
+    /* ===== Build 80: bigger HUD type + bars, green heart beside HP, space used end to end =====
+       --u = px per design unit (the plate is 100u tall), set by layoutHud(); every size below scales from it. */
+    body.ui-v44 #hud { --u: 1px; gap: calc(var(--u) * 5); padding: calc(var(--u) * 5); }
+    /* HP: [heart] HP on top, the big number under it. */
+    body.ui-v44 #hud > .hud-hp {
+      display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto;
+      justify-content: center; align-content: center; align-items: center;
+      column-gap: calc(var(--u) * 5); row-gap: calc(var(--u) * 3); padding: calc(var(--u) * 4);
+    }
+    body.ui-v44 #hud .hud-sigil-hp { grid-column: 1; grid-row: 1; width: calc(var(--u) * 18); height: calc(var(--u) * 18); }
+    body.ui-v44 #hud #hpLabel { grid-column: 2; grid-row: 1; align-self: center; font-size: max(8px, calc(var(--u) * 14)); letter-spacing: .14em; }
+    body.ui-v44 #hud #hpValue { grid-column: 1 / span 2; grid-row: 2; justify-self: center; font-size: max(16px, calc(var(--u) * 44)); }
+    /* PWR / HEAT: matching head rows so both bars line up, larger captions, roomier plates. */
+    body.ui-v44 #hud > .hud-power, body.ui-v44 #hud > .hud-heat { padding: calc(var(--u) * 6) calc(var(--u) * 7); gap: calc(var(--u) * 5); }
+    body.ui-v44 #hud .hud-pwr-head, body.ui-v44 #hud .hud-heat-head { min-height: calc(var(--u) * 28); align-items: center; }
+    body.ui-v44 #hud .hud-pwr-head .hud-label, body.ui-v44 #hud .hud-heat-head .hud-label { font-size: max(8px, calc(var(--u) * 14)); letter-spacing: .12em; }
+    body.ui-v44 #hud #powerValue { font-size: max(12px, calc(var(--u) * 28)); }
+    /* Coins / threats: two boxes that share the column height. */
+    body.ui-v44 #hud > .hud-side { padding: calc(var(--u) * 5); gap: calc(var(--u) * 5); align-items: stretch; }
+    body.ui-v44 #hud .hud-mini { flex: 1 1 0; width: 100%; padding: calc(var(--u) * 2) calc(var(--u) * 6); }
+    body.ui-v44 #hud #credits { font-size: max(12px, calc(var(--u) * 26)); }
+    body.ui-v44 #hud #objective { font-size: max(8px, calc(var(--u) * 13)); line-height: 1.1; white-space: normal; text-overflow: clip; letter-spacing: .06em; }
+
     /* D-pad: a single machined cross with four independent inset caps and pixel-cut directional runes. */
     body.ui-v44 .dpad-cross {
       --glyph: calc(var(--pad-size) * .06);
@@ -2415,7 +2438,7 @@
       let L1 = 154;
       let L2 = 114;
       const FLOOR_NUMBER = 1;
-      const BUILD = 77;
+      const BUILD = 80;
       const POWER_MAX = 20; // 15 live levels + 5 stored; damage, range and looks cap at 15
       const POWER_LIVE = 15;
       const powerTier = power => Math.min(POWER_LIVE, power) >= 15 ? 3 : power >= 10 ? 2 : power >= 5 ? 1 : 0;
@@ -7186,16 +7209,19 @@
           // uniformly-scaled HUD gets enough height to stay readable (a full 5% of a 400px screen would
           // starve it). Never crosses the floor either way.
           const gap = cssH <= 480 ? Math.min(cssH * 0.05, 8) : cssH * 0.05;
-          const availH = clamp(cssH - floorCss - gap, 36, 132);
+          const availH = clamp(cssH - floorCss - gap, 36, 150);
           const cs = getComputedStyle(ui.hud);
           const bandW = Math.max(160, cssW - (parseFloat(cs.left) || 0) - (parseFloat(cs.right) || 0));
-          const scale = Math.min(bandW / 640, availH / 100, 1.3);
-          const hudH = Math.round(100 * scale), hudW = Math.round(640 * scale);
+          const scale = Math.min(bandW / 640, availH / 100, 1.5);
+          // Height-limited screens (landscape phones/tablets) have spare band width: widen the plate up to
+          // 1.3x so the bars lengthen instead of leaving empty gutters. Type scales with height only.
+          const hudH = Math.round(100 * scale), hudW = Math.min(Math.round(bandW), Math.round(640 * scale * 1.3));
+          ui.hud.style.setProperty('--u', scale.toFixed(3) + 'px');
           ui.hud.style.width = hudW + 'px';
           ui.hud.style.height = hudH + 'px';
           ui.hud.style.bottom = '0px';
           hudMeters.px = hudH >= 80 ? 3 : 2;
-          hudMeters.meterH = clamp(Math.round(hudH * 0.12), 4, 13);
+          hudMeters.meterH = clamp(Math.round(hudH * 0.32 / hudMeters.px), 4, 16);
         } else {
           ui.hud.style.width = '';
           ui.hud.style.height = '';
@@ -7224,10 +7250,11 @@
           const cells = Math.min(10, p.maxHp);
           sizeMeter(ui.hpCanvas, cells * 8 + 7, H);
           const pwrBox = ui.powerMeter.parentElement, heatBox = ui.heatMeter.parentElement;
-          const colW = Math.min(pwrBox?.clientWidth || 140, heatBox?.clientWidth || 140);
+          const inW = el => { if (!el) return 0; const cs = getComputedStyle(el); return el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0); };
+          const colW = Math.min(inW(pwrBox) || 140, inW(heatBox) || 140);
           // Build 77: fill the column content box proportionally (the plate is uniformly scaled, so the
           // bar length tracks the column on every device — no fixed 36..220 cell clamp that distorted it).
-          M.powerW = clamp(Math.floor((colW - 6) / M.px), 8, 400);
+          M.powerW = clamp(Math.floor(colW / M.px), 8, 400);
           sizeMeter(ui.powerMeter, M.powerW, H);
           sizeMeter(ui.heatMeter, M.powerW, H);
           M.layoutDirty = false;
@@ -13290,9 +13317,8 @@
         // of the old column); clamp so the buttons stay clear of the ship's nose (~55% across).
         const menuHalf = Math.min(cssW * (portraitPhone ? .72 : .44), 300) / 2;
         const baseCol = Math.min(cx / W * cssW + cssW * .045, cssW - menuHalf - 24);
-        const railX = baseCol - menuHalf - 14;
-        const clearShip = cssW * .55 + menuHalf + 12;
-        const colPx = portraitPhone ? cssW / 2 : Math.max(railX, clearShip);
+        const clearShip = cssW * .55 + menuHalf + 30; // rail sits 14px left of the column; keep both off the nose
+        const colPx = portraitPhone ? cssW / 2 : Math.max(baseCol, clearShip);
         const column = `${(colPx / Math.max(1, cssW) * 100).toFixed(2)}%`;
         if (ui.titleMenu.style.getPropertyValue?.('--col') !== column) ui.titleMenu.style.setProperty('--col', column);
         // Build 68: expose the wordmark's bottom edge (CSS px) so the button column can centre in the band

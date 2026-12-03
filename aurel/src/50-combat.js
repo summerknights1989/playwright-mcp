@@ -752,16 +752,19 @@
           // uniformly-scaled HUD gets enough height to stay readable (a full 5% of a 400px screen would
           // starve it). Never crosses the floor either way.
           const gap = cssH <= 480 ? Math.min(cssH * 0.05, 8) : cssH * 0.05;
-          const availH = clamp(cssH - floorCss - gap, 36, 132);
+          const availH = clamp(cssH - floorCss - gap, 36, 150);
           const cs = getComputedStyle(ui.hud);
           const bandW = Math.max(160, cssW - (parseFloat(cs.left) || 0) - (parseFloat(cs.right) || 0));
-          const scale = Math.min(bandW / 640, availH / 100, 1.3);
-          const hudH = Math.round(100 * scale), hudW = Math.round(640 * scale);
+          const scale = Math.min(bandW / 640, availH / 100, 1.5);
+          // Height-limited screens (landscape phones/tablets) have spare band width: widen the plate up to
+          // 1.3x so the bars lengthen instead of leaving empty gutters. Type scales with height only.
+          const hudH = Math.round(100 * scale), hudW = Math.min(Math.round(bandW), Math.round(640 * scale * 1.3));
+          ui.hud.style.setProperty('--u', scale.toFixed(3) + 'px');
           ui.hud.style.width = hudW + 'px';
           ui.hud.style.height = hudH + 'px';
           ui.hud.style.bottom = '0px';
           hudMeters.px = hudH >= 80 ? 3 : 2;
-          hudMeters.meterH = clamp(Math.round(hudH * 0.12), 4, 13);
+          hudMeters.meterH = clamp(Math.round(hudH * 0.32 / hudMeters.px), 4, 16);
         } else {
           ui.hud.style.width = '';
           ui.hud.style.height = '';
@@ -790,10 +793,11 @@
           const cells = Math.min(10, p.maxHp);
           sizeMeter(ui.hpCanvas, cells * 8 + 7, H);
           const pwrBox = ui.powerMeter.parentElement, heatBox = ui.heatMeter.parentElement;
-          const colW = Math.min(pwrBox?.clientWidth || 140, heatBox?.clientWidth || 140);
+          const inW = el => { if (!el) return 0; const cs = getComputedStyle(el); return el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0); };
+          const colW = Math.min(inW(pwrBox) || 140, inW(heatBox) || 140);
           // Build 77: fill the column content box proportionally (the plate is uniformly scaled, so the
           // bar length tracks the column on every device — no fixed 36..220 cell clamp that distorted it).
-          M.powerW = clamp(Math.floor((colW - 6) / M.px), 8, 400);
+          M.powerW = clamp(Math.floor(colW / M.px), 8, 400);
           sizeMeter(ui.powerMeter, M.powerW, H);
           sizeMeter(ui.heatMeter, M.powerW, H);
           M.layoutDirty = false;
