@@ -123,6 +123,13 @@
         heatKick = Math.max(0, heatKick - dt * 6);
       }
 
+      // Objective caption: one writer for every state, so the HUD can size long captions (two lines)
+      // differently from short ones (Build 81).
+      function setObjective(text) {
+        ui.objective.textContent = text;
+        ui.objective.classList.toggle('long', text.length > 10);
+      }
+
       function syncHud() {
         const p = game.player;
         ui.hud.classList.toggle('legacy', !game.floor);
@@ -165,7 +172,7 @@
           ui.swap.setAttribute('aria-label', p.skillCd > 0 ? `Dash ready in ${Math.ceil(p.skillCd)} seconds` : 'Tap to dash ahead, drag to aim the dash');
           ui.credits.hidden = false;
           ui.credits.textContent = String(run.credits);
-          ui.objective.textContent = room.cleared ? (game.floor.active === FLOOR_ROOMS - 1 ? 'EXIT >>' : room.gate.open ? 'GO >>' : 'NEXT ROOM >>') : `THREATS ${remaining}`;
+          setObjective(room.cleared ? (game.floor.active === FLOOR_ROOMS - 1 ? 'EXIT >>' : room.gate.open ? 'GO >>' : 'NEXT ROOM >>') : `THREATS ${remaining}`);
           ui.objective.classList.toggle('go', room.cleared);
           return;
         }
@@ -190,15 +197,15 @@
           ? `Switch to ${p.weapon === 'pulse' ? 'blaster' : 'pulse'} weapon`
           : 'Pulse module offline; find it in the west hangar to switch weapons');
         if (game.circuit) {
-          ui.objective.textContent = game.circuit.exitGate.open ? 'REACH TEST EXIT  >'
+          setObjective(game.circuit.exitGate.open ? 'REACH TEST EXIT  >'
             : game.circuit.timer > 0 ? 'BLASTER 1: SNAP CABLE  >'
-              : game.circuit.door.open ? 'SNAP TO UPPER BEACON  >' : 'PULSE BOTH SOCKETS  >';
+              : game.circuit.door.open ? 'SNAP TO UPPER BEACON  >' : 'PULSE BOTH SOCKETS  >');
           return;
         }
-        if (game.gate.open) ui.objective.textContent = 'REACH THE SHUTTLE  >';
-        else if (game.upgrade.taken) ui.objective.textContent = 'BREAK THE RELAY SEAL  >';
-        else if (game.gate.seen) ui.objective.textContent = '<  FIND PULSE MODULE';
-        else ui.objective.textContent = 'INSPECT SEALED RELAY  >';
+        if (game.gate.open) setObjective('REACH THE SHUTTLE  >');
+        else if (game.upgrade.taken) setObjective('BREAK THE RELAY SEAL  >');
+        else if (game.gate.seen) setObjective('<  FIND PULSE MODULE');
+        else setObjective('INSPECT SEALED RELAY  >');
         const room = clamp(Math.floor((p.x + p.w / 2) / ROOM_W), 0, 2);
       }
 

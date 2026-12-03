@@ -1379,7 +1379,7 @@
           update, updateEnemies, updateBullets, updateCorpses, drawWorld, drawBullets,
           damageEnemy, startDeath, burstSpawn, enemyBox, enemyCenter, awakeEnemies, eldPose,
           useStitch, dashTarget, shoot, SNAP_CD, DASH_REACH, EXIT_X, GATE_XS, WORLD_W,
-          startTestRoom, setMode, dev, Sound, knockBack, startLift,
+          startTestRoom, setMode, setObjective, dev, Sound, knockBack, startLift,
           spawnReward, caseContents, pickSlot, discardSlot, casePalette,
           get rewardMode() { return REWARD_MODE; }, get caseSilverChance() { return CASE_SILVER_CHANCE; },
           indexEnemyKeys, indexWeaponKeys, enemyStats, weaponStats, enemySecret, weaponSecret, speciesIcon, guideIcon,

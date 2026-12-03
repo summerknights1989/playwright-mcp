@@ -760,9 +760,34 @@
           // 1.3x so the bars lengthen instead of leaving empty gutters. Type scales with height only.
           const hudH = Math.round(100 * scale), hudW = Math.min(Math.round(bandW), Math.round(640 * scale * 1.3));
           ui.hud.style.setProperty('--u', scale.toFixed(3) + 'px');
+          // ?hudtext=X scales the HUD captions/coins/objective together for a feel pass (1 = the table values).
+          const hudText = Number(urlParams.get('hudtext'));
+          ui.hud.style.setProperty('--t', hudText > 0.25 && hudText < 3 ? hudText.toFixed(3) : '1');
           ui.hud.style.width = hudW + 'px';
           ui.hud.style.height = hudH + 'px';
           ui.hud.style.bottom = '0px';
+          // Height the objective caption may fill: the threats box's padding box (what it has inside its
+          // border, and where overflow is clipped). The coins box and the gap already take the rest of the
+          // column. The caption sizes itself to fit, so a bigger ?hudtext or a tiny plate shrinks it instead
+          // of clipping it. Measured only AFTER the plate has its new size above, or a resize would size the
+          // caption against the previous plate. While the HUD is hidden nothing is measurable, so the
+          // stylesheet default (40px) stands until the next layout.
+          const objBox = ui.side?.querySelector('.hud-threats-box');
+          if (objBox) {
+            const objCs = getComputedStyle(objBox);
+            const objPad = (parseFloat(objCs.paddingTop) || 0) + (parseFloat(objCs.paddingBottom) || 0);
+            const objBorder = (parseFloat(objCs.borderTopWidth) || 0) + (parseFloat(objCs.borderBottomWidth) || 0);
+            // getComputedStyle().height is the used height: the border box under border-box sizing (the
+            // game-wide default), else the content box. offsetHeight is the integer fallback.
+            const objUsed = parseFloat(objCs.height) || objBox.offsetHeight;
+            const objH = (objCs.boxSizing === 'border-box' ? objUsed : objUsed + objPad + objBorder) - objBorder;
+            if (objH > 0) {
+              ui.hud.style.setProperty('--obj-h', objH.toFixed(2) + 'px');
+              // Two lines need 13.2px at a readable 6px. Under that the long captions go single-line with an
+              // ellipsis (the .obj-tight rule) rather than shrinking to a smudge.
+              ui.hud.classList.toggle('obj-tight', objH < 13.2);
+            }
+          }
           hudMeters.px = hudH >= 80 ? 3 : 2;
           hudMeters.meterH = clamp(Math.round(hudH * 0.32 / hudMeters.px), 4, 16);
         } else {
@@ -1199,7 +1224,7 @@
           seed: run.seed
         };
         lift = { t: 0, dist: 0, done: false, deck: run.deck, floor: run.floor, fromDeck, fromFloor, summary, chimeAt: 0 };
-        ui.objective.textContent = `${DECKS[run.deck].name} F${run.floor + 1}`;
+        setObjective(`${DECKS[run.deck].name} F${run.floor + 1}`);
         setMode('lift');
         Sound.sfx('lift');
       }

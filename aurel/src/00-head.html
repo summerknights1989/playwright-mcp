@@ -1658,7 +1658,6 @@
     body.ui-v44 .hud-meter-head .hud-label { font-size: clamp(9px, 1.45vh, 11px); letter-spacing: .12em; }
     body.ui-v44 .hud-heat-head .hud-label { color: #ffc45a; }
     body.ui-v44 #hud[data-overheat="1"] .hud-heat-head .hud-label { color: #ff5a64; animation: hpFlash .34s steps(2, end) infinite; }
-    body.ui-v44 #powerValue { font-size: clamp(12px, 2.25vh, 17px); letter-spacing: .07em; }
     body.ui-v44 #powerMeter { grid-column: 3; grid-row: 1; justify-self: start; max-width: 100%; }
     body.ui-v44 #heatMeter { grid-column: 3; grid-row: 2; justify-self: start; max-width: 100%; }
     body.ui-v44 #heatMeter.warn { filter: drop-shadow(0 0 3px rgba(255, 180, 90, .55)); }
@@ -1769,7 +1768,6 @@
     body.ui-v44 .hud-sigil-power { display: none; }
     body.ui-v44 .hud-pwr-head { grid-column: auto; grid-row: auto; display: flex; align-items: baseline; justify-content: space-between; gap: 1cqw; }
     body.ui-v44 #powerMeter { grid-column: auto; grid-row: auto; justify-self: stretch; align-self: center; max-width: 100%; }
-    body.ui-v44 #powerValue { font-size: 3cqw; }
     /* Column 3 — Overheat bar. */
     body.ui-v44 #hud > .hud-heat {
       --module-accent: #ffc45a;
@@ -1809,12 +1807,53 @@
     body.ui-v44 #hud > .hud-power, body.ui-v44 #hud > .hud-heat { padding: calc(var(--u) * 6) calc(var(--u) * 7); gap: calc(var(--u) * 5); }
     body.ui-v44 #hud .hud-pwr-head, body.ui-v44 #hud .hud-heat-head { min-height: calc(var(--u) * 28); align-items: center; }
     body.ui-v44 #hud .hud-pwr-head .hud-label, body.ui-v44 #hud .hud-heat-head .hud-label { font-size: max(8px, calc(var(--u) * 14)); letter-spacing: .12em; }
-    body.ui-v44 #hud #powerValue { font-size: max(12px, calc(var(--u) * 28)); }
     /* Coins / threats: two boxes that share the column height. */
     body.ui-v44 #hud > .hud-side { padding: calc(var(--u) * 5); gap: calc(var(--u) * 5); align-items: stretch; }
     body.ui-v44 #hud .hud-mini { flex: 1 1 0; width: 100%; padding: calc(var(--u) * 2) calc(var(--u) * 6); }
     body.ui-v44 #hud #credits { font-size: max(12px, calc(var(--u) * 26)); }
     body.ui-v44 #hud #objective { font-size: max(8px, calc(var(--u) * 13)); line-height: 1.1; white-space: normal; text-overflow: clip; letter-spacing: .06em; }
+
+    /* ===== Build 81: PWR number removed, PWR/HEAT captions centred + larger, coins/threats expanded =====
+       One type scale in design units (the plate is 100u tall): captions 20u, coins 30u, objective 20u, long
+       objective 16u. The objective also fits its box: at most one line (16cqw of the box) for short captions,
+       two lines (11cqw) for long ones, and never taller than the height layoutHud() leaves it (--obj-h, the
+       box's padding box). The 8px/7px legibility floors yield when even they would not fit (plates under
+       ~42px, e.g. a short desktop window), so a caption is never clipped. ?hudtext=X multiplies the three
+       sizes for a feel pass.
+       The 11cqw cap is set by word wrapping, not total width: the longest caption's first two words
+       ("INSPECT SEALED") need ~12.4cqw on one line, and 13cqw already wraps it to three lines.
+       Column split 20/28/28/24 (was 20/30/30/20 in B75-B80): the user asked for the coins/threats UI to be
+       expanded because it is too small, and its box is width-limited, so the side column takes 4 points from
+       the two bar columns. One value to revert if the bars should keep 30% each. */
+    body.ui-v44 #hud { --t: 1; --obj-h: 40px; grid-template-columns: 2fr 2.8fr 2.8fr 2.4fr; }
+    /* The power number leaves the v44 HUD; the meter still carries the value for assistive tech.
+       (?ui=classic keeps its number: this rule is v44-only.) */
+    body.ui-v44 #hud #powerValue { display: none; }
+    /* PWR + HEAT: one centred caption line each. Equal head heights keep both bars on one top edge. */
+    body.ui-v44 #hud .hud-pwr-head, body.ui-v44 #hud .hud-heat-head {
+      flex-direction: row; justify-content: center; align-items: center; min-height: calc(var(--u) * 28);
+    }
+    body.ui-v44 #hud .hud-pwr-head .hud-label, body.ui-v44 #hud .hud-heat-head .hud-label {
+      font-size: max(10px, calc(var(--u) * 20 * var(--t))); letter-spacing: .12em;
+    }
+    /* Coins + threats: the boxes fill the column. The number sizes to its content; the caption box takes
+       the rest and clips rather than pushing the coins out (B80 overflowed on long captions). No pixel
+       floor on the coins: on a tiny plate it would starve the caption box, and it only ever engaged there
+       (30u is already 14.6px on the smallest real plate). */
+    body.ui-v44 #hud > .hud-side { padding: calc(var(--u) * 3); gap: calc(var(--u) * 2); align-items: stretch; }
+    body.ui-v44 #hud .hud-mini { width: 100%; padding: calc(var(--u) * 1) calc(var(--u) * 4); }
+    body.ui-v44 #hud .hud-coins-box { flex: 0 0 auto; }
+    body.ui-v44 #hud .hud-threats-box { flex: 1 1 auto; container-type: inline-size; overflow: hidden; }
+    body.ui-v44 #hud #credits { font-size: calc(var(--u) * 30 * var(--t)); }
+    body.ui-v44 #hud #objective { font-size: min(max(8px, calc(var(--u) * 20 * var(--t))), 16cqw, calc(var(--obj-h) / 1.1)); }
+    body.ui-v44 #hud #objective.long { font-size: min(max(7px, calc(var(--u) * 16 * var(--t))), 11cqw, calc(var(--obj-h) / 2.2)); }
+    /* Box too short for two readable lines (plates under ~42px, e.g. a short desktop window): one line at the
+       largest size that fits, truncated with an ellipsis, instead of two lines shrunk to a smudge.
+       layoutHud() sets .obj-tight when the caption box is under 13.2px (two 6px lines). */
+    body.ui-v44 #hud.obj-tight #objective.long {
+      white-space: nowrap; text-overflow: ellipsis; text-align: left; min-width: 0;
+      font-size: min(max(7px, calc(var(--u) * 16 * var(--t))), 16cqw, calc(var(--obj-h) / 1.1));
+    }
 
     /* D-pad: a single machined cross with four independent inset caps and pixel-cut directional runes. */
     body.ui-v44 .dpad-cross {

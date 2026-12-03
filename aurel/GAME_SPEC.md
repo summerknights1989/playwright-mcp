@@ -3,7 +3,13 @@
 Single-file HTML game. Authoring source is split across `src/` parts; `node build.mjs`
 concatenates them into the deliverable `AUREL.html`. One `BUILD` constant drives every label.
 
-- **Current build:** 77 — "ONE HUD, ONE SCALE" (kills the recurring phone-squished / tablet-stretched HUD for
+- **Current build:** 81 — "BOTTOM HUD ADJUSTMENT" (the four requested changes to the bottom HUD: the number
+  under PWR is gone, HEAT is centred, the PWR/HEAT captions are larger, and the coins/threats UI is expanded —
+  see the Build 81 section below). **Adopted base:** Build 80, the attached `AUREL_build80.html` (commit
+  `b9404ea`). B78–B80 arrived as that attachment, so the only detail on record is what the source comments say:
+  B78 = the main-menu rail runs down the LEFT of the button column, beside the plates; B80 = bigger HUD type +
+  bars, green heart beside HP, plate widened up to 1.3× on height-limited screens; there is no B79 note in the
+  source. On top of Build 77 "ONE HUD, ONE SCALE" (kills the recurring phone-squished / tablet-stretched HUD for
   good: the HUD is now **a single fixed-proportion module (design box 640×100, aspect 6.4:1) scaled UNIFORMLY**
   — `layoutHud` contain-fits it into `min(bandW/640, availH/100, 1.3)`, centres it, keeps it bottom-flush below
   the floor, and every internal size (fonts, heart, captions, gaps, paddings) is a **container-query unit
@@ -121,7 +127,79 @@ scarier and more ominous than the clean legion. The uninfected sentry column its
 `infected`/`infectedSentry` are the overhauled T2 robots/sentries; `amalgam` is the T5 infected boss. The mob
 catalog (`?dev=mobs`) now pages 10-per-page (tap advances page, then wraps to the next deck).
 
-## Build 77 — ONE HUD, ONE SCALE (this pass)
+## Build 81 — BOTTOM HUD ADJUSTMENT (this pass)
+
+User request, verbatim (sent twice, identical): "AUREL BOTTOM HUD ADJUSTMENT — 1. Remove the numerical below
+PWR. 2. Center the HEAT text. 3. Larger HEAT and PWR text on the HUD. 4. Expand the smaller UI to utilize
+space, because the coins and threats UI is too small on mobile."
+
+Base: Build 80 (the attached `AUREL_build80.html`, adopted as commit `b9404ea`). Scope: the bottom HUD only.
+
+**What changed**
+
+1. **The number under PWR is gone** in the v44 HUD (`body.ui-v44 #hud #powerValue { display: none }`).
+   `syncHud` still writes it, so the `?ui=classic` baseline keeps its number (verified `display=block`,
+   text `"01"`), and the meter keeps `role="meter"` + `aria-valuenow`/`aria-valuetext`, so the value is still
+   exposed to assistive tech. Three dead `#powerValue` size rules from earlier builds went with it.
+2. **HEAT is centred** — and so is PWR, so the pair matches. `.hud-pwr-head` / `.hud-heat-head` are single
+   centred rows with an equal `min-height: 28u`, so both bars keep one top edge. Off-centre 0px at all five
+   viewports; `OVERHEAT` / `COOL` are centred the same way.
+3. **Larger PWR/HEAT captions**: `max(10px, 20u)` (was `max(8px, 14u)`).
+4. **Coins + threats expanded**: one type scale — coins `30u` (was 26u), threats `20u` (was 13u), long threats
+   `16u`. Both boxes fill the side column (width 100%; the caption box takes the height the coins box does not
+   use), so the coins box can no longer be pushed out of the plate.
+   **Column split 20/28/28/24** (was 20/30/30/20). The caption box is width-limited, so at the old 20% the
+   long captions came out *smaller* than B80 on tablets (11.4 vs 12.9px); the split is what makes every
+   caption larger than B80 on every play viewport. It is one value (`grid-template-columns` in the Build 81
+   block) if the bars should keep 30% each — they are 8% shorter (210px vs 228px on desktop).
+
+**Fitting rules** (the part that needed care)
+
+- The objective caption sizes itself to its box: at most one line (`16cqw` of the box) for short captions, two
+  lines (`11cqw`) for long ones, and never taller than the box's padding box (`--obj-h`, measured by
+  `layoutHud` *after* the plate has its new size). The 8px/7px legibility floors yield when even they would
+  not fit, so a caption is never clipped.
+- `11cqw` is set by word wrapping, not total width: the longest caption's first two words ("INSPECT SEALED")
+  need ~12.4cqw on one line, and 13cqw already wraps it to three lines (caught by the harness's
+  `lines <= 2` assert).
+- Long captions (> 10 chars) go through one writer, `setObjective(text)`, which toggles `.long`; every
+  objective site (floor, circuit, relay, deck/lift captions) calls it.
+- No pixel floor on the coins: on a tiny plate it starved the caption box, and it only ever engaged there
+  (30u is already 14.6px on the smallest real plate).
+- `.obj-tight` (set by `layoutHud` when the caption box is under 13.2px): long captions become one line at
+  ≥7px with an ellipsis instead of two lines shrunk to a smudge.
+- `?hudtext=X` (0.25 < X < 3) multiplies the three sizes for a feel pass; the caption box shrinks rather than
+  clips. Verified at 0.8 and 1.2 with nothing clipped.
+
+**Measured (B80 → B81, CSS px; "overflow" = side-column overflow on the longest caption)**
+
+| viewport | plate | PWR/HEAT | coins | threats (short) | threats (long) | overflow |
+|---|---|---|---|---|---|---|
+| desk 1280×720@1 | 849×102 | 14.3 → 20.4 | 26.5 → 30.6 | 13.3 → 20.4 | 13.3 → 16.3 | 0 → 0 |
+| phoneLand 844×390@3 touch | 508×61 | 8.5 → 12.2 | 15.9 → 18.3 | 8 → 12.2 | 8 → 9.3 | 0 → 0 |
+| tabletLand 1024×768@2 touch | 634×99 | 13.9 → 19.8 | 25.8 → 29.7 | 12.9 → 19.8 | 12.9 → 14.0 | 1 → 0 |
+| phonePort 390×844@3 | 312×49 | 8 → 10 | 12.7 → 14.6 | 8 → 9.6 | 8 → 6.6 | 6 → 0 |
+| tabletPort 768×1024@2 | 614×96 | 13.4 → 19.2 | 25 → 28.8 | 12.5 → 19.2 | 12.5 → 13.6 | 1 → 0 |
+
+**Verification:** smokes 242/242 + 181/181; CSS check (brace depth 0, 664 rules, no problems);
+`aurel/.scratch/b81-ui.mjs` in headless Chrome — the five viewports, the short-window family, a pure resize
+path (a single layout pass matches a fresh load), the `?ui=classic` baseline and the `?hudtext` knob:
+ALL PASS, 0 page errors. Frames: `shots/b81-*.png`. `build.mjs` now reports real bytes (it printed a UTF-16
+count; the file has non-ASCII comments and strings).
+
+**Known limits**
+
+- A touch phone in portrait is rotate-gated by the game (pre-existing), so phone landscape is the mobile play
+  case; `phonePort` in the table is a 390px-wide desktop window, where the long captions are 6.6px (B80's 8px
+  needed three lines and pushed the column 6px out of the plate).
+- Non-touch windows 240–479px tall (dpr 1) get a 38px plate, because the floor sits near the bottom. B80's
+  caption box grew to 30px and spilled 10px out of the plate there; B81 fits (coins 11.4px, short captions
+  8px, long captions one 7px line with an ellipsis). Making that family comfortable needs a taller plate,
+  which is the floor/`availH` rule, not the HUD internals.
+- The ordering fix in `layoutHud` (measure after the plate size is applied) is defensive: browsers fire both
+  `window.resize` and `visualViewport.resize`, so a second pass would correct a stale measurement anyway.
+
+## Build 77 — ONE HUD, ONE SCALE (previous pass)
 
 User evidence: Android phone screenshot showed the HUD internals **squished**; tablet screenshot showed them
 **too wide**. Verbatim intent: (1) main menu — "The line in main menu you made it midline behind the buttons.
