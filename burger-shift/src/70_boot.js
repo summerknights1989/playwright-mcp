@@ -513,16 +513,65 @@ const Boot = {
     requestAnimationFrame(t => this.frame(t));
   }
 };
+function fatalCard(title, hint, detail) {
+  try {
+    const esc = t => String(t == null ? '' : t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    let gl = '';
+    try {
+      if (Boot.R && Boot.R.gl) {
+        const g = Boot.R.gl;
+        gl = 'WebGL: ' + g.getParameter(g.VERSION) + '\nRenderer: ' + g.getParameter(g.RENDERER) + '\n';
+      }
+    } catch (e) { }
+    const info = (gl + 'UA: ' + navigator.userAgent + '\n\n' + detail).trim();
+    const d = document.createElement('div');
+    d.setAttribute('style', 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#150d0a;color:#f4e7d8;font:14px/1.55 system-ui,sans-serif;z-index:999;overflow:auto');
+    d.innerHTML = '<div style="max-width:660px">' +
+      '<div style="font-weight:700;font-size:17px;color:#ffb347;margin-bottom:4px">' + esc(title) + '</div>' +
+      '<div style="opacity:.75;margin-bottom:10px">' + hint + '</div>' +
+      '<pre id="fatalLog" style="white-space:pre-wrap;word-break:break-word;font:11.5px/1.5 ui-monospace,Menlo,monospace;background:#1d1310;border:1px solid rgba(255,179,71,.25);border-radius:8px;padding:10px;max-height:44vh;overflow:auto;margin:0 0 10px">' + esc(info) + '</pre>' +
+      '<button id="fatalCopy" style="font:inherit;color:#150d0a;background:#ffb347;border:0;border-radius:8px;padding:8px 14px;cursor:pointer">Copy details</button>' +
+      '</div>';
+    (document.body || document.documentElement).appendChild(d);
+    const b = d.querySelector('#fatalCopy');
+    if (b) b.addEventListener('click', () => {
+      const t = d.querySelector('#fatalLog').textContent;
+      try { navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+      catch (e) { b.textContent = 'Select the text above'; }
+    });
+  } catch (e) { }
+}
 window.addEventListener('DOMContentLoaded', () => {
   try {
     Boot.init();
   } catch (e) {
     console.error(e);
-    document.body.insertAdjacentHTML('beforeend',
-      '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#150d0a;color:#f4e7d8;font:14px system-ui;text-align:center;line-height:1.6;z-index:99">' +
-      '<div><b>This game needs WebGL2.</b><br>Your browser did not hand over a 3D context.<br>' +
-      '<span style="opacity:.65;font-size:12.5px;display:block;margin-top:8px">Chrome: Settings &rarr; System &rarr; &ldquo;Use graphics acceleration when available&rdquo;, then relaunch. ' +
-      'Check chrome://gpu for &ldquo;WebGL2: Hardware accelerated&rdquo;.</span>' +
-      '<span style="opacity:.45;font-size:11px;display:block;margin-top:8px">' + (e.message || e) + '</span></div></div>');
+    const msg = String((e && e.message) || e);
+    const isShader = /ERROR:|error C|LINK|shader|uniform|precision/i.test(msg) || (e && e.name === 'Error' && /compile|link/i.test(msg));
+    if (isShader) {
+      fatalCard('The 3D renderer failed to start',
+        'A shader was rejected by your graphics driver. This is a bug in the game, not in your setup &mdash; please send the details below.',
+        msg + (e && e.stack ? '\n\n' + e.stack : ''));
+    } else if (!/webgl/i.test(msg)) {
+      fatalCard('The game hit an error while starting',
+        'Something threw before the first frame. Details below.', msg + (e && e.stack ? '\n\n' + e.stack : ''));
+    } else {
+      fatalCard('No WebGL2 context',
+        'Chrome: <code>chrome://gpu</code> should say &ldquo;WebGL2: Hardware accelerated&rdquo;. If it does not, turn on Settings &rarr; System &rarr; &ldquo;Use graphics acceleration when available&rdquo; and relaunch. ' +
+        'In Firefox check <code>webgl.disabled</code>; on a work laptop, remote desktop sessions often block 3D.',
+        msg + (e && e.stack ? '\n\n' + e.stack : ''));
+    }
   }
+});
+let fatalShown = false;
+window.addEventListener('error', ev => {
+  if (fatalShown) return;
+  fatalShown = true;
+  fatalCard('The game hit a runtime error', 'Details below &mdash; this is a bug, please send them.', (ev.message || '') + '\n' + (ev.filename || '') + ':' + (ev.lineno || '') + '\n\n' + ((ev.error && ev.error.stack) || ''));
+});
+window.addEventListener('unhandledrejection', ev => {
+  if (fatalShown) return;
+  fatalShown = true;
+  const r = ev.reason || {};
+  fatalCard('The game hit a runtime error', 'Details below &mdash; this is a bug, please send them.', (r.message || String(r)) + '\n\n' + (r.stack || ''));
 });

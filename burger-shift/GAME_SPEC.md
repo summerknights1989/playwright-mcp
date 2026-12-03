@@ -1,6 +1,6 @@
 # BURGER SHIFT — GAME SPEC
 
-Build: 1
+Build: 2
 Stage: 4/5 (depth & balance in place; touch/polish pass pending a device playtest)
 Base: `burger-shift/index.html` (built from `src/` by `build.sh`)
 Branch: `arena/156cc2cc-playwright-mcp`
@@ -48,7 +48,7 @@ Branch: `arena/156cc2cc-playwright-mcp`
 ## Verification status
 - Logic: `node tools/smoke.mjs` — 39 assertions green (cooking, flip, assembly, serve, rejection, fryer, soda, burn, walk-out, lifecycle, shift end).
 - Runtime: `node tools/gl-smoke.mjs` — shipped `index.html` executed against a validating fake DOM/WebGL2: 21k+ draw calls, no JS/GL-argument errors.
-- Shaders: parsed with `@shaderfrog/glsl-parser`; no compile run (no browser in the build sandbox).
+- Shaders: **compiled** with Khronos glslang (WASM) via `node tools/glsl-check.mjs` — 7/7 clean. (Build 1 shipped a shader that no conformant WebGL2 driver would accept: `sampler2DShadow` has no default precision in ESSL 3.00, so `FS_MAIN` failed to compile and the renderer never started. Fixed, and the shadow path now uses a plain NEAREST depth texture with manual 3x3 PCF, which is the most widely supported form.)
 - Composition: `node tools/scene-preview.mjs out.png [kitchen|board|serve]` rasterizes the real draw list in software (flat colours, no shadows) — used to fix scale, wall orientation, and prop placement.
 - **Unverified:** actual GL frames on a device (no browser available here), audio timbre, touch feel, real frame rate.
 

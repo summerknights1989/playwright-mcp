@@ -22,12 +22,13 @@ precision mediump float; void main(){}`;
 
 const FS_MAIN = `#version 300 es
 precision highp float;
+precision highp int;
 in vec3 vW; in vec3 vNn; in vec2 vU;
 uniform vec3 uCam, uAlb, uEmi, uTint;
 uniform vec4 uMP;   // rough, metal, texId, scale
 uniform vec4 uMP2;  // bump, p0, p1, time
 uniform mat4 uLightVP;
-uniform sampler2DShadow uShadow;
+uniform highp sampler2D uShadow;   // plain depth texture + manual PCF (widest driver support)
 uniform vec3 uLightDir, uLightCol, uAmbS, uAmbG;
 uniform vec4 uL0, uL1, uL2;   // xyz pos, w radius
 uniform vec4 uLC0, uLC1, uLC2; // rgb * intensity
@@ -166,7 +167,8 @@ float shadowAt(vec3 P, vec3 N){
   if(pc.x<0.002||pc.x>0.998||pc.y<0.002||pc.y>0.998||pc.z>1.0) return 1.0;
   float s=0.0, tex=1.0/2048.0;
   for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){
-    s+=texture(uShadow, vec3(pc.xy+vec2(float(x),float(y))*tex*1.4, pc.z-0.0012));
+    float d=texture(uShadow, pc.xy+vec2(float(x),float(y))*tex*1.35).r;
+    s += (pc.z-0.0016 <= d) ? 1.0 : 0.0;
   }
   return s/9.0;
 }
@@ -333,12 +335,10 @@ function Renderer(canvas) {
   this.shadowTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 2048, 2048, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
   this.shadowFB = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFB);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shadowTex, 0);
@@ -404,6 +404,16 @@ Renderer.prototype.resize = function () {
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.bloomTexB, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   this.bw = bw; this.bh = bh;
+  // If the float target is not actually renderable on this driver, drop to 8-bit and rebuild once.
+  if (this.hdr && typeof gl.checkFramebufferStatus === 'function') {
+    let ok = true;
+    for (const f of [this.sceneFB, this.bloomA, this.bloomB]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) ok = false;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!ok) { this.hdr = false; this.resize(); }
+  }
 };
 
 Renderer.prototype.mesh = function (name, geo) {
@@ -485,7 +495,6 @@ Renderer.prototype.render = function (cam, lightVP, particles, time) {
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, this.shadowTex);
   gl.uniform1i(u.uShadow, 0);
-  gl.uniform1f(u.uMP2.w, time || 0);
   this.drawPass(P.main, vp, false);
   /* particles */
   if (particles && particles.length) this.drawParticles(particles, vp, cam);

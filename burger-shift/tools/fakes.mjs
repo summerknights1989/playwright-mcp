@@ -87,6 +87,7 @@ export function makeGL() {
   gl.texParameteri = (...a) => { };
   gl.createFramebuffer = () => mk('fbo');
   gl.bindFramebuffer = () => { };
+  gl.checkFramebufferStatus = () => gl.FRAMEBUFFER_COMPLETE;
   gl.framebufferTexture2D = (...a) => { if (a.some(x => x === undefined)) throw new Error('framebufferTexture2D: undefined arg'); };
   gl.framebufferRenderbuffer = (...a) => { if (a.some(x => x === undefined)) throw new Error('framebufferRenderbuffer: undefined arg'); };
   gl.createRenderbuffer = () => mk('rbo');

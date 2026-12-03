@@ -1,5 +1,5 @@
 /* ===== UI: shared menu system (title / pause / settings / help / result), HUD ===== */
-const BUILD = 1;
+const BUILD = 2;
 const UPGRADES = [
   { id: 'grill', name: 'Pro grill', desc: 'Patties cook 25% faster', price: 25 },
   { id: 'fryer', name: 'Turbo fryer', desc: 'Fries cook 25% faster', price: 20 },

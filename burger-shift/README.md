@@ -50,10 +50,11 @@ Source parts, in load order:
 ## Checks
 
 ```sh
+node tools/glsl-check.mjs                 # compiles all 7 shaders with glslang (npm i glslang-wasm)
 node tools/smoke.mjs                      # 39 logic assertions, no browser needed
 node tools/gl-smoke.mjs                   # runs shipped index.html against a validating fake WebGL2
 node tools/scene-preview.mjs out.png serve  # software raster of the real draw list (layout/scale check)
 node tools/softpreview.mjs out.png 0 1.62 1.0 0 -6   # static geometry only
 ```
 
-The sandbox used to build this had no browser (browser downloads are blocked), so the GLSL was only parsed, not compiled — see the verification notes in `GAME_SPEC.md`. If the 3D view ever fails to start, the page shows a plain WebGL2 error card instead of a black screen.
+The sandbox used to build this has no browser (browser downloads are blocked), so the GLSL is now checked by compiling it with Khronos glslang in WASM (`tools/glsl-check.mjs`) instead of only parsing it — that check is what caught Build 1's `sampler2DShadow` precision bug, which stopped the renderer dead in Chrome. If the 3D view still fails to start, the page shows a card with the exact shader/driver log and a **Copy details** button instead of a black screen.
