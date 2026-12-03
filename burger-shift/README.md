@@ -18,7 +18,9 @@ Read the tickets on the right, cook to order, hand it over before patience runs 
 | Board | `E` wraps the finished burger |
 | Counter | face the customer and `E` to serve |
 
-`WASD` move · mouse look · `Q` bin the held item · `Esc`/`P` pause. On touch: left stick moves, drag to look, on-screen buttons for actions.
+`WASD` move · mouse look · `Q` bin the held item · `Esc`/`P` pause.
+
+**On phones (Chrome/Safari, Android or iOS):** left thumb stick moves, drag anywhere to look, on-screen buttons for USE / FLIP / CHZ / LET / TOM / BIN. The ⛶ button (top-left, next to pause) goes fullscreen and asks for landscape. Phones start on the cheap render path (1× pixel density, no supersampling) — Settings → Quality raises it if your device can take it.
 
 Perfect patty is about 8–11 s a side; fries go golden at ~7 s; fill drinks to 90%. Burnt or raw food still sells, but scores low. A customer who walks out costs one of five reputation hearts.
 

@@ -126,6 +126,8 @@ const Boot = {
     addEventListener('blur', () => { this.keys = {}; if (this.mode === 'play') this.pause(true); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'play') this.pause(true); });
     addEventListener('resize', () => this.R.resize());
+    document.getElementById('bFull').addEventListener('click', () => this.goFull());
+    addEventListener('orientationchange', () => setTimeout(() => this.R.resize(), 260));
     c.addEventListener('pointerdown', e => {
       if (!this.audioOn) { Snd.init(); this.audioOn = true; }
       Snd.resume();
@@ -149,6 +151,18 @@ const Boot = {
     addEventListener('pointerup', e => { if (this.drag && this.drag.id === e.pointerId) this.drag = null; });
     addEventListener('pointercancel', () => { this.drag = null; });
   },
+  goFull() {
+    try {
+      const el = document.documentElement;
+      const p = el.requestFullscreen && el.requestFullscreen({ navigationUI: 'hide' });
+      if (p && p.catch) p.catch(() => { });
+      if (screen.orientation && screen.orientation.lock) {
+        const l = screen.orientation.lock('landscape');
+        if (l && l.catch) l.catch(() => { });
+      }
+    } catch (e) { }
+    setTimeout(() => this.R.resize(), 320);
+  },
   lockPointer() {
     try {
       const p = this.canvas.requestPointerLock && this.canvas.requestPointerLock();
@@ -161,6 +175,7 @@ const Boot = {
     Game.S.screen = 'play';
     document.getElementById('hud').classList.remove('hidden');
     document.getElementById('bPause').classList.remove('hidden');
+    if (UI.touch) document.getElementById('bFull').classList.remove('hidden');
     this.pos = [0, 1.62, 1.35]; this.yaw = 0; this.pitch = -.06;
     UI.tickSig = '';
     this.paused = false;
@@ -190,6 +205,7 @@ const Boot = {
     if (Game.S) Game.S.screen = 'menu';
     document.getElementById('hud').classList.add('hidden');
     document.getElementById('bPause').classList.add('hidden');
+    document.getElementById('bFull').classList.add('hidden');
     document.exitPointerLock && document.exitPointerLock();
     Vfx.reset();
     UI.title();

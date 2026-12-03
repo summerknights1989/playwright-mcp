@@ -363,7 +363,8 @@ function Renderer(canvas) {
 }
 
 Renderer.prototype.resize = function () {
-  const c = this.canvas, dpr = Math.min(this.quality >= 1 ? 1.75 : 1.0, window.devicePixelRatio || 1);
+  const c = this.canvas, cap = this.quality >= 1 ? (this.capDpr || 1.75) : 1.0;
+  const dpr = Math.min(cap, window.devicePixelRatio || 1);
   const w = Math.max(2, Math.floor(c.clientWidth * dpr)), h = Math.max(2, Math.floor(c.clientHeight * dpr));
   if (w === this.W && h === this.H) return;
   this.W = w; this.H = h; c.width = w; c.height = h;

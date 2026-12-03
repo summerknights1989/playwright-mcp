@@ -139,6 +139,12 @@ h3{margin:0 0 10px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
 #bQ{left:calc(20px + env(safe-area-inset-left));bottom:calc(150px + env(safe-area-inset-bottom));width:46px;height:46px;font-size:11px}
 #bPause{position:absolute;left:12px;top:calc(72px + env(safe-area-inset-top));pointer-events:auto;width:38px;height:38px;border-radius:10px;
   background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;z-index:9}
+#bFull{position:absolute;left:calc(58px + env(safe-area-inset-left));top:calc(72px + env(safe-area-inset-top));pointer-events:auto;width:38px;height:38px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;z-index:9}
+#rotate{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;z-index:14;
+  background:rgba(20,12,9,.86);border:1px solid var(--line);color:#ffd9a8;font-size:11px;letter-spacing:.1em;
+  padding:7px 13px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.5);white-space:nowrap}
+@media (orientation:portrait) and (pointer:coarse){ #rotate{display:block} }
 body.touch #held{left:auto;right:calc(12px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom))}
 body.touch #hint{bottom:calc(210px + env(safe-area-inset-bottom))}
 body.touch #tickets{top:calc(74px + env(safe-area-inset-top));width:168px}
@@ -175,6 +181,8 @@ body.touch #tickets{top:calc(74px + env(safe-area-inset-top));width:168px}
     <button class="tbtn" id="bQ">BIN</button>
   </div>
   <button id="bPause" class="hidden">II</button>
+  <button id="bFull" class="hidden" title="Fullscreen">&#9974;</button>
+  <div id="rotate">&#8635; ROTATE TO LANDSCAPE</div>
   <div id="menu"></div>
 </div>
 <script>

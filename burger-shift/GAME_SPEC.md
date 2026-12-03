@@ -37,7 +37,7 @@ Branch: `arena/156cc2cc-playwright-mcp`
 
 ## Controls
 - WASD / arrows move · mouse look (pointer lock on click, drag-look fallback) · E use · F flip all · 1/2/3 cheese/lettuce/tomato · Q bin · Esc/P pause.
-- Touch: left stick moves, drag anywhere looks, USE / FLIP / CHZ / LET / TOM / BIN buttons.
+- Touch (Chrome Android / iOS): left stick moves, drag anywhere looks, USE / FLIP / CHZ / LET / TOM / BIN buttons; circle ⛶ = fullscreen + landscape lock; portrait shows a rotate hint. Touch devices default to quality FAST with a 1.4× pixel-density cap (desktop 1.75×).
 
 ## Screen regions (owner)
 - Top-left: day, wallet, shift pips. Top-right: reputation + served tally.

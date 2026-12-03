@@ -19,7 +19,10 @@ const UI = {
     };
     this.touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
     if (this.touch) { this.el.touch.classList.add('on'); document.body.classList.add('touch'); }
-    try { Object.assign(this.set, JSON.parse(localStorage.getItem('burgershift_set') || '{}')); } catch (e) { }
+    let savedSet = null;
+    try { savedSet = localStorage.getItem('burgershift_set'); Object.assign(this.set, JSON.parse(savedSet || '{}')); } catch (e) { }
+    // phones start on the cheap render path; desktop keeps full quality
+    if (this.touch && !savedSet) this.set.quality = 0;
     this.applySettings();
     this.el.menu.addEventListener('click', e => {
       const b = e.target.closest('[data-act]');
@@ -58,6 +61,7 @@ const UI = {
     Snd.setMusic(this.set.music); Snd.setSfx(this.set.sfx);
     if (Boot.R) {
       Boot.R.quality = this.set.quality >= 1 ? 1 : .7;
+      Boot.R.capDpr = this.touch ? (this.set.quality >= 1 ? 1.4 : 1.0) : 1.75;
       Boot.R.expo = this.set.expo;
       Boot.R.resize();
     }
