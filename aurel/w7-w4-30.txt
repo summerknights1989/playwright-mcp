@@ -1,0 +1,44 @@
+  PASS counter: a shot on the Snap's path is destroyed and the cooldown is refunded (gone at step 3, cooldown 1.3 -> 0, hp 10)
+  PASS counter: two shots on the path are both destroyed, no damage (0 left, hp 10)
+  PASS counter: without a Snap the same shot still hurts (hp 9)
+  PASS counter: a shot that arrives after the Snap still hurts (hp 9)
+  PASS counter: the refunded Snap can be used again at once, mid-dash (cooldown 0, second Snap started)
+  PASS point: a 10-damage pellet does 20 / 20 / 15 / 10 / 10 after 20 / 40 / 60 / 80 / 120 px
+  PASS point: a Power 15 volley at 20px does 100 (20 a pellet, 5 pellets)
+  PASS point: a Power 15 volley at 60px does 75.79 (15.16 a pellet)
+  PASS point: a Power 15 volley at 90px does 50: every pellet that lands does 10 (10, 10, 20, 10 per step)
+  PASS point: a Power 1 volley at 20px does 50 (10 a pellet)
+  PASS prism: stars 1 to 6 are 9, 9, 9, 9, 9, 10 px; burst flag false, false, false, false, false, true
+  PASS prism: a burst star on the floor becomes 6 stars of 9 px, hues 012345, at -120, -108, -96, -84, -72, -60 degrees, speed 280
+  PASS prism: a burst star on a body deals 14 once, becomes 6 stars at -30, -18, -6, 6, 18, 30 degrees, and the six do not touch it again (14)
+  PASS prism: an ordinary star just bounces (1 star)
+  PASS stun: a chain of 3 at Power 15: stun 0.283, 0.283, 0.983 s (last target 1 s, the two before it .3 s)
+  PASS stun: with the Arc held for 40 steps the three do not move (0, 0, 0 px) and still take damage (19.2, 19.2, 19.2)
+  PASS stun: after the Arc is released the stun wears off (-0.02, -0.02, 0) and they move again (-22.69, -14.73, -3.39 px)
+  PASS stun: a chain of 1: the only target is the last one, stun 0.983 s
+  PASS stun: a chain of 2 at Power 1: stun 0.283, 0.983 s
+  PASS merge: Power 1, two orbs: 18+0 / 36+18 on (first hound + second hound): 18, then 36 and 18 around it
+  PASS merge: Power 1, three orbs: 18, 36, 18 (the pair is spent, the third starts a new one)
+  PASS merge: Power 1, the second orb fired 1.18 s after the first: 18, 18 (no merge)
+  PASS merge: Power 15, two orbs: 36, 72
+  PASS merge: a hound in the next room, 30px beyond the first, takes 0 from the blast
+  PASS bomb: Power 15, one volley: three hits for 30 and a bomb that bursts 47 steps (.8 s) later: 50 on the carrier, 20 on the robot beside it, 0 on the one 44px away
+  PASS bomb: the burst leaves 1 puddle at x 374.1 (the bomb was at 374.2)
+  PASS bomb: a second volley while the bomb is on adds no bomb (1 burst); after it a new glob sticks (2 bursts in all)
+  PASS bomb: Power 1: three hits for 15 and a burst of 10 on the carrier and the robot beside it, 0 on the far one
+  PASS bomb: the carrier is killed before the fuse ends: the bomb still bursts where it was (20 beside it, 0 far, 1 puddle)
+  PASS lance: Power 15, no input: the beam hits 80 / 56 / 40 at once (100 / 70 / 50%), stays on its line (sweep 0) and is gone after .68s
+  PASS lance: a full charge is a lance lit for 0.4s; a half charge is an ordinary beam (0.27249999999999996s, no lance)
+  PASS lance: holding up: the lance sweeps 30.0 degrees up and hits 80 / 56 / 0 / 40 (on the line, 19 degrees up, 33 degrees up, behind the second)
+  PASS lance: after the .4s the lance no longer moves (30.0 degrees) and hits nothing new (80 / 56 / 0 / 40)
+  PASS lance: from the air, holding down: the lance sweeps 30.0 degrees down, missing the near robot and hitting the far one (0 / 80)
+  PASS lance: facing left, holding up: the lance still turns to the ceiling (up-left: true) and hits 80 / 56
+  PASS horizon: Power 15, one robot pulled inside the horizon: the collapse deals 100 (80 + 25%)
+  PASS horizon: two held: 120 / 120 (80 + 50%)
+  PASS horizon: four held: 160 / 160 / 160 / 160 (80 + 100%)
+  PASS horizon: five held: 160 / 160 / 160 / 160 / 160 (the bonus stops at +100%)
+  PASS horizon: a robot the pull cannot bring in is not held: 80
+  PASS horizon: one held and one pinned 30px out, both inside the collapse: 100 / 100
+  PASS horizon: a held robot knocked 80px away is drawn back to the horizon (0) and still takes 100
+  PASS horizon: a held robot killed before the collapse no longer counts: the other takes 100
+AUREL APEX 30.html: 43 passed, 0 failed; page errors: none

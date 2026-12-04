@@ -1,0 +1,54 @@
+a stun stops a body from acting; it no longer freezes it
+  PASS eldritch: a walking body is zapped (stun 0.983 s) and does not move for 50 steps (moved 0px, left in the air 0 steps, 0.15 s of stun left), then walks again (16.8px)
+  PASS eldritch: its own timers stand still while stunned (jumpCd 0.3, attackTimer 0.3 after 30 steps; without a stun 0 / 3.135)
+  PASS eldritch: a flung body zapped in the air (y 190.3, stun 0.983 s) lands 6 steps later, not when the stun ends (7 steps without the zap)
+  PASS eldritch: a stunned body is flung at once by the Snap (airborne from step 1, thrown 50px)
+  PASS eldritch: a zapped husk (walker) is stunned 0.983 s and does not move for 40 steps (moved 0px)
+  PASS eldritch: a zapped hunter (slime) is stunned 0.983 s and does not move for 40 steps (moved 0px)
+  PASS eldritch: a zapped dirge (sentry) is stunned 0.983 s and does not move for 40 steps (moved 0px)
+  PASS eldritch: a zapped ceiling (ceiling, the Arc does not reach it: the stun is set directly) is stunned 1 s and does not move for 40 steps (moved 0px)
+  PASS eldritch: a zapped vigil (boss) is stunned 0.133 s and does not move for 8 steps (moved 0px)
+  PASS eldritch: a zapped foreman (boss) is stunned 0.133 s and does not move for 8 steps (moved 0px)
+  PASS eldritch: a stunned body on top of Aurel does not hurt her (hp 10); the same body not stunned does (hp 9)
+  PASS eldritch: a body held by an Event Horizon is not flung by the Snap (airborne 0 steps, still held, the orb moved it -23.3px)
+  PASS eldritch: a stunned ceiling body that is climbing falls and lands (20 steps, y 164); not stunned it climbs back up (hanging true, y 37)
+  PASS eldritch: a stun cuts the pyre's thrusters, so it drops to the deck (landed after 15 steps, y 178); not stunned it keeps hovering (y 152, ground 178)
+  PASS eldritch: a stun cuts the foreman's thrusters, so it drops to the deck (landed after 15 steps, y 160); not stunned it keeps hovering (y 126.5, ground 160)
+  PASS classic: a walking body is zapped (stun 0.983 s) and does not move for 50 steps (moved 0px, left in the air 0 steps, 0.15 s of stun left), then walks again (17.5px)
+  PASS classic: its own timers stand still while stunned (jumpCd 0.3, attackTimer 0.3 after 30 steps; without a stun 0 / 3.23)
+  PASS classic: a flung body zapped in the air (y 190.3, stun 0.983 s) lands 6 steps later, not when the stun ends (7 steps without the zap)
+  PASS classic: a stunned body is flung at once by the Snap (airborne from step 1, thrown 50px)
+  PASS classic: a zapped robot (walker) is stunned 0.983 s and does not move for 40 steps (moved 0px)
+  PASS classic: a zapped slime (slime) is stunned 0.983 s and does not move for 40 steps (moved 0px)
+  PASS classic: a zapped sentry (sentry) is stunned 0.983 s and does not move for 40 steps (moved 0px)
+  PASS classic: a zapped ceiling (ceiling, the Arc does not reach it: the stun is set directly) is stunned 1 s and does not move for 40 steps (moved 0px)
+  PASS classic: a zapped foreman (boss) is stunned 0.133 s and does not move for 8 steps (moved 0px)
+  PASS classic: a stunned body on top of Aurel does not hurt her (hp 10); the same body not stunned does (hp 9)
+  PASS classic: a body held by an Event Horizon is not flung by the Snap (airborne 0 steps, still held, the orb moved it -23.3px)
+  PASS classic: a stunned ceiling body that is climbing falls and lands (13 steps, y 144); not stunned it climbs back up (hanging true, y 37)
+Spark: the sprite starts at the gun
+  PASS five pellets, each starting at the muzzle (x 326, y 206)
+  PASS frame 1: the pellets draw from x 317.5 to 347.5 (2448 px); nothing behind Aurel's front edge (x 316), the muzzle is at 326
+  PASS frame 2: the pellets draw from x 323 to 352 (2528 px); nothing behind Aurel's front edge (x 316), the muzzle is at 326
+  PASS frame 3: the pellets draw from x 326.5 to 358.5 (2928 px); nothing behind Aurel's front edge (x 316), the muzzle is at 326
+  PASS frame 4: the pellets draw from x 326 to 363 (3432 px); nothing behind Aurel's front edge (x 316), the muzzle is at 326
+  PASS frame 1: the sprite starts at the gun (its back end is -8.5px from the muzzle)
+Heat: a shimmer, not a snake
+  PASS a tap is straight (0 centreline points)
+  PASS a 60% charge shimmers 0.799px over the beam (half of full)
+  PASS a full charge (the Sweep Lance, 225.8px) shimmers 1.599px at most: 1.6px, not the 5px it used to swing
+Acid: a lob, not a spiral
+  PASS three globs, and the collision box is the plain arc at every step (largest offset 0px)
+  PASS each glob follows the lobbed arc it was thrown on (at most 0.806px from the exact parabola over 30 steps)
+  PASS each glob lands where its arc meets the floor and leaves its puddle there (x 394.99 / 421.33 / 459.66)
+  PASS the three globs lob to the ground 69 / 95.3 / 133.7px from the muzzle (speed 260, gravity 200): a fan of arcs, not a weave
+Red: the wake stops short of the bolt behind
+  PASS Power 15: 3 bolts in the air, 76px apart (the bolt records 68.4px = its speed 456 x .15 s; a .15 s cooldown is 10 steps at 60 fps)
+  PASS the front bolt's wake is 15px long (x 486.2 to 473.2, fading 0.02 -> 0.8) and ends 28.2px before the tip of the bolt behind it (build 29: 12px, inside that bolt's glow)
+  PASS the wake still starts where the tail ends (tail tip x 487, first wake pixel x 473.2): it is cut short, not removed
+  PASS in the drawn frame the pixels between the two bolts that differ from the bare room leave 21px of clear air (build 29: 17px, the far end of its wake sat in the glow of the bolt behind)
+the Void's recharge is its own
+  PASS releasing the orb leaves the shared cooldown at 0.15s and the Void's own recharge at 1.25s
+  PASS after a swap the other gun fires 10 steps after the release (it was 75): inside the hold, which runs from step 17 to 62 on a body 60px away
+  PASS the Void itself cannot fire again before step 76 after the release, with or without a swap in between (76 alone): its own rate is unchanged
+AUREL APEX 30.html: 47 passed, 0 failed; page errors: none

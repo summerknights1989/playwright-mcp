@@ -1,0 +1,71 @@
+  PASS counter: layer on: the shot is cut (1 cut, 1 flash), the Snap lands in a ring (1, 48 px differ)
+  PASS counter: layer on: the parry ting makes 4 voices (dashStart:3 dash:4 land:3 snapCounter:4 dashEnd:3 step:2)
+  PASS counter: ?novfx=dash: no cut, flash or ring (0 / 0 / 0)
+  PASS counter: ?nosfx=dash: the hook is still called and makes no voice (dashStart:3 dash:4 land:3 snapCounter:0 dashEnd:3 step:2)
+  PASS counter: a Snap that crosses no shot shows nothing and stays silent (dashStart:3 dash:4 land:3 dashEnd:3 step:2)
+  PASS counter: the rule is untouched: hp 10 / 10 / 10, the shot is gone at step 3 / 3 / 3, cooldown 0 / 0 / 0
+  PASS counter: the snapCounter sound spends none of the game's random numbers (0); the Red bolt's sound still spends 2
+  PASS point: layer on: one shock ring at the muzzle (326,206,20)
+  PASS point: layer on: the blast deepens with proximity (sparkFire:6:3.00 sparkPoint:3:1.50)
+  PASS point: nothing within 80px: the ordinary blast only (sparkFire:6:3.00)
+  PASS point: ?novfx=spark: no shock ring (0); the blast still deepens (sparkFire:6:3.00 sparkPoint:3:1.50)
+  PASS point: ?nosfx=spark: the hook is still called and makes no voice (sparkFire:0:3.00 sparkPoint:0:1.50)
+  PASS point: a pellet 20px out is drawn white-hot (240 px differ), one 120px out is not (0)
+  PASS point: the rule is untouched: 100 / 100 / 100 damage at 20px
+  PASS point: the sparkPoint sound spends none of the game's random numbers (0); the Red bolt's sound still spends 2
+  PASS prism: layer on: the split throws 6 streaks in 6 colours and one flash
+  PASS prism: layer on: the glass chime makes 8 voices (starBounce:1 prismBurst:8)
+  PASS prism: an ordinary star bounces with no fan and no chime (starBounce:1)
+  PASS prism: ?novfx=rainbow: no fan (0 streaks, 0 flash), the star still splits into 6
+  PASS prism: ?nosfx=rainbow: the hook is still called and makes no voice (starBounce:0 prismBurst:0)
+  PASS prism: the burst star is drawn as a white prism (760 white px against 100 for an ordinary star; 1020 px differ from the layer off), an ordinary star is not (100 / 100 white px, 0 px differ)
+  PASS prism: the rule is untouched: 6 / 6 / 6 stars, split at step 1 / 1 / 1
+  PASS prism: the prismBurst sound spends none of the game's random numbers (0); the Red bolt's sound still spends 2
+  PASS stun: layer on: the far end of the chain is marked for 1s, the two before it for 0.3 / 0.3s
+  PASS stun: layer on: the longer zap makes 6 voices (stunLink:6 arcZap:5)
+  PASS stun: the far end stays held for the next half second: one zap in all (6)
+  PASS stun: the far robot crackles in its halo (112 px differ from the same frame without the mark, 0.783s left; 0 px with ?novfx=arc)
+  PASS stun: a link before it gets a small spark instead (36 px differ; 0 px with ?novfx=arc)
+  PASS stun: ?novfx=arc: the chain is the same (3) and its marks are only remembered, never drawn
+  PASS stun: ?nosfx=arc: the hook is still called and makes no voice (stunLink:0 arcZap:0)
+  PASS stun: the rule is untouched: chain 3 / 3 / 3, marks 0.1 / 0.1 / 0.8
+  PASS stun: the stunLink sound spends none of the game's random numbers (0); the Red bolt's sound still spends 2
+FAILED: page.waitForTimeout: Target page, context or browser has been closed
+    at exports.open (/tmp/w1-browser/lib.cjs:22:14)
+    at async run (/tmp/w1-browser/w5.cjs:615:32)
+    at async /tmp/w1-browser/w5.cjs:640:62
+s 3 voices (plasmaFire:6 hit:2 plasmaFire:6 hit:2 hit:2 plasmaMerge:3)
+  PASS merge: the pair is spent: nothing glows after the merge (0 px differ)
+  PASS merge: ?novfx=plasma: no rings (none); the body is still marked and the merge still lands (108)
+  PASS merge: ?nosfx=plasma: the hook is still called and makes no voice (plasmaFire:0 hit:0 plasmaFire:0 hit:0 hit:0 plasmaMerge:0)
+  PASS merge: the rule is untouched: 36 then 108 (36 / 108 and 36 / 108)
+  PASS merge: the plasmaMerge sound spends none of the game's random numbers (0); the Red bolt's sound still spends 2
+  PASS bomb: layer on: the glob sticks and the fuse starts (acidFire:10 hit:2 bombFuse:7 acidSplat:5 hit:2 acidSplat:5 hit:2 acidSplat:5)
+  PASS bomb: the bomb is a bead with a fuse ring on the body (244 px differ, 0.65s left)
+  PASS bomb: the burst shows its reach: 1 ring at 28px, 1 flash, 8 drops (0 with the layer off)
+  PASS bomb: ?novfx=acid: the bomb still sticks and bursts (50 / 20 / 0), with no ring or flash (0 / 0)
+  PASS bomb: ?nosfx=acid: the hook is still called and makes no voice (acidFire:0 hit:0 bombFuse:0 acidSplat:0 hit:0 acidSplat:0 hit:0 acidSplat:0)
+  PASS bomb: the rule is untouched: 50 / 20 / 0 damage, 1 puddle, burst 39 / 39 / 39 steps into the loop
+  PASS bomb: the bombFuse sound spends none of the game's random numbers (0); the Red bolt's sound still spends 2
+  PASS lance: layer on: a full charge starts the searing tone (hit:2 hit:2 hit:2 heatFire:4 lanceSweep:3)
+  PASS lance: a half charge is an ordinary beam: no lance tone (hit:2 hit:2 hit:2 heatFire:3)
+  PASS lance: the swept area carries an arc (80 px differ on the arc, swept -20 degrees)
+  PASS lance: the lit lance burns thicker (88 px differ on its line)
+  PASS lance: ?novfx=heat: the lance still sweeps (-20 degrees) and hits the same (80 / 56 / 40), with no arc and no thicker core
+  PASS lance: ?nosfx=heat: the hook is still called and makes no voice (hit:0 hit:0 hit:0 heatFire:0 lanceSweep:0)
+  PASS lance: the rule is untouched: 80 / 56 / 40 damage, sweep -20 / -20 / -20 degrees
+  PASS lance: the lanceSweep sound spends none of the game's random numbers (0); the Red bolt's sound still spends 2
+  PASS horizon: layer on: the hum rises once per held body (1:2 2:2)
+  PASS horizon: the orb's 24px horizon and a tether to each held body are drawn (216 px differ, 116x98 px box)
+  PASS horizon: ?novfx=void: the bodies are still held (2), with no ring and no tether
+  PASS horizon: ?nosfx=void: the hook is still called and makes no voice (1:0 2:0)
+  PASS horizon: the rule is untouched: 120 / 120 damage, collapse at step 61 / 61 / 61
+  PASS horizon: the horizonHum sound spends none of the game's random numbers (0); the Red bolt's sound still spends 2
+  PASS hud: the dev HUD's LAYERS row has 18 buttons, the dash's two among them, all pressed
+  PASS hud: with the row untouched the Snap cuts the shot, lands in a ring and rings (1 / 1 / 4 voices)
+  PASS hud: DASH VFX clicked off (button false): no cut, flash or ring, the ting still plays (4)
+  PASS hud: DASH SFX clicked off as well (button false): the ting is silent (0)
+  PASS hud: both clicked back on: cut, ring and ting are back (1 / 1 / 4)
+  PASS hud: SPARK VFX / SFX work the same way: ring 1 / 0 / 1, blast voices 3 / 3 / 0 / 3
+  PASS hud: the rule is untouched by any of it: hp 10, the shot gone at step 3, 100 damage at 20px; every button ends pressed
+AUREL APEX 30.html: 68 passed, 0 failed

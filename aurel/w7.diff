@@ -1,0 +1,230 @@
+--- "AUREL APEX 29.html"	2026-12-04 07:22:22.302323458 +0000
++++ "AUREL APEX 30.html"	2026-12-04 09:17:10.118443545 +0000
+@@ -6200,4 +6200,7 @@
+           // first pixels at any frame rate.
+-          game.particles.push({ type: 'streak', x: tx, y: ty, ux, uy, len: 10, vx: 0, vy: 0,
+-            life: .14, maxLife: .14, color: PAL.danger, size: b.w >= 7 ? 2 : 1 });
++          // W7: the trace stops short of the bolt behind, like the drawn wake. It is left where the tail was
++          // and lives only as long as it stays inside the wake's end (gap - 25 behind the bolt's centre).
++          const speed = Math.hypot(b.vx, b.vy) || 1, room = (b.gap || speed * .15) - 25 - tail - 10, life = Math.min(.14, room / speed);
++          if (life > 0) game.particles.push({ type: 'streak', x: tx, y: ty, ux, uy, len: 10, vx: 0, vy: 0,
++            life, maxLife: life, color: PAL.danger, size: b.w >= 7 ? 2 : 1 });
+           b.sparkT = (b.sparkT || 0) - dt;
+@@ -7451,4 +7454,5 @@
+         if (p.weapon === 'void') {
++          const ready = p.fireCd <= 0 && !(p.voidCd > 0); // W7: the Void charges and fires on its own recharge
+           // Hold to charge (.8s to full), release to fire; the orb's reach scales with the charge.
+-          if (fire && !locked && (p.charge > 0 || p.fireCd <= 0)) {
++          if (fire && !locked && (p.charge > 0 || ready)) {
+             const before = p.charge;
+@@ -7458,3 +7462,3 @@
+           } else if (p.charge > 0) {
+-            if (!locked && p.fireCd <= 0) { p.voidCh = p.charge; fireGun('void'); p.voidCh = 0; }
++            if (!locked && ready) { p.voidCh = p.charge; fireGun('void'); p.voidCh = 0; }
+             p.charge = 0;
+@@ -8169,4 +8173,4 @@
+         spark: { amp: 2, span: 3, wave: 48, ramp: 20 }, // a ripple that runs across the fan, pellet by pellet
+-        heat: { amp: 5, wave: 56, taper: 16 },          // a charged beam snakes; a tap stays straight
+-        acid: { amp: 2.5, span: 4, wave: 72, fade: 7 },  // globs spiral wider as they fall, then straighten to land
++        heat: { amp: 1.6, wave: 96, taper: 16 },      // W7: a charged beam only shimmers (was 5px at 56px: it snaked); a tap stays straight
++        acid: { amp: 0, span: 0, wave: 72, fade: 7 },  // W7: no spiral (was 2.5 + 4px by power): the glob flies its lobbed arc and lands on it
+         arc: { lo: 1.5, span: 4, third: 3, thirdWave: 1.5 }, // zigzag teeth 1.5 to 5.5px deep, re-rolled 18 times a second
+@@ -8287,5 +8291,4 @@
+               life: 1.4, age: 0, kind: 'acid', damage: D * .5, startX: sx, startY: sy, range: R, tier: powerTier(p.power),
+-              // W2b: the glob spirals wider as it flies (full depth at 40% of its range) and straightens to land.
+-              // The fade (7px) is longer than the deepest spiral (6.5px), so the box can never reach the floor
+-              // before the plain arc does.
++              // W2b: the glob spirals wider as it flies and straightens to land. W7: the spiral is gone
++              // (amp 0): the box is the plain lobbed arc, which lands and leaves its puddle exactly there.
+               bx: sx, by: sy, amp: curveAmp(CURVE.acid, p.power), wave: CURVE.acid.wave, ramp: R * .4, fade: CURVE.acid.fade, phase: (k + 1) * Math.PI * 2 / 3 });
+@@ -8337,3 +8340,4 @@
+             bx: ox - orb / 2, by: oy - orb / 2, amp: curveAmp(CURVE.void, p.power), wave: CURVE.void.wave, ramp: 10, fade: 8, gates: true });
+-          p.fireCd = 1.25;
++          p.fireCd = .15; // W7: the orb no longer blocks the other gun (the swap's own .15s)
++          p.voidCd = 1.25; // W7: the Void's own recharge is unchanged; it is kept on the Void alone
+           addHeat(4.5);
+@@ -8613,2 +8617,3 @@
+             trail: 12 + Math.min(16, Math.round((P - 1) * 1.15)), life: range / speed + .05, startX: x, startY: y, range, surface: reach.surface, age: 0, kind: 'red',
++            gap: speed * .15 / fireRateMul(), // W7: the distance to the bolt behind it
+             damage: laserDamage(P), visualTier: powerTier(P), tier: powerTier(P),
+@@ -10013,5 +10018,7 @@
+         const H = actorH(e);
+-        e.jumpCd = Math.max(0, e.jumpCd - dt);
+-        e.dropTime = Math.max(0, e.dropTime - dt);
+-        e.recover = Math.max(0, (e.recover || 0) - dt);
++        if (!(e.stun > 0)) { // W7: a stun stops a body from acting: its own timers stand still while the physics below still runs
++          e.jumpCd = Math.max(0, e.jumpCd - dt);
++          e.dropTime = Math.max(0, e.dropTime - dt);
++          e.recover = Math.max(0, (e.recover || 0) - dt);
++        }
+         if (e.grounded && !e.surface) {
+@@ -10048,2 +10055,3 @@
+         }
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         const [lo, hi] = robotBounds(e);
+@@ -10318,6 +10326,8 @@
+         const A = e.A;
+-        e.jumpCd = Math.max(0, e.jumpCd - dt);
+-        e.recover = Math.max(0, e.recover - dt);
+         e.squash = Math.max(0, e.squash - dt * 4);
+-        if (!e.intent) e.attackTimer -= dt;
++        if (!(e.stun > 0)) { // W7: a stun stops a body from acting: its own timers stand still while the physics below still runs
++          e.jumpCd = Math.max(0, e.jumpCd - dt);
++          e.recover = Math.max(0, e.recover - dt);
++          if (!e.intent) e.attackTimer -= dt;
++        }
+         if (e.grounded && !e.surface) {
+@@ -10358,2 +10368,3 @@
+         }
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         const [lo, hi] = robotBounds(e);
+@@ -10496,2 +10507,3 @@
+         }
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         const want = e.intent || e.volley > 0 ? 2 : active && Math.abs(distance) < A.reach + 40 ? 2 : active && Math.abs(distance) < A.sight + 60 ? 1 : 0;
+@@ -10615,2 +10627,3 @@
+         if (e.climb) {
++          if (e.stun > 0) { e.climb = false; e.falling = true; e.vy = 0; return; } // W7: a stun cuts the climb, so it falls like any other body
+           e.grounded = false;
+@@ -10625,2 +10638,3 @@
+         }
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         const below = p.y > e.y + H;
+@@ -10771,2 +10785,3 @@
+         }
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         e.awareness = active ? 2 : 0;
+@@ -10941,9 +10956,10 @@
+             if (enemyDarkness(e) > 0) continue;
+-            if (e.stun > 0) {
+-              e.stun -= dt;
+-              continue;
+-            }
++            // W7: a stun stops a body from acting, it no longer freezes it. The species update below runs
++            // its physics (a stunned body still falls, and the Snap still throws it) and returns before its
++            // AI. A body held by an Event Horizon stays put: that hold is the orb's own lock, not a stun.
++            if (e.stun > 0) e.stun -= dt;
++            if (e.horizon) continue;
+             if (!MOBS_CLASSIC && ELDRITCH.update) ELDRITCH.update(e, dt, p);
+             else (e.kind === 'slime' ? updateSlime : e.kind === 'sentry' ? updateSentry : e.kind === 'ceiling' ? updateCeiling : e.kind === 'boss' ? updateBoss : updateRobot)(e, dt, p);
+-            if (!(e.spawnGuard > 0) && overlap(p, enemyBox(e))) hurt(p.x + p.w / 2 < e.x ? -1 : 1);
++            if (!(e.stun > 0) && !(e.spawnGuard > 0) && overlap(p, enemyBox(e))) hurt(p.x + p.w / 2 < e.x ? -1 : 1); // W7: a stunned body cannot hurt
+             continue;
+@@ -11356,2 +11372,3 @@
+         p.fireCd = Math.max(0, p.fireCd - dt * fireRateMul());
++        p.voidCd = Math.max(0, (p.voidCd || 0) - dt * fireRateMul()); // W7: the Void's own recharge
+         if (game.floor && p.hp <= 2 && mode === 'playing') {
+@@ -11956,5 +11973,7 @@
+         const sp = SPECIES[e.species], d = eldOf(e), H = actorH(e), A = e.A;
+-        e.jumpCd = Math.max(0, e.jumpCd - dt);
+-        e.dropTime = Math.max(0, e.dropTime - dt);
+-        e.recover = Math.max(0, (e.recover || 0) - dt);
++        if (!(e.stun > 0)) { // W7: a stun stops a body from acting: its own timers stand still while the physics below still runs
++          e.jumpCd = Math.max(0, e.jumpCd - dt);
++          e.dropTime = Math.max(0, e.dropTime - dt);
++          e.recover = Math.max(0, (e.recover || 0) - dt);
++        }
+         eldAmbient(e, dt);
+@@ -11969,3 +11988,4 @@
+         // fans, then settle back to the deck. Ground tiers never enter this branch (sp.hover unset).
+-        if (sp.hover && e.kind === 'walker') {
++        if (sp.hover && e.kind === 'walker' && e.stun > 0 && e.hovering) { e.hovering = false; e.hoverCd = 4; e.vy = 20; } // W7: a stun cuts the thrusters, so it drops
++        if (sp.hover && e.kind === 'walker' && !(e.stun > 0)) {
+           e.hoverCd = Math.max(0, (e.hoverCd || 0) - dt);
+@@ -12000,2 +12020,3 @@
+         }
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         const [lo, hi] = robotBounds(e);
+@@ -12126,7 +12147,9 @@
+         const T = GOO_TEMPER[e.species] || GOO_TEMPER.slime;
+-        e.jumpCd = Math.max(0, e.jumpCd - dt);
+-        e.recover = Math.max(0, e.recover - dt);
+-        e.retreatT = Math.max(0, (e.retreatT || 0) - dt);
+         e.squash = Math.max(0, e.squash - dt * 4);
+-        if (!e.intent) e.attackTimer -= dt;
++        if (!(e.stun > 0)) { // W7: a stun stops a body from acting: its own timers stand still while the physics below still runs
++          e.jumpCd = Math.max(0, e.jumpCd - dt);
++          e.recover = Math.max(0, e.recover - dt);
++          e.retreatT = Math.max(0, (e.retreatT || 0) - dt);
++          if (!e.intent) e.attackTimer -= dt;
++        }
+         eldAmbient(e, dt);
+@@ -12138,2 +12161,3 @@
+         if (e.hanging) {
++          if (e.stun > 0) return; // W7: a stunned body that hangs stays where it is
+           const px = p.x + p.w / 2, distance = px - e.x, active = e.room === game.floor.active;
+@@ -12179,3 +12203,3 @@
+           // apex sermon: the apostle / throne spit at the top of the leap (the leap itself is the tell).
+-          if (e.leap && (sp.hunter) && !e.apexDone && e.vy > -20) {
++          if (e.leap && (sp.hunter) && !e.apexDone && e.vy > -20 && !(e.stun > 0)) { // W7: no apex shot while stunned
+             e.apexDone = true;
+@@ -12203,2 +12227,3 @@
+         }
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         const [lo, hi] = robotBounds(e);
+@@ -12324,2 +12349,3 @@
+         }
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         const want = e.intent || e.volley > 0 ? 2 : active && Math.abs(distance) < A.reach + 40 ? 2 : active && Math.abs(distance) < A.sight + 60 ? 1 : 0;
+@@ -12420,3 +12446,4 @@
+         if (e.floorT > 0) { e.floorT -= dt; if (e.floorT <= 0) e.climb = true; return; }
+-        if (e.climb) { e.grounded = false; e.surface = null; e.y -= 95 * dt; if (e.y <= CEIL_Y) { e.y = CEIL_Y; e.climb = false; e.hanging = true; } return; }
++        if (e.climb) { if (e.stun > 0) { e.climb = false; e.falling = true; e.vy = 0; return; } e.grounded = false; e.surface = null; e.y -= 95 * dt; if (e.y <= CEIL_Y) { e.y = CEIL_Y; e.climb = false; e.hanging = true; } return; } // W7: a stun cuts the climb, so it falls like any other body
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         const below = p.y > e.y + H;
+@@ -12459,3 +12486,4 @@
+         // from altitude, then settle back to the deck. First lift comes a few seconds into the fight.
+-        if (sp.hover && e.species === 'foreman') {
++        if (sp.hover && e.species === 'foreman' && e.stun > 0 && e.hovering) { e.hovering = false; e.hoverCd = 4; e.vy = 30; } // W7: a stun cuts the thrusters, so it drops
++        if (sp.hover && e.species === 'foreman' && !(e.stun > 0)) {
+           e.hoverCd = Math.max(0, (e.hoverCd ?? 5) - dt);
+@@ -12492,2 +12520,3 @@
+         }
++        if (e.stun > 0) return; // W7: a stun stops a body from acting; the physics above still runs (it falls, the Snap still throws it)
+         e.awareness = active ? 2 : 0;
+@@ -15628,3 +15657,3 @@
+         p.arc = null;
+-        if (game.testRoom) { p.heat = 0; p.overheated = false; p.overheatTime = 0; p.fireCd = 0; }
++        if (game.testRoom) { p.heat = 0; p.overheated = false; p.overheatTime = 0; p.fireCd = 0; p.voidCd = 0; }
+         syncHud();
+@@ -19915,6 +19944,10 @@
+             const wake = 10 + tier * 5;
++            // W7: the wake stops short of the bolt behind. That bolt's tip is (gap - 5)px behind this centre,
++            // so the line ends at least 20px before it (a .15 s cooldown is ten steps at 60 fps, so the real
++            // gap is a little wider): at Power 15 the wake and the tail's trace used to run into the next bolt.
++            const gap = b.gap || Math.hypot(b.vx, b.vy) * .15, wakeEnd = Math.min(trail + 1 + wake, gap - 25);
+             g.save();
+-            for (let d = Math.ceil(trail) + 2; d <= trail + 1 + wake; d++) {
++            for (let d = Math.ceil(trail) + 2; d <= wakeEnd; d++) {
+               if (s - d < 0) break;
+-              const k = 1 - (d - trail - 2) / wake;
++              const k = 1 - (d - trail - 2) / Math.max(1, wakeEnd - trail - 2);
+               const [wx, wy] = P(-d, 0);
+@@ -20035,12 +20068,16 @@
+             rect(tx - 1, ty - 1, 2, 2, '#ffffff');
+-            const [sx, sy] = P(-4, 0);
+-            pixelLine(sx, sy, ...P(-7 - pulse, 0), '#d3b53a', 1);
++            // W7: nothing is drawn behind the gun. The streak and the tracers are only as long as the pellet
++            // has flown since the muzzle, so at the muzzle they have no length and never reach back past Aurel.
++            const flown = b.startX === undefined ? 1e9 : Math.hypot(b.x - b.startX, b.y - b.startY) / s;
++            if (flown > 4) { const [sx, sy] = P(-4, 0); pixelLine(sx, sy, ...P(-Math.min(7 + pulse, flown), 0), '#d3b53a', 1); }
+             // W3a: a tracer behind every pellet: pale yellow, then brass, growing with the tier.
+             const tier = b.tier || 0;
+-            const tr = 6 + tier * 3;
++            const tr = 6 + tier * 3, back = Math.min(8 + tr, flown), mid = Math.min(8 + tr * .5, flown);
+             g.save();
+             g.globalAlpha = .7;
+-            pixelLine(...P(-8, 0), ...P(-8 - tr * .5, 0), '#ffe95a', 1);
+-            g.globalAlpha = .35;
+-            pixelLine(...P(-8 - tr * .5, 0), ...P(-8 - tr, 0), '#b89a1a', 1);
++            if (back > 8) {
++              pixelLine(...P(-8, 0), ...P(-mid, 0), '#ffe95a', 1);
++              g.globalAlpha = .35;
++              if (mid < back) pixelLine(...P(-mid, 0), ...P(-back, 0), '#b89a1a', 1);
++            }
+             g.restore();
+@@ -20052,3 +20089,3 @@
+               fillPoly([P(2.4, 0), P(.6, .9), P(-3, .8), P(-4.2, 0), P(-3, -.8), P(.6, -.9)], '#ffffff');
+-              pixelLine(...P(-8, 0), ...P(-8 - (4 + 10 * pb), 0), '#ffffff', 1);
++              if (flown > 8) pixelLine(...P(-8, 0), ...P(-Math.min(12 + 10 * pb, flown), 0), '#ffffff', 1);
+               g.globalCompositeOperation = 'lighter';

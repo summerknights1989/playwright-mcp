@@ -1,0 +1,110 @@
+timing and the swap (what can meet what)
+  ok      a swap keeps the first gun's cooldown, the Void excepted (W7): after a shot the other gun can fire red 10, heat 10, arc 10, rainbow 11, acid 20, spark 31, plasma 34, void 10 steps later (cooldowns 0.15 / 0.12 / 0 / 0.18 / 0.33 / 0.5 / 0.55 / 0.15 s)
+  ok      the Arc is the exception: it is a held beam and ignores the cooldown, so it zaps on the step after the swap even after a Horizon shot (chain 1, stun 0.983 s)
+  ok      the other gun can act inside the Horizon's hold (W7): on a body 60 px away the orb anchors at step 14, holds it from step 17 and collapses at step 62, and another gun may fire from step 10
+  ok      a bomb's fuse is 47 steps, an Arc stun 60, a Plasma mark 60 (a second orb 52 steps after the first: merges; 64 steps after the first: does not; 68 steps after the first: does not; 72 steps after the first: does not)
+  ok      flight to a body 40 / 100 px away: Acid 6 / 20, Plasma 12 / 40, Spark 5 / 15, Rainbow 3 / 10 steps; shots every 32, 35, 12, 21 steps (Spark, Plasma, Rainbow, Acid); the Snap's dash takes 13 steps (x 300 -> 401)
+the Snap through a body: what it costs and where Aurel ends (cross-cutting)
+  FINDING a Snap through a body costs 40px 2, 60px 1, 70px 1, 80px 0, 90px 0 contact hit(s) in 1.5 s if Aurel stays put (the first at step 3 / 5 / 7 / - / - after the Snap, during the dash; at 40 px a second 69 steps later, still inside the body): HP 10 -> 8 / 9 / 9 / 10 / 10, PWR 15 -> 13 / 14 / 14 / 15 / 15
+  FINDING with Dash Guard it costs 40px 1, 60px 1, 70px 0, 80px 0, 90px 0 (at step 60 / 60 / - / - / - after the Snap: its i-frames last a full second, and at 40 and 60 px Aurel is still inside the body when they end)
+  note    note: Aurel ends at x 401.9 / 404.2 / 404.2 / 413.8 / 413.8 and the body at x 416 / 436 / 446 / 456 / 466 for a body 40 / 60 / 70 / 80 / 90 px away; with Dash Guard she ends at x 416.1 / 411.6 / 413.8 / 413.8 / 413.8 (her muzzle is her x + 26; the body's box is its x - 10 .. x + 10)
+  note    note: the Snap passes through bodies, it does not protect Aurel: the dash itself has no i-frames, and a hit during it leaves her about 10 px short of the full reach (x 413.8)
+Counter Snap x Stun Link
+  ok      the three zapped robots (stunned 0.283 / 0.283 / 0.983 s) are airborne from step 1 / 1 / 1 after the Snap
+  FINDING Aurel takes 2 contact hit(s) in 2 s (at step 19 and 88 after the Snap)
+  ok      all three end up thrown along the dash (50 / 50 / 50 px)
+  ok      the stun is untouched: the far end 58 steps, the two before it 17 / 17
+  ok      the Arc catches a flung robot in the air (chain 1, stun 0.983 s, it was at y 190.3 with Aurel at x 401 and the robot at x 418.5)
+  ok      the flung robot lands 6 steps after the zap (at x 436); it was in the air when the Arc caught it
+  note    note: the Snap through stunned robots costs 2 hit(s) if Aurel stays put (the first at step 19, when the robot thrown at once lands on Aurel at x 413.8; the second at step 88, when the 1.15 s of invulnerability is over and Aurel is still inside the robot that landed at x 416); the Snap then the Arc costs 1
+Counter Snap x Event Horizon
+  FINDING the Snap does not fling the held robot in the hold: the orb drags it 22.2 px back to its edge and it is airborne 0 steps (the hold began at step 17, the Snap 6 steps later)
+  ok      the hold keeps it and the collapse still counts it (never further than 22.8 px from the orb; collapse 100, 100 without the Snap)
+  FINDING after the collapse the robot is thrown 50 px (airborne 19 steps from step 1; its fling timer was still 0.55 s at the collapse)
+  note    note: with contact damage live the Snap through a held robot costs 0 hit(s) in the hold and 0 after it; Aurel ends at x 413.8, the robot at x 403.3
+Counter Snap x Latch Bomb
+  ok      the bomb stays on its carrier while it is flung (at most 0 px behind, one step of the throw; fuse still running; carrier airborne 19 steps)
+  ok      it still bursts once, on time (47 steps after it stuck, 47 without the Snap; 1 puddle)
+  ok      the burst lands as before: 20 on the carrier, 0 on the robot 40 px away (both thrown 50 / 50 px)
+  note    note: the puddle then burns the carrier for 2.5 (2.5 without the Snap); the Snap through the carrier costs 1 contact hit(s)
+Counter Snap x Merge
+  ok      with the body 70 px away the mark survives the fling and the next orb merges with it (lands 14 steps after the mark; 108 in all)
+  FINDING with the body 40 px away the next orb never lands: it starts at x 432.3, past the body at x 406 .. 426, and comes no closer than 6.3 px
+  note    note: without the Snap the second orb lands 34 steps after the mark and merges (108); with it the body is at x 398.5 when the dash ends and lands at x 416, Aurel is at x 401 (muzzle x 427), so the orb starts 6.3 px past the body's far edge and comes no closer than 6.3 px (a homing orb turns in a 31 px radius)
+  note    note: the orb merges at 46 / 50 / 54 / 60 px without Dash Guard and at 54 / 60 px with it (bodies at 40 / 46 / 50 / 54 / 60 px)
+Counter Snap x Point Blank
+  ok      the volley obeys the ramp for the distance it finds: after the Snap the body is -4.2 px from the muzzle (was 50), the volley does 100 (ramp 100; 89.32 at 50 px without the Snap)
+  note    note: the Snap carries Aurel to x 404.2 and the body to x 436 (it lands -4.2 px from the muzzle); with contact damage live the dash costs 1 hit(s)
+Counter Snap x Sweep Lance
+  ok      the lit lance follows Aurel through the Snap (origin x 326 -> 410.3 -> 427 -> 439.1; lit 23 steps)
+  ok      each body on its line is still hit once (80 / 56 / 40)
+  ok      the near robot is airborne from step 1 after the Snap (the lance's knock-back had stunned it 0.33 s)
+  note    note: the near robot ends 50 px further on; with contact damage live the Snap costs 0 hit(s)
+Counter Snap x Prism Burst
+  ok      the Snap cuts the enemy shot and leaves Aurel's own star alone (0 enemy shots, 1 star, cooldown 0)
+Sweep Lance x Stun Link
+  ok      the lance is lit above the floor (nothing hit yet: 0 / 0); the Arc zaps both robots while it is lit (chain 0,1; the far end stunned 0.983 s)
+  ok      the sweep reaches the far end 10 steps later for 80 (the first body on the lance) and knocks it back 22 px
+  FINDING after the hit the far end is stunned for 0.35 s, not the 0.83 s it had left of its second (8 steps left after the sweep)
+Sweep Lance x Point Blank
+  ok      the lance's knock-back moves the body from 20 to 42 px before the Spark fires (still stunned: true); the volley does 99.14 (ramp 97.5), 100 without the lance
+Sweep Lance x Merge
+  ok      the lance knocks the body back 22 px and stuns it 0.33 s; both homing orbs still find it and the second merges with the first (lands 34 steps after it): 188 in all (80 lance + 36 + 72)
+Sweep Lance x Prism Burst
+  ok      the lance knocks both bodies back 22 px; five ordinary stars then hit the first for 70, and the sixth bursts on it for 14 once while its six pass through it: 6 of them reach the second (84)
+Sweep Lance x Latch Bomb
+  ok      the lance knocks the body back 22 px; the three globs then hit it for 30, the first sticks (0 px off its carrier) and bursts 47 steps later for 20; the puddle is left under the new position (x 386.4, the body is at x 398)
+  FINDING bomb first: the lance's charge cannot start until the Acid's cooldown is over and then takes 60 steps, so the beam comes at step 81, 23 steps after the bomb has burst (step 58)
+Sweep Lance x Event Horizon
+  ok      the lance knocks the body back 22 px; the Horizon then pulls it in, holds it (from step 150) and collapses for 100
+  FINDING Horizon first: the lance's charge cannot start until the Horizon's cooldown is over, so the beam comes at step 70 after the shot, 8 steps after the collapse (step 62)
+Event Horizon x Stun Link
+  ok      the Arc chains through both held robots (held from step 43; zapped at step 44, chain 0,1)
+  ok      the far end is stunned 0.983 s and the collapse still counts both (120 / 120 from the collapse)
+  ok      the hold's own short stuns do not cut the Stun Link's: the far end still has 0.683 s at the collapse (step 62)
+Event Horizon x Point Blank
+  ok      every volley obeys the ramp for its distance (17.3 px: 100, 17.3 px: 100, 17.3 px: 100)
+  FINDING the first volley is at step 72 after the Horizon shot and the collapse at step 62
+Event Horizon x Prism Burst
+  ok      after the collapse five ordinary stars hit the first body for 70 and the sixth bursts on it for 14 once; 6 of its six reach the second (84); the collapse still counted both (204 / 204 in all)
+  FINDING the first star is at step 72 after the Horizon shot and the collapse at step 62
+  note    note: a burst star put inside the hold by hand (not reachable by firing) deals 14 once to the held body it bursts on, 84 to the other held body through its six, and the collapse still counts both (134 / 204 in all)
+Event Horizon x Latch Bomb
+  FINDING the first glob leaves at step 72 after the Horizon shot and the collapse is at step 62; it sticks at step 74
+  ok      after the collapse the bomb works as usual: it sticks to the first body at step 74 and bursts at step 121 for 20 / 20 on the two bodies 16 px apart, 1 puddle
+  FINDING bomb first: the bomb bursts at step 58 and the orb is released at step 69
+  ok      the collapse is unaffected by the earlier burst (120 / 120; the bomb had done 20 / 20 at step 58)
+Event Horizon x Merge
+  FINDING the first orb lands at step 60 after the Horizon shot and the collapse is at step 50
+  ok      after the collapse the two orbs merge as usual (the second lands 34 steps after the first): 208 in all (100 collapse + 36 + 72)
+Latch Bomb x Merge
+  ok      the first orb marks the carrier while the bomb is on it (lands at step 32, the bomb bursts at step 53; still marked at the burst: true)
+  ok      the bomb bursts 47 steps after it stuck, for 20, and leaves the mark alone
+  ok      the next orb still merges (lands 34 steps after the mark): 86 on the carrier up to the burst (30 globs + 36 mark + 20 bomb) and 73 from the merged orb on (72) plus 1 from the puddle; the robot 30 px away takes 54 (18 at step 65, 36 at step 66: a split half of 18 and the 36 blast)
+Latch Bomb x Stun Link
+  ok      the Arc stuns the carrier for 0.983 s and the fuse keeps burning through it (fuse never paused: true)
+  ok      the bomb bursts on time (47 steps after it stuck, carrier still stunned 0.217 s) for 20: 56.4 in all (30 globs + 6.4 Arc + 20 bomb + 0 puddle)
+Latch Bomb x Prism Burst
+  ok      stars on a carrier neither add a bomb nor set one off early: 1 burst 47 steps after it stuck, for 20, 1 puddle; 10 stars in all, 197.5 damage (30 globs + 10 x 14 + 20 + 7.5 puddle)
+Latch Bomb x Point Blank
+  ok      every volley on the carrier obeys the ramp (50 px: 90.44, 50 px: 91.11, 50 px: 93.04)
+  ok      the volleys neither add a bomb nor set one off early: it bursts 47 steps after it stuck, for 20, 1 puddle
+Stun Link x Point Blank
+  ok      every volley lands at point-blank range and does 100 (10 px: 100, 10 px: 100, 10 px: 100)
+  ok      2 of the 3 volleys land inside the one second of stun (at steps 10, 41 after the zap): 200 damage from 6.4 on
+Stun Link x Merge
+  ok      the Arc stuns the marked robot (0.983 s, still marked true) and the next orb merges with the mark (lands 34 steps after it): 114.4 in all (36 mark + 6.4 Arc + 72 merge)
+Stun Link x Prism Burst
+  ok      the Arc stuns the far end (chain 0,1, 0.983 s) and the sixth star leaves 10 steps later, so it lands inside that second
+  ok      the burst star deals 14 once to the body it bursts on and its six pass through it: 6 of them hit the stunned far end (84), which keeps its stun (0.317 s left)
+Merge x Prism Burst
+  ok      a star on a marked robot is an ordinary hit (14) and leaves the mark (true); the next orb merges with it (lands 50 steps after the mark): 122 in all (36 + 14 + 72)
+  note    note: only one star fits: the mark lasts 60 steps, the Rainbow may fire again 11 steps after its first star, and the Plasma 34 steps after its own shot
+Merge x Point Blank
+  ok      a Spark volley on a marked robot is an ordinary hit (100 at 30 px) and leaves the mark (true)
+  FINDING the next orb no longer merges: it lands 65 steps after the mark, 5 steps after the mark has expired: 172 in all (36 mark + 100 volley + 36 orb)
+  note    note: 65 steps is the earliest possible: the Plasma may fire again 34 steps after its own shot, the Spark 30 steps after its volley, and the orb needs 12 steps to fly, while the mark was made 12 steps after the first shot; a Rainbow star between the two orbs fits (50 steps, see Merge x Prism Burst)
+Point Blank x Prism Burst
+  ok      the two do not touch: at 30 px a burst star does 14 (not doubled) and its 6 children pass through the body they came from; a Spark volley at 30 px does 100
+AUREL APEX 30.html: 51 held, 15 findings, 12 notes; page errors: none
+per section: timing 5/0, snap-contact 0/2, snap-stun 5/1, snap-horizon 1/2, snap-bomb 3/0, snap-merge 1/1, snap-point 1/0, snap-lance 3/0, snap-prism 1/0, lance-stun 2/1, lance-point 1/0, lance-merge 1/0, lance-prism 1/0, lance-bomb 1/1, lance-horizon 1/1, void-stun 3/0, void-point 1/1, void-prism 1/1, void-bomb 2/2, void-merge 1/1, bomb-merge 3/0, bomb-stun 2/0, bomb-prism 1/0, bomb-point 2/0, stun-point 2/0, stun-merge 1/0, stun-prism 2/0, merge-prism 1/0, merge-point 1/1, point-prism 1/0
